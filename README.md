@@ -1,0 +1,1 @@
+# wjatech-generatory-web
