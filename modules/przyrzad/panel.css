@@ -60,3 +60,18 @@ main {
   font-size:16px;
   margin-bottom:8px;
 }
+
+.plot-panel .preview-head, .plot-panel .coordinates { padding: 8px 12px; margin: 0; }
+.plot-panel .preview-tools button {
+  padding: 6px 10px; min-height: 32px; background: white;
+  color: #193851; border: 1px solid var(--wj-line); border-radius: 4px;
+  font: inherit; cursor: pointer;
+}
+.plot-panel .preview-tools button:hover { background: #edf4fa; }
+.plot-panel .exclusion-controls { padding: 4px 12px 8px; }
+.exclusion-controls summary { cursor: pointer; font-weight: 600; }
+.exclusion-controls summary span { margin-left: 8px; font-size: 12px; font-weight: 400; }
+.plot-panel .plot { margin: 0 10px; height: clamp(18rem, 70dvh, 70rem); }
+.plot-panel .coordinates { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.plot-panel .coordinates > div { display: flex; align-items: baseline; gap: 6px; }
+.plot-panel .wj-swatches { padding: 4px 12px; }

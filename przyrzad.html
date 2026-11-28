@@ -143,21 +143,15 @@
               <h2>Podgląd rozmieszczenia</h2>
               <span id="dimensions" class="badge">50 × 20</span>
               <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
-<label for="viewScale">Skala podglądu<select id="viewScale">
-                  <option value="fit">Dopasuj do okna</option>
-                  <option value="1">100% — wygodna edycja</option>
-                  <option value="1.5">150%</option>
-                  <option value="2">200%</option>
-                </select>
-              </label>
+<input type="hidden" data-scale id="viewScale" value="fit">
               <button type="button" data-fit>Dopasuj widok</button>
               <button type="button" data-factor="1.25" aria-label="Powiększ widok">+</button>
               <button type="button" data-factor="0.8" aria-label="Pomniejsz widok">−</button>
               <button type="button" data-coordinates>Ukryj współrzędne</button>
             </div>
             </div>
-            <div class="exclusion-controls">
-              <p>Kliknij punkt, aby wykluczyć lub przywrócić pole. Przy dodatnich odstępach numeracja biegnie od prawej do lewej i od góry do dołu.</p>
+            <details class="exclusion-controls"><summary>Wykluczenia <span id="excludedCount" aria-live="polite"></span></summary>
+              <p>Kliknij punkt na siatce lub wpisz kolumnę i wiersz.</p>
               <div class="exclusion-row">
                 <label>Kolumna<input id="excludeColumn" value="1" inputmode="numeric">
                 </label>
@@ -166,15 +160,11 @@
                 <button type="button" id="togglePoint">Wyklucz / przywróć</button>
               </div>
               <div class="exclusion-summary">
-                <span id="excludedCount" aria-live="polite">Wykluczone: 0</span>
+                
                 <button type="button" id="restorePoints">Przywróć wszystkie</button>
               </div>
               <p id="excludeFeedback" role="status"></p>
-            </div>
-            <div class="view-tools">
-              
-              <span>Przy dużej siatce powiększ podgląd, aby łatwiej wybierać punkty.</span>
-            </div>
+            </details>
             <div class="plot">
               <svg id="plot" viewbox="0 0 760 330" role="img" aria-label="Siatka współrzędnych X Y"></svg>
             </div>
@@ -193,10 +183,7 @@
                 <small>Ostatni punkt</small>
                 <strong id="last"></strong>
               </div>
-              <div>
-                <small>Dokładność eksportu</small>
-                <strong>Do 6 miejsc po przecinku</strong>
-              </div>
+
             </div>
           </div>
         </section>

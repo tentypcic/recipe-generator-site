@@ -28,7 +28,7 @@
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
   function setupZoom(slot) {
-    const select = slot.querySelector('select');
+    const select = slot.querySelector('[data-scale]');
     if (!select) return;
     const fixture = select.id === 'viewScale';
     function apply(value) {
@@ -45,12 +45,6 @@
           : grid.getBoundingClientRect().width / grid.offsetWidth;
         const current = Number(select.value) || measured || 1;
         const value = String(Math.min(8, Math.max(0.01, current * Number(step.dataset.factor))));
-        select.querySelector('[data-custom]')?.remove();
-        if (![...select.options].some(option => option.value === value)) {
-          const option = new Option(Math.round(Number(value) * 100) + '%', value);
-          option.dataset.custom = '';
-          select.add(option);
-        }
         apply(value);
       };
     }
