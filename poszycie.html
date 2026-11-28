@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/poszycie/poszycie.css">
     <link rel="stylesheet" href="shared/generatory.css?v=bde8ab14">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/poszycie/panel.css?v=133151b9">
+    <link rel="stylesheet" href="modules/poszycie/panel.css?v=b089b63d">
   </head>
   <body data-module="poszycie">
     <input type="hidden" id="trainType">
@@ -63,6 +63,27 @@
             <button type="button" id="nextSeam">Nowa spoina</button>
             <span id="targetHint"></span>
           </div>
+          <div class="gap-only slot-picker">
+            <strong>Szczelina</strong>
+            <div class="row">
+              <label>Numer<input id="slotId" type="number" min="1" value="1">
+              </label>
+              <label>Korekcja<select id="correction">
+                  <option value="no">Nie</option>
+                  <option value="yes">Tak</option>
+                </select>
+              </label>
+            </div>
+            <div id="segmentTools" hidden>
+              <button type="button" id="pickSegment">Wskaż odcinek korekcji</button>
+              <div id="segmentList"></div>
+            </div>
+          </div>
+          <div class="tack-picker" id="tackPicker" hidden>
+            <strong>Szczepy</strong>
+            <span id="tackCount"></span>
+            <button type="button" id="downloadTacks">Pobierz punkty robota</button>
+          </div>
         </section>
       </div>
       <div class="layout">
@@ -110,22 +131,7 @@
               <p>Przejazdy pośrednie i powrót według P301WE_311_1. Sprawdź trasę w ROBOGUIDE.</p>
             </details>
           </section>
-          <section class="panel gap-only">
-            <h2>Szczelina</h2>
-            <div class="row">
-              <label>Numer<input id="slotId" type="number" min="1" value="1">
-              </label>
-              <label>Korekcja<select id="correction">
-                  <option value="no">Nie</option>
-                  <option value="yes">Tak</option>
-                </select>
-              </label>
-            </div>
-            <div id="segmentTools" hidden>
-              <button type="button" id="pickSegment">Wskaż odcinek korekcji</button>
-              <div id="segmentList"></div>
-            </div>
-          </section>
+
           <section class="panel">
             <h2>Przyciąganie</h2>
             <label>Cel<select id="mode">
@@ -252,7 +258,7 @@
     <script src="modules/poszycie/eksport-fanuc.js"></script>
     <script src="modules/poszycie/spoiny.js?v=6bf69c65"></script>
     <script src="modules/poszycie/format-csv.js"></script>
-    <script src="modules/poszycie/edytor.js?v=6bf69c65"></script>
+    <script src="modules/poszycie/edytor.js?v=b089b63d"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=6bf69c65"></script>
   </body>

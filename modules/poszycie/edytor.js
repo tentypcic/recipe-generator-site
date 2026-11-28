@@ -86,6 +86,7 @@ function changeSheetMode(mode) {
   const robot = robotModes[mode];
   document.querySelector('.wj-weld').classList.toggle('weld-editor', mode === 'welds');
   $('weldGroups').hidden = mode !== 'welds';
+  $('tackPicker').hidden = mode !== 'tacks';
   document.querySelector('.wj-weld').classList.toggle('robot-sheet', Boolean(robot));
   for (const button of document.querySelectorAll('[data-sheet]')) {
     const selected = button.dataset.sheet === mode;
@@ -336,6 +337,7 @@ let characteristic = [];
 function status(s) {
   $('status').textContent = s;
 }
+$('downloadTacks').onclick = () => $('robotExport').click();
 function update() {
   showDrawingAction();
   try {
@@ -392,6 +394,13 @@ function update() {
       tr.append(td);
       $('rows').append(tr);
     });
+    if (sheetMode === 'tacks') {
+      const element = Number($('wElement').value);
+      const count = points.filter(pt => (pt.element ?? 1) === element).length;
+      $('tackCount').textContent = 'Punkty E' + element + ': ' + count + ' · w ułożeniu: ' + points.length;
+      $('downloadTacks').disabled = !points.length;
+      $('downloadTacks').textContent = 'Pobierz punkty ułożenia';
+    }
     $('count').textContent = 'Punkty: ' + points.length;
     renderSlots();
     const layout = layouts[active];
