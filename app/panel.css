@@ -1,0 +1,206 @@
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  font:14px/1.5 "Segoe UI",system-ui,sans-serif;
+  color:#19334b;
+  background:#eff3f7;
+}
+
+header {
+  display:flex;
+  gap:14px;
+  align-items:center;
+  padding:10px 22px;
+  background:#162c43;
+  color:white;
+  border-bottom:3px solid #356eaa;
+}
+
+header img {
+  width:42px;
+  height:54px;
+  object-fit:contain;
+  display:block;
+}
+
+h1 {
+  font-size:22px;
+  margin:0;
+}
+
+header p {
+  margin:0;
+  color:#cedbe6;
+}
+
+.credit {
+  color:#e1eaf3;
+  margin-left:auto;
+  text-decoration:none;
+}
+
+.credit:hover {
+  text-decoration:underline;
+}
+
+.bar,.project,.names,nav {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.bar {
+  background:white;
+  border-bottom:1px solid #c9d6e2;
+  gap:8px 16px;
+  padding:0 16px;
+}
+
+.project {
+  margin-left:auto;
+  gap:6px;
+}
+
+.names {
+  gap:12px;
+}
+
+.bar button,.names input {
+  font:inherit;
+  border:1px solid #b7c9da;
+  background:white;
+  border-radius:5px;
+  padding:6px 9px;
+}
+
+.names input {
+  width:9rem;
+}
+
+button {
+  cursor:pointer;
+}
+
+nav a {
+  padding:12px;
+  color:#365470;
+  font-weight:600;
+  border-bottom:3px solid transparent;
+  text-decoration:none;
+}
+
+nav a[aria-current] {
+  color:#175b9e;
+  background:#eaf2fa;
+  border-color:#175b9e;
+}
+
+a:focus-visible,button:focus-visible {
+  outline:3px solid #d59939;
+}
+
+#guide {
+  overflow:auto;
+  padding:clamp(18px,3vw,36px);
+  max-width:960px;
+  background:white;
+  width:100%;
+  margin:20px auto;
+  border:1px solid #c9d6e2;
+  border-radius:8px;
+}
+
+h2 {
+  margin:0;
+}
+
+ol {
+  padding-left:24px;
+}
+
+li {
+  margin:16px 0;
+}
+
+h3,li p {
+  margin:2px 0;
+}
+
+h3 a {
+  color:#175b9e;
+}
+
+#workspace {
+  flex:1;
+  min-height:0;
+  position:relative;
+}
+
+iframe {
+  border:0;
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  background:#eff3f7;
+}
+
+#notice {
+  margin:0;
+  padding:4px 16px;
+  background:#edf5fa;
+}
+
+body:has(#guide:not([hidden])) #workspace {
+  flex:0;
+}
+
+body.busy #workspace {
+  pointer-events:none;
+}
+
+@media(max-width:980px) {
+  .bar {
+    padding-bottom:6px;
+  }
+  .project {
+    margin-left:0;
+  }
+}
+
+@media(max-width:580px) {
+  header {
+    padding:8px;
+  }
+  .credit {
+    font-size:11px;
+  }
+  .bar {
+    gap:5px;
+  }
+  .names {
+    gap:5px;
+  }
+  .names input {
+    width:6rem;
+  }
+  nav a {
+    padding:8px;
+  }
+  #guide {
+    margin:0;
+  }
+}
+
+#workspace[data-preview] {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:white;
+}

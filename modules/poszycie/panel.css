@@ -1,0 +1,347 @@
+.wj-types {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-left:auto;
+  grid-column:1/-1;
+  padding:4px 0;
+}
+
+.wj-types label {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  font:500 13px/1.3 var(--wj-font);
+  color:#385168;
+  white-space:nowrap;
+}
+
+.wj-types input {
+  box-sizing:border-box;
+  width:9rem;
+  min-width:0;
+  height:32px;
+  padding:4px 8px;
+  border:1px solid var(--wj-line);
+  border-radius:4px;
+  background:#fff;
+  font:inherit;
+  color:#193851;
+}
+
+@media(max-width:760px) {
+  .wj-types {
+    width:100%;
+    margin:0;
+    gap:8px;
+    padding:6px 0;
+  }
+  .wj-types label {
+    flex:1;
+    min-width:0;
+    align-items:stretch;
+    flex-direction:column;
+    gap:3px;
+  }
+  .wj-types input {
+    width:100%;
+  }
+}
+
+.sheet-tabs {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:14px 0;
+}
+
+.sheet-tabs button {
+  padding:12px 20px;
+  font-size:16px;
+}
+
+.robot-sheet .gap-only,.robot-sheet #csv,.robot-sheet label:has(#importCsv),.robot-sheet .legend span.gap-only {
+  display:none;
+}
+
+.robot-sheet .output {
+  grid-template-columns:1fr;
+}
+
+.robot-key[hidden] {
+  display:none;
+}
+
+.weld-only {
+  display:none;
+}
+
+main.weld-editor .weld-target {
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  flex-wrap:wrap;
+  border-bottom:1px solid #d7e1ed;
+  padding-bottom:12px;
+  margin-bottom:12px;
+}
+
+.weld-target label {
+  width:6rem;
+  margin:0;
+}
+
+.weld-target input,.weld-range input {
+  width:100%;
+  box-sizing:border-box;
+}
+
+#targetHint {
+  margin:auto 0 6px;
+  color:#435d76;
+}
+
+#weldGroups {
+  display:grid;
+  gap:12px;
+}
+
+#weldGroups[hidden],#copyGaps[hidden] {
+  display:none;
+}
+
+#weldGroups h2 {
+  margin:0;
+}
+
+#groupSummary {
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+
+#groupSummary>small:empty {
+  display:none;
+}
+
+.weld-metric {
+  padding:11px 13px;
+  background:#edf4fb;
+  border-left:3px solid #1963a4;
+  display:grid;
+  gap:3px;
+}
+
+.weld-metric strong {
+  font-size:21px;
+  color:#143b61;
+  font-variant-numeric:tabular-nums;
+}
+
+.weld-metric span,.weld-metric small {
+  color:#3e5873;
+}
+
+.weld-list {
+  display:grid;
+  gap:4px;
+  max-height:205px;
+  overflow:auto;
+}
+
+.weld-list button {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  text-align:left;
+}
+
+.weld-list span {
+  text-align:right;
+  font-size:.9em;
+  white-space:normal;
+}
+
+.weld-list [aria-pressed="true"] {
+  background:#eaf3fc;
+  color:#104c85;
+  border-color:#689bc9;
+}
+
+.weld-settings {
+  border-top:1px solid #d8e2ed;
+  padding-top:10px;
+}
+
+.weld-settings summary {
+  cursor:pointer;
+  font-weight:600;
+  color:#244767;
+}
+
+.weld-range {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:10px 0;
+}
+
+.weld-settings .weld-range label {
+  margin:0;
+}
+
+.weld-settings>label {
+  margin:8px 0;
+}
+
+.weld-settings p {
+  font-size:.9em;
+}
+
+@media(min-width:881px) {
+  main.weld-editor .layout {
+    grid-template-columns:clamp(260px,22vw,330px) minmax(0,1fr);
+  }
+}
+
+@media(max-width:880px) {
+  main.weld-editor .layout {
+    display:flex;
+    flex-direction:column;
+  }
+  main.weld-editor .drawing,main.weld-editor aside {
+    width:100%;
+    box-sizing:border-box;
+  }
+  main.weld-editor .drawing {
+    order:-1;
+  }
+}
+
+.layout-choice,.weld-editor .element-choice {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+
+.weld-editor .panel.layout-picker {
+  display:grid;
+  gap:6px;
+}
+
+.element-choice {
+  border-top:1px solid #d7e1ed;
+  padding-top:6px;
+}
+
+.weld-choices {
+  display:flex;
+  gap:5px;
+  align-items:center;
+  overflow-x:auto;
+  min-width:0;
+}
+
+.weld-choices button,#newElement {
+  flex:none;
+  white-space:nowrap;
+}
+
+.weld-editor .layout-choice #layoutButtons {
+  overflow-x:auto;
+}
+
+.weld-editor .weld-target {
+  align-items:center;
+}
+
+.weld-target label.weld-display {
+  width:auto;
+  margin-left:auto;
+}
+
+#wElementList {
+  display:none;
+}
+
+#seamChoices button.primary, .weld-list button[aria-pressed="true"] {
+  background:#984300;
+  color:white;
+  border-color:#984300;
+}
+
+#hideOtherElements[aria-pressed="true"] {
+  background:#e6eff9;
+  border-color:#195b9b;
+  color:#154574;
+}
+
+.weld-editor .weld-key-wrap {
+  display:block;
+  margin-bottom:6px;
+}
+
+.weld-key {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px 16px;
+  font-size:13px;
+}
+
+.weld-key span {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+.weld-key i {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+}
+
+.weld-key .selected-seam {
+  background:#a84500;
+  outline:1px solid #a84500;
+  outline-offset:1px;
+}
+
+.weld-key .selected-element {
+  background:#195e9e;
+}
+
+.weld-key .other-element {
+  background:#89749e;
+}
+
+main {
+  margin-top:0;
+}
+
+#drawingName {
+  font-size:12px;
+  color:var(--wj-muted);
+  font-weight:400;
+}
+
+.drawing-action {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#154b78;
+}
+
+.weld-target .weld-display {
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.weld-display input {
+  width:auto;
+}

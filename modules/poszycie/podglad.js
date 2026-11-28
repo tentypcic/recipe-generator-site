@@ -1,0 +1,224 @@
+function drawMagnets() {
+  if (!showMagnets || sheetMode !== 'points' || !markers.length) return;
+  let c;
+  try {
+    c = cfg();
+  } catch {
+    return;
+  }
+  const size = Math.max(5, Math.min(20, 50 * cam.z / c.s));
+  ctx.save();
+  for (const m of markers) {
+    const [x, y] = screen([base[0] + (m.x - c.x) / c.s, base[1] + (m.y - c.y) / c.s]);
+    if (x < -size || y < -size || x > w + size || y > h + size) continue;
+    ctx.fillStyle = m.blocked ? '#787781' : m.mask & 1 << active ? '#cb554c' : '#27884d';
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    ctx.strokeStyle = '#38464c';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - size / 2, y - size / 2, size, size);
+  }
+  ctx.restore();
+}
+function drawLabel(text, x, y, color, below = false) {
+  if (x < 0 || x > w || y < 0 || y > h) return;
+  ctx.save();
+  ctx.font = '700 16px system-ui, sans-serif';
+  ctx.textBaseline = 'alphabetic';
+  const width = ctx.measureText(text).width;
+  const left = x + 10 + width <= w - 4 ? x + 10 : Math.max(4, x - 10 - width);
+  const baseline = Math.max(19, Math.min(h - 6, below || y < 28 ? y + 22 : y - 10));
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#fff';
+  ctx.strokeText(text, left, baseline);
+  ctx.fillStyle = color;
+  ctx.fillText(text, left, baseline);
+  ctx.restore();
+}
+function drawCenters() {
+  ctx.strokeStyle = ctx.fillStyle = '#155dc0';
+  ctx.lineWidth = 2;
+  for (const {
+    slot,
+    centerX,
+    ymin,
+    ymax
+  } of summaries) {
+    if (centerX === undefined) continue;
+    const [x, y] = screen([centerX, (ymin + ymax) / 2]);
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y);
+    ctx.lineTo(x + 6, y);
+    ctx.moveTo(x, y - 6);
+    ctx.lineTo(x, y + 6);
+    ctx.stroke();
+    drawLabel('X S' + slot, x, y, '#124c99', true);
+  }
+}
+function drawCorrectionLines() {
+  ctx.save();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#9032b4';
+  ctx.setLineDash([8, 4]);
+  for (const seam of displayedCorrections) {
+    if (!seam.line.length) continue;
+    ctx.beginPath();
+    ctx.moveTo(...screen(seam.line[0]));
+    ctx.lineTo(...screen(seam.line[1]));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function screen(p) {
+  return [(p[0] - cam.x) * cam.z + w / 2, (cam.y - p[1]) * cam.z + h / 2];
+}
+function world(x, y) {
+  return [(x - w / 2) / cam.z + cam.x, cam.y - (y - h / 2) / cam.z];
+}
+function dot(p, color, r = 5) {
+  const q = screen(p);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(...q, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'white';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+function drawSheetPoints() {
+  const welds = sheetMode === 'welds',
+    robot = robotModes[sheetMode];
+  const showCoords = $('labels').checked;
+  function paint(point, index, color, labelColor, radius, ring = false) {
+    dot(point.p, color, radius);
+    const [x, y] = screen(point.p);
+    if (ring) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius + 2, 0, 2 * Math.PI);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+    let label = 'P' + (index + 1);
+    if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';else if (!robot) label += ' [S' + point.slot + ']';
+    if (showCoords) {
+      try {
+        const [cx, cy] = coords(point.p);
+        label += '  ' + fmt(cx) + ' / ' + fmt(cy);
+      } catch {}
+    }
+    drawLabel(label, x, y, labelColor);
+  }
+  if (!welds) {
+    points.forEach((p, i) => {
+      const corrected = !robot && correctedSlots.has(p.slot);
+      paint(p, i, robot?.color || (corrected ? '#9032b4' : '#db3e54'), robot?.color || (corrected ? '#73258f' : '#951d36'), corrected ? 6 : 5);
+    });
+    return;
+  }
+  const element = Number($('wElement').value),
+    seam = Number($('wSeam').value);
+  const scope = $('seamOnly').checked ? 'seam' : hideOtherElements ? 'element' : 'all';
+  // Render the active seam last so coincident points remain distinguishable.
+  if (scope === 'all') points.forEach((p, i) => {
+    if ((p.element || 1) !== element) paint(p, i, '#89749e', '#756282', 4);
+  });
+  if (scope !== 'seam') points.forEach((p, i) => {
+    if ((p.element || 1) === element && (p.seam || 1) !== seam) paint(p, i, '#195e9e', '#104c85', 5);
+  });
+  points.forEach((p, i) => {
+    if ((p.element || 1) === element && (p.seam || 1) === seam) paint(p, i, '#a84500', '#883900', 6, true);
+  });
+}
+function draw() {
+  ctx.clearRect(0, 0, w, h);
+  if (!D.paths.length) {
+    ctx.fillStyle = '#5c7183';
+    ctx.font = '18px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('Wczytaj własny plik DXF', w / 2, h / 2 - 10);
+    ctx.font = '13px system-ui';
+    ctx.fillText(sheetMode === 'points' ? 'Następnie wybierz numer szczeliny i dodaj punkty.' : 'Następnie dodaj punkty na rysunku.', w / 2, h / 2 + 18);
+    ctx.textAlign = 'left';
+    return;
+  }
+  ctx.strokeStyle = '#71818c';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (const path of D.paths) {
+    path.forEach((p, i) => {
+      let a = screen(p);
+      i ? ctx.lineTo(...a) : ctx.moveTo(...a);
+    });
+  }
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.font = '12px system-ui';
+  if ($('featureShow').checked) {
+    ctx.fillStyle = '#268b59';
+    for (const f of characteristic) {
+      const a = screen(f.p);
+      if (a[0] < 0 || a[1] < 0 || a[0] > w || a[1] > h) continue;
+      ctx.beginPath();
+      if (f.type === 'center') {
+        ctx.moveTo(a[0] - 3, a[1]);
+        ctx.lineTo(a[0] + 3, a[1]);
+        ctx.moveTo(a[0], a[1] - 3);
+        ctx.lineTo(a[0], a[1] + 3);
+        ctx.strokeStyle = '#268b59';
+        ctx.stroke();
+      } else {
+        ctx.arc(...a, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  drawMagnets();
+  drawCorrectionLines();
+  dot(base, '#ef931b', 7);
+  let q = screen(base);
+  drawLabel('BAZA', q[0], q[1], '#814600', true);
+  drawSheetPoints();
+  drawCenters();
+  if (hover) {
+    dot(hover.p, hover.kind === 'brak' ? '#81919e' : '#097c85', 4);
+    let a = screen(hover.p);
+    ctx.strokeStyle = '#097c85';
+    ctx.beginPath();
+    ctx.moveTo(a[0] - 12, a[1]);
+    ctx.lineTo(a[0] + 12, a[1]);
+    ctx.moveTo(a[0], a[1] - 12);
+    ctx.lineTo(a[0], a[1] + 12);
+    ctx.stroke();
+  }
+}
+function fit() {
+  if (!D.paths.length) {
+    cam = {
+      x: 0,
+      y: 0,
+      z: 1
+    };
+    draw();
+    return;
+  }
+  cam = {
+    x: (D.bounds[0] + D.bounds[2]) / 2,
+    y: (D.bounds[1] + D.bounds[3]) / 2,
+    z: Math.min((w - 90) / Math.max(1, D.bounds[2] - D.bounds[0]), (h - 70) / Math.max(1, D.bounds[3] - D.bounds[1]))
+  };
+  draw();
+}
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  w = r.width;
+  h = r.height;
+  canvas.width = w * devicePixelRatio;
+  canvas.height = h * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  draw();
+}
+function pos(e) {
+  const r = canvas.getBoundingClientRect();
+  return [e.clientX - r.left, e.clientY - r.top];
+}

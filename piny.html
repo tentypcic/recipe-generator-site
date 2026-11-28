@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generator CSV Piny</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
+    <link rel="stylesheet" href="modules/piny/piny.css">
+    <link rel="stylesheet" href="shared/generatory.css">
+    <script defer src="shared/podglad.js"></script>
+  </head>
+  <body data-module="piny">
+    <input type="hidden" id="trainType">
+    <input type="hidden" id="skinType">
+    <main class="wj-pins">
+      <div id="error" role="alert"></div>
+      <div class="bar files">
+        <div class="inputs">
+          <label class="picker">
+            <span id="fullDXFLabel">Otwórz pełną pulę DXF</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="fullDXFName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="fullDXF" accept=".dxf" aria-labelledby="fullDXFLabel" aria-describedby="fullDXFName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="selectedDXFLabel">Otwórz wybrane piny DXF</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="selectedDXFName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="selectedDXF" accept=".dxf" aria-labelledby="selectedDXFLabel" aria-describedby="selectedDXFName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="pinCSVLabel">Piny CSV</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="pinCSVName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="pinCSV" accept=".csv" aria-labelledby="pinCSVLabel" aria-describedby="pinCSVName">
+            </span>
+          </label>
+        </div>
+        <span id="status" class="file-count">Brak danych</span>
+        <div class="outputs">
+          <label>Nazwa<input type="text" data-output-name id="name" value="recepta_pinow">
+          </label>
+          <button class="primary" id="save" disabled>Pobierz CSV</button>
+        </div>
+      </div>
+      <div class="bar">
+        <button id="applyDXF" disabled>Zastosuj wybór z DXF</button>
+        <span id="matchStatus" aria-live="polite">Wczytaj pełną pulę DXF i DXF z wyborem.</span>
+      </div>
+      <details class="panel side-settings">
+        <summary>Punkt bazowy</summary>
+        <button id="chooseBase" disabled>Wybierz pin bazowy</button>
+        <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
+        <label>X z DXF <input id="baseRawX" readonly style="width:130px">
+        </label>
+        <label>Y z DXF <input id="baseRawY" readonly style="width:130px">
+        </label>
+        <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" style="width:120px" disabled>
+        </label>
+        <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" style="width:120px" disabled>
+        </label>
+        <button id="resetBase" disabled>Usuń bazę</button>
+        <button type="button" id="defaultBase" disabled>Domyślna baza</button>
+      </details>
+      <section class="wj-frame">
+        <div class="preview-head"><h2>Podgląd pinów</h2><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
+<button id="fit">Dopasuj widok</button>
+          <button type="button" id="pinZoomIn" aria-label="Powiększ widok">+</button>
+          <button type="button" id="pinZoomOut" aria-label="Pomniejsz widok">−</button>
+              <button type="button" data-coordinates>Ukryj współrzędne</button>
+            </div></div>
+        <p id="pinAction" aria-live="polite">Kliknij pin, aby zmienić jego aktywność.</p>
+        <div class="bar">
+          <button id="all" disabled>Włącz wszystkie</button>
+          <button id="none" disabled>Wyłącz wszystkie</button>
+          <button id="clearHighlight">Usuń podświetlenie</button>
+          <span id="highlightInfo" aria-live="polite"></span>
+          
+          <label>
+            <input id="grid" type="checkbox" checked>Siatka kolumn i wierszy</label>
+          <label>
+            <input id="labels" type="checkbox">Numery pinów</label>
+        </div>
+        <canvas id="canvas" aria-label="Podgląd pinów. Wybór jest dostępny również w tabeli poniżej."></canvas>
+        <div id="info">Kliknij pin, aby zmienić aktywność. Kółko myszy: zoom. Przeciąganie: przesuwanie.</div>
+        <div class="note">Kliknij oznaczenie K lub W na brzegu podglądu, aby podświetlić piny na żółto. Podświetlenie nie zmienia aktywności. Siatka: K = numer kolumny, W = numer wiersza pełnej puli. Przy gęstych liniach powiększ widok, aby zobaczyć więcej numerów. Nowa siatka rozpoczyna z wyłączonymi pinami.</div>
+        <div class="wj-swatches" aria-label="Legenda">
+          <span>
+            <i aria-hidden="true" style="border-radius:50%;background:#167454"></i>Aktywny pin ✓</span>
+          <span>
+            <i aria-hidden="true" style="border-radius:50%;background:#b2bdc8"></i>Nieaktywny pin</span>
+          <span>
+            <i aria-hidden="true" style="border-radius:50%;background:#ffda65"></i>Podświetlenie</span>
+          <span>
+            <i aria-hidden="true" style="border-radius:50%;border:2px solid #1976d2"></i>Baza</span>
+        </div>
+      </section>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Aktywny</th>
+              <th>Pin</th>
+              <th>Nr Kolumny</th>
+              <th>Nr Wiersza</th>
+              <th>X</th>
+              <th>Y</th>
+            </tr>
+          </thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <p class="note">Eksport zawiera wszystkie piny i kolumnę Aktywny (1/0). Współrzędne w eksporcie są przeliczone względem wybranej bazy. Plik działa lokalnie bez internetu.</p>
+    </main>
+    <script src="shared/baza-dxf.js"></script>
+    <script src="shared/nazwy-plikow.js"></script>
+    <script src="modules/piny/import-dxf.js"></script>
+    <script src="modules/piny/podglad.js"></script>
+    <script src="modules/piny/format-csv.js"></script>
+    <script src="modules/piny/baza.js"></script>
+    <script src="modules/piny/edytor.js"></script>
+    <script src="shared/panel-modulu.js"></script>
+    <script src="modules/piny/projekt.js"></script>
+  </body>
+</html>

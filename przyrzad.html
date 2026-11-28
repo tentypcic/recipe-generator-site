@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generator CSV Przyrząd</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
+    <meta name="description" content="Wygeneruj współrzędne X/Y na podstawie punktu początkowego i odstępów. Pobierz CSV do TIA Portal.">
+    <link rel="stylesheet" href="modules/przyrzad/przyrzad.css">
+    <link rel="stylesheet" href="shared/generatory.css">
+    <script defer src="shared/podglad.js"></script>
+    <link rel="stylesheet" href="modules/przyrzad/panel.css">
+  </head>
+  <body data-module="przyrzad">
+    <input type="hidden" id="trainType">
+    <input type="hidden" id="skinType">
+    <main class="wj-matrix">
+      <div class="bar intro wj-top files">
+        <div class="inputs">
+          <label class="picker">
+            <span id="importDXFLabel">Otwórz DXF</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="importDXFName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="importDXF" accept=".dxf" aria-labelledby="importDXFLabel" aria-describedby="importDXFName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="importCSVLabel">Przyrząd CSV</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="importCSVName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="importCSV" accept=".csv" aria-labelledby="importCSVLabel" aria-describedby="importCSVName">
+            </span>
+          </label>
+        </div>
+        <div class="total file-count">
+          <strong id="total">1000</strong>
+          <span>punktów siatki</span>
+        </div>
+        <div class="outputs">
+          <label>Nazwa<input data-output-name id="filename" value="wspolrzedne_50x20.csv" autocomplete="off" maxlength="120">
+          </label>
+          <button class="primary" type="submit" form="settings" id="download">Pobierz CSV</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="panel settings">
+          <p id="importStatus" role="status"></p>
+          <details id="gridSettings" open>
+            <summary>Parametry siatki</summary>
+            <div class="import-box dxf-box" id="dxfOptions" hidden>
+              <label>Tolerancja DXF [mm]<input id="dxfTolerance" type="number" min="0.000001" step="0.001" value="0.01">
+              </label>
+              <p id="dxfStatus" role="status"></p>
+            </div>
+            <form id="settings" novalidate>
+              <fieldset>
+                <legend>
+                  <span>Rozmiar</span>
+                </legend>
+                <div class="pair">
+                  <label>Liczba kolumn<input id="columns" value="50" inputmode="numeric" autocomplete="off">
+                    <small>Od 1 do 100</small>
+                  </label>
+                  <label>Liczba wierszy<input id="rows" value="20" inputmode="numeric" autocomplete="off">
+                    <small>Od 1 do 30</small>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>
+                  <span>Punkt początkowy [1,1]</span>
+                </legend>
+                <div class="pair">
+                  <label>X początkowe<input id="startX" value="10" inputmode="decimal" autocomplete="off">
+                  </label>
+                  <label>Y początkowe<input id="startY" value="15" inputmode="decimal" autocomplete="off">
+                  </label>
+                </div>
+                <button type="button" id="defaultBase">Domyślna baza</button>
+              </fieldset>
+              <fieldset>
+                <legend>
+                  <span>Odstępy</span>
+                </legend>
+                <div class="pair">
+                  <label>Odstęp X<input id="stepX" value="10" inputmode="decimal" autocomplete="off">
+                  </label>
+                  <label>Odstęp Y<input id="stepY" value="10" inputmode="decimal" autocomplete="off">
+                  </label>
+                </div>
+                <p class="hint">Punkt [1,1] jest w prawym górnym rogu. Dodatni odstęp zmniejsza X w lewo i Y w dół. Ujemny odstęp odwraca kierunek osi. Możesz użyć przecinka lub kropki.</p>
+                <div class="gap-config">
+                  <label>Odstępy między kolumnami<select id="modeX">
+                      <option value="uniform">Jednakowe — odstęp X powyżej</option>
+                      <option value="custom">Różne dla każdej kolumny</option>
+                    </select>
+                  </label>
+                  <div id="customX" hidden>
+                    <div class="gap-actions">
+                      <span id="countX"></span>
+                      <button type="button" id="fillX">Wypełnij odstępem X</button>
+                    </div>
+                    <div id="gapsX" class="gap-list"></div>
+                  </div>
+                  <label>Odstępy między wierszami<select id="modeY">
+                      <option value="uniform">Jednakowe — odstęp Y powyżej</option>
+                      <option value="custom">Różne dla każdego wiersza</option>
+                    </select>
+                  </label>
+                  <div id="customY" hidden>
+                    <div class="gap-actions">
+                      <span id="countY"></span>
+                      <button type="button" id="fillY">Wypełnij odstępem Y</button>
+                    </div>
+                    <div id="gapsY" class="gap-list"></div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>
+                  <span>Plik wyjściowy</span>
+                </legend>
+                <div class="pair options">
+                  <input type="hidden" id="base" value="1">
+                  <p class="hint">Numeracja kolumn i wierszy od 1. Wymiary w mm.</p>
+                  <label>Separator dziesiętny<select id="decimal">
+                      <option value=",">Przecinek (12,5)</option>
+                      <option value=".">Kropka (12.5)</option>
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+              <p id="error" class="error" role="alert" hidden></p>
+              <p id="feedback" role="status" class="feedback"></p>
+            </form>
+          </details>
+        </section>
+        <section class="results">
+          <div class="panel plot-panel">
+            <div class="panel-heading preview-head">
+              <h2>Podgląd rozmieszczenia</h2>
+              <span id="dimensions" class="badge">50 × 20</span>
+              <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
+<label for="viewScale">Skala podglądu<select id="viewScale">
+                  <option value="fit">Dopasuj do okna</option>
+                  <option value="1">100% — wygodna edycja</option>
+                  <option value="1.5">150%</option>
+                  <option value="2">200%</option>
+                </select>
+              </label>
+              <button type="button" data-fit>Dopasuj widok</button>
+              <button type="button" data-factor="1.25" aria-label="Powiększ widok">+</button>
+              <button type="button" data-factor="0.8" aria-label="Pomniejsz widok">−</button>
+              <button type="button" data-coordinates>Ukryj współrzędne</button>
+            </div>
+            </div>
+            <div class="exclusion-controls">
+              <p>Kliknij punkt, aby wykluczyć lub przywrócić pole. Przy dodatnich odstępach numeracja biegnie od prawej do lewej i od góry do dołu.</p>
+              <div class="exclusion-row">
+                <label>Kolumna<input id="excludeColumn" value="1" inputmode="numeric">
+                </label>
+                <label>Wiersz<input id="excludeRow" value="1" inputmode="numeric">
+                </label>
+                <button type="button" id="togglePoint">Wyklucz / przywróć</button>
+              </div>
+              <div class="exclusion-summary">
+                <span id="excludedCount" aria-live="polite">Wykluczone: 0</span>
+                <button type="button" id="restorePoints">Przywróć wszystkie</button>
+              </div>
+              <p id="excludeFeedback" role="status"></p>
+            </div>
+            <div class="view-tools">
+              
+              <span>Przy dużej siatce powiększ podgląd, aby łatwiej wybierać punkty.</span>
+            </div>
+            <div class="plot">
+              <svg id="plot" viewbox="0 0 760 330" role="img" aria-label="Siatka współrzędnych X Y"></svg>
+            </div>
+            <div class="wj-swatches" aria-label="Legenda">
+              <span>
+                <i aria-hidden="true" style="border-radius:50%;background:#269377"></i>Aktywny punkt</span>
+              <span>
+                <i aria-hidden="true" style="border-radius:50%;background:#c34f36"></i>Wykluczony punkt</span>
+            </div>
+            <div class="coordinates">
+              <div>
+                <small>Pierwszy punkt [1,1]</small>
+                <strong id="first"></strong>
+              </div>
+              <div>
+                <small>Ostatni punkt</small>
+                <strong id="last"></strong>
+              </div>
+              <div>
+                <small>Dokładność eksportu</small>
+                <strong>Do 6 miejsc po przecinku</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script src="shared/baza-dxf.js"></script>
+    <script src="shared/siatka-csv.js"></script>
+    <script src="shared/nazwy-plikow.js"></script>
+    <script src="modules/przyrzad/geometria.js"></script>
+    <script src="modules/przyrzad/podglad.js"></script>
+    <script src="modules/przyrzad/import-dxf.js"></script>
+    <script src="modules/przyrzad/format-csv.js"></script>
+    <script src="modules/przyrzad/edytor.js"></script>
+    <script src="shared/panel-modulu.js"></script>
+    <script src="modules/przyrzad/projekt.js"></script>
+  </body>
+</html>

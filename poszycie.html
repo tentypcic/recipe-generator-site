@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generator CSV Poszycie</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
+    <link rel="stylesheet" href="modules/poszycie/poszycie.css">
+    <link rel="stylesheet" href="shared/generatory.css">
+    <script defer src="shared/podglad.js"></script>
+    <link rel="stylesheet" href="modules/poszycie/panel.css">
+  </head>
+  <body data-module="poszycie">
+    <input type="hidden" id="trainType">
+    <input type="hidden" id="skinType">
+    <main class="wj-weld">
+      <section class="bar files" aria-label="Pliki">
+        <div class="inputs">
+          <label class="picker">
+            <span id="dxfLabel">Otwórz DXF</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="dxfName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="dxf" accept=".dxf" aria-labelledby="dxfLabel" aria-describedby="dxfName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="importCsvLabel">Poszycie CSV</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="importCsvName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="importCsv" accept=".csv" aria-labelledby="importCsvLabel" aria-describedby="importCsvName">
+            </span>
+          </label>
+        </div>
+        <span class="badge file-count" id="count"></span>
+        <div class="outputs">
+          <label>Nazwa<input data-output-name id="name" value="Spoiny" maxlength="120">
+          </label>
+          <button class="primary" id="csv">Pobierz CSV</button>
+        </div>
+      </section>
+      <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
+        <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
+        <button type="button" aria-pressed="false" data-sheet="welds">Spoiny Robot</button>
+        <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy Robot</button>
+      </nav>
+      <section class="panel layout-picker">
+        <div class="layout-choice">
+          <h2 id="layoutTitle">Ułożenie 1</h2>
+          <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+        </div>
+        <div class="weld-only element-choice">
+          <strong>Elementy</strong>
+          <div id="elementButtons" class="weld-choices" role="group" aria-label="Wybierz element"></div>
+          <button type="button" id="newElement">Nowy element</button>
+        </div>
+      </section>
+      <div class="layout">
+        <aside>
+          <details class="panel side-settings">
+            <summary>Punkt bazowy</summary>
+            <label>X bazy [mm]<input id="bx" value="0" inputmode="decimal">
+            </label>
+            <label>Y bazy [mm]<input id="by" value="0" inputmode="decimal">
+            </label>
+            <label>Skala [mm/j.]<input id="scale" value="1" inputmode="decimal">
+            </label>
+            <button id="basePick">Wskaż bazę na rysunku</button>
+            <button id="defaultBase" disabled>Domyślna baza</button>
+            <small id="baseInfo"></small>
+          </details>
+          <section class="panel" id="weldGroups" hidden>
+            <h2>Program elementu <span id="currentElement"></span>
+            </h2>
+            <div id="groupSummary"></div>
+            <details class="weld-settings">
+              <summary>Przypisz istniejące punkty</summary>
+              <div class="weld-range">
+                <label>Element<input type="number" min="1" id="wElement" value="1" list="wElementList">
+                  <datalist id="wElementList"></datalist>
+                </label>
+                <label>Spoina<input type="number" min="1" id="wSeam" value="1">
+                </label>
+              </div>
+              <div class="weld-range">
+                <label>Od punktu<input id="wFrom" type="number" min="1" value="1">
+                </label>
+                <label>Do punktu<input id="wTo" type="number" min="1" value="1">
+                </label>
+              </div>
+              <button type="button" id="assignRange">Przypisz do aktywnej spoiny</button>
+            </details>
+            <button type="button" id="copyGaps">Skopiuj punkty z Korekcji</button>
+            <details class="weld-settings">
+              <summary>Ustawienia programu LS</summary>
+              <label>Przesunięcie Y w UF1 [mm] <input type="number" id="lsY" step="any" value="1850">
+              </label>
+              <label>E1 podczas spawania [mm] <input type="number" id="lsE1" step="any" value="-1960">
+              </label>
+              <p>Przejazdy pośrednie i powrót według P301WE_311_1. Sprawdź trasę w ROBOGUIDE.</p>
+            </details>
+          </section>
+          <section class="panel gap-only">
+            <h2>Szczelina</h2>
+            <div class="row">
+              <label>Numer<input id="slotId" type="number" min="1" value="1">
+              </label>
+              <label>Korekcja<select id="correction">
+                  <option value="no">Nie</option>
+                  <option value="yes">Tak</option>
+                </select>
+              </label>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>Przyciąganie</h2>
+            <label>Cel<select id="mode">
+                <option value="edge" selected>Każda krawędź DXF</option>
+                <option value="vertex">Końce i narożniki</option>
+                <option value="feature">Punkty charakterystyczne</option>
+                <option value="free">Dowolny punkt</option>
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="featureSnap" checked>Przyciągaj do punktów charakterystycznych</label>
+            <details class="settings">
+              <summary>Widoczność na rysunku</summary>
+              <label class="check">
+                <input id="featureShow" type="checkbox">Punkty charakterystyczne</label>
+              <label class="check">
+                <input id="labels" type="checkbox" checked>Współrzędne punktów</label>
+            </details>
+          </section>
+        </aside>
+        <section class="panel drawing">
+          <div class="weld-only weld-target">
+            <strong>Spoiny</strong>
+            <button type="button" id="nextSeam">Nowa spoina</button>
+            <span id="targetHint"></span>
+            <div class="weld-choices" id="seamChoices" role="group" aria-label="Wybierz spoinę"></div>
+            <label class="weld-display check">
+              <input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
+            <button id="hideOtherElements" type="button" aria-pressed="false" aria-controls="view">Ukryj pozostałe elementy</button>
+          </div>
+          <div class="preview-head">
+            <h2>Rysunek DXF <small id="drawingName"></small>
+            </h2>
+            <button type="button" id="showMagnets" class="gap-only" aria-pressed="false">Pokaż magnesy</button>
+            
+            <button id="undo">Cofnij punkt</button><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
+<button id="fit">Dopasuj widok</button>
+            <button id="zoomIn" aria-label="Powiększ">+</button>
+            <button id="zoomOut" aria-label="Pomniejsz">−</button>
+              <button type="button" data-coordinates>Ukryj współrzędne</button>
+            </div>
+          </div>
+          <small class="gap-only" id="magnetInfo" role="status" hidden></small>
+          <div class="drawing-action">
+            <strong id="drawingAction" aria-live="polite"></strong>
+            <button type="button" id="cancelBase" hidden>Anuluj</button>
+          </div>
+          <p class="wj-mouse"> Przeciągnij, aby przesunąć rysunek. Kółkiem zmieniasz powiększenie.</p>
+          <div class="viewport">
+            <canvas id="view"></canvas>
+            <div id="readout">Przesuń kursor nad rysunek</div>
+          </div>
+          <div class="weld-only weld-key-wrap">
+            <div class="weld-key" aria-label="Kolory punktów spoin">
+              <span>
+                <i class="selected-seam"></i>Wybrana spoina</span>
+              <span>
+                <i class="selected-element"></i>Inne spoiny elementu</span>
+              <span>
+                <i class="other-element"></i>Pozostałe elementy</span>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="robot-key" id="robotKey" hidden></span>
+            <span style="--c:#ef931b">Baza</span>
+            <span class="gap-only" style="--c:#db3e54">Spoina bez korekcji</span>
+            <span class="gap-only" style="--c:#9032b4">Spoina z korekcją · linia przerywana dla punktów na jednej prostej</span>
+            <span class="gap-only" style="--c:#155dc0">Środek X</span>
+            <span style="--c:#268b59">Punkt charakterystyczny</span>
+          </div>
+          <div role="status" id="status"></div>
+        </section>
+      </div>
+      <div class="output">
+        <section class="panel">
+          <div class="toolbar">
+            <h2 id="pointTitle">Punkty spoin</h2>
+            <button type="button" id="robotExport" disabled title="Bieżące ułożenie: względem bazy DXF, odwrócona oś pionowa, Y robota = 2,5 mm. Proste: początek i koniec. Łuki: początek, środek i koniec.">Pobierz punkty robot</button>
+            <button id="clear">Wyczyść punkty ułożenia</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Punkt</th>
+                  <th class="gap-only">Szczelina</th>
+                  <th>X [mm]</th>
+                  <th>Y [mm]</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel gap-only">
+          <h2>Szczeliny</h2>
+          <p class="note">Środek X leży w połowie odległości między skrajnymi X punktów danej szczeliny.</p>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="gap-only">Szczelina</th>
+                  <th>Punkty</th>
+                  <th>Korekcja</th>
+                  <th>Środek X [mm]</th>
+                  <th>Akcja</th>
+                </tr>
+              </thead>
+              <tbody id="slots"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script src="shared/baza-dxf.js"></script>
+    <script src="shared/nazwy-plikow.js"></script>
+    <script src="modules/poszycie/podglad.js"></script>
+    <script src="modules/poszycie/geometria.js"></script>
+    <script src="modules/poszycie/import-dxf.js"></script>
+    <script src="modules/poszycie/eksport-fanuc.js"></script>
+    <script src="modules/poszycie/spoiny.js"></script>
+    <script src="modules/poszycie/format-csv.js"></script>
+    <script src="modules/poszycie/edytor.js"></script>
+    <script src="shared/panel-modulu.js"></script>
+    <script src="modules/poszycie/projekt.js"></script>
+  </body>
+</html>

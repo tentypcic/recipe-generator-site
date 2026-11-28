@@ -1,0 +1,39 @@
+function collect() {
+  if (!validBase()) throw Error('Sprawdź bazę pinów.');
+  return {
+    csv: csv(pins),
+    baseId,
+    crossBase,
+    importedCross,
+    x: $('baseX').value,
+    y: $('baseY').value,
+    selected: selectedDXFPoints
+  };
+}
+function restore(v) {
+  const header = 'Pin;Nr Kolumny;Nr Wiersza;X;Y;Aktywny';
+  pins = v.csv.trim() === header ? [] : parsePinCSV(v.csv);
+  if (v.baseId !== null && !pins.some(p => p.id === v.baseId)) throw Error('Błędny pin bazowy.');
+  if (!Array.isArray(v.selected) || !v.selected.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) throw Error('Błędne punkty DXF.');
+  crossBase = v.crossBase ?? null;
+  if (crossBase && (!Number.isFinite(crossBase.x) || !Number.isFinite(crossBase.y) || v.baseId !== null)) throw Error('Błędna baza DXF.');
+  importedCross = Object.hasOwn(v,'importedCross') ? v.importedCross : crossBase || undefined;
+  if (importedCross && ![importedCross.x, importedCross.y].every(Number.isFinite)) throw Error('Błędna domyślna baza pinów.');
+  baseId = v.baseId;
+  selectedDXFPoints = v.selected;
+  $('baseX').value = v.x;
+  $('baseY').value = v.y;
+  if (!validBase()) throw Error('Błędna baza.');
+  baseUI();
+  readyDXF();
+  $('all').disabled = $('none').disabled = !pins.length;
+  table();
+  fit();
+}
+connectProject({
+  collect,
+  restore,
+  layers: {
+    'wj-read-pins': activePinsForPreview
+  }
+});

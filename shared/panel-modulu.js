@@ -1,0 +1,77 @@
+(() => {
+  const moduleId = document.body.dataset.module;
+  if (window === parent) {
+    location.replace('./index.html#' + moduleId);
+    return;
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.data?.type !== 'wj-types-state') return;
+    for (const field of ['trainType', 'skinType']) {
+      if (typeof event.data[field] === 'string') {
+        document.getElementById(field).value = event.data[field].slice(0, 60);
+      }
+    }
+    generatorNaming.refresh();
+    window.dispatchEvent(new Event('wj-types-updated'));
+  });
+  parent.postMessage({
+    type: 'wj-types-ready'
+  }, '*');
+})();
+function connectProject({
+  collect,
+  restore,
+  actions = {},
+  layers = {}
+}) {
+  window.addEventListener('message', event => {
+    const port = event.ports[0];
+    if (event.source !== parent || !port) return;
+    const {
+      type,
+      action,
+      data,
+      train,
+      skin
+    } = event.data || {};
+    if (Object.hasOwn(layers, type)) {
+      try {
+        port.postMessage(layers[type]());
+      } finally {
+        port.close();
+      }
+      return;
+    }
+    if (type !== 'wj-project') return;
+    try {
+      let value = null;
+      if (Object.hasOwn(actions, action)) {
+        value = actions[action](data);
+      } else {
+        document.getElementById('trainType').value = train;
+        document.getElementById('skinType').value = skin;
+        generatorNaming.refresh();
+        if (action === 'restore') {
+          restore(data.content);
+          generatorNaming.restore(data.naming);
+        } else if (action === 'save') {
+          value = {
+            content: collect(),
+            naming: generatorNaming.snapshot()
+          };
+        } else throw Error('Nieznana operacja projektu.');
+      }
+      port.postMessage({
+        ok: true,
+        value
+      });
+    } catch (error) {
+      port.postMessage({
+        ok: false,
+        error: error.message
+      });
+    } finally {
+      port.close();
+    }
+  });
+}

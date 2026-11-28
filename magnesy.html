@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generator CSV Magnesy</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
+    <link rel="stylesheet" href="modules/magnesy/magnesy.css">
+    <link rel="stylesheet" href="shared/generatory.css">
+    <script defer src="shared/podglad.js"></script>
+    <link rel="stylesheet" href="modules/magnesy/panel.css">
+  </head>
+  <body data-module="magnesy">
+    <input type="hidden" id="trainType">
+    <input type="hidden" id="skinType">
+    <main class="wj-recipe">
+      <div class="bar files">
+        <div class="inputs">
+          <label class="picker">
+            <span id="magnetDXFLabel">Magnesy DXF</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="magnetDXFName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="magnetDXF" accept=".dxf" aria-labelledby="magnetDXFLabel" aria-describedby="magnetDXFName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="gridFileLabel">Przyrząd CSV</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="gridFileName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="gridFile" accept=".csv" aria-labelledby="gridFileLabel" aria-describedby="gridFileName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="recipeFileLabel">Magnesy CSV</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="recipeFileName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="recipeFile" accept=".csv" aria-labelledby="recipeFileLabel" aria-describedby="recipeFileName">
+            </span>
+          </label>
+        </div>
+        <span id="summary" class="badge file-count"></span>
+        <div class="outputs">
+          <label>Nazwa<input data-output-name id="name" value="ReceptaUlozenia" maxlength="80">
+          </label>
+          <button class="primary" id="export">Pobierz CSV</button>
+        </div>
+      </div>
+      <nav class="mode-tabs editor-tabs" aria-label="Tryb edycji">
+        <button id="tabMagnets" type="button" onclick="setEditorMode('magnets')">Magnesy</button>
+        <button id="tabCorrections" type="button" onclick="setEditorMode('corrections')">Korekcje</button>
+        <button id="tabPlates" type="button" onclick="setEditorMode('plates')">Blaszki</button>
+        <button type="button" id="tabCompare" aria-pressed="false">Porównanie</button>
+      </nav>
+      <section class="panel layout-picker">
+        <h2 id="editTitle">Ułożenie 1</h2>
+        <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+      </section>
+      <input id="layout" type="hidden" value="0">
+      <input id="side" type="hidden" value="A">
+      <input id="beam" type="hidden" value="0">
+      <div class="layout">
+        <aside>
+          <details class="panel side-settings">
+            <summary>Strefy matrycy</summary>
+            <div class="zone-header">
+              <label class="zone-field">Ostatni wiersz strefy A <input id="zoneSplit" type="number" min="1" max="30" value="15">
+              </label>
+              <button id="applyZones" class="primary">Zastosuj</button>
+              <button id="halfZones">Podziel wiersze na pół</button>
+            </div>
+            <div id="zoneInfo" class="zone-info"></div>
+            <p id="zoneFeedback" class="status" role="status" aria-live="polite" hidden></p>
+          </details>
+          <section class="panel left-panel">
+            <label class="compact-check">
+              <input id="showOthers" type="checkbox" checked> Pokaż przypisania z innych ułożeń</label>
+            <label id="slotPreviewToggle" class="compact-check" style="margin-top:10px">
+              <input id="showSlotValues" type="checkbox" onchange="draw()"> Pokaż punkty szczelin z wartościami</label>
+            <button id="clearLayout" style="margin-top:10px;width:100%">Wyzeruj ułożenie</button>
+            <div class="tools">
+              <details>
+                <summary>Kontrola i narzędzia</summary>
+                <button id="sortMagnets">Porządkuj belki i magnesy</button>
+              </details>
+            </div>
+          </section>
+          <section id="correctionTools" class="correction-tools mode-tools" hidden>
+            <h2>Korekcje</h2>
+            <p id="correctionSource" role="status"></p>
+            <label for="correctionSelect">Wybierz szczelinę do edycji</label>
+            <select id="correctionSelect" onchange="selectCorrection(this.value)"></select>
+            <button type="button" id="editCorrection" onclick="editActiveCorrection()">Zmień wartość / usuń szczelinę</button>
+            <p id="correctionInfo" class="mode-info" role="status"></p>
+            <p>Kliknij szczelinę w podglądzie, aby dodać lub wybrać korekcję.</p>
+            <p>Klikaj przypisane magnesy: zielony uczestniczy, czerwony przekreślony jest wyłączony ze wszystkich korekcji tego ułożenia. Magnes na punkcie wykluczonym (!) jest wyłączony automatycznie i nie można go włączyć.</p>
+            <p>
+              <strong>N — belka nieruchoma</strong> (niebieska), po prawej stronie szczeliny.<br>
+              <strong>P — belka przesuwna</strong> (pomarańczowa), po lewej stronie szczeliny. Numer N musi być mniejszy od P.</p>
+          </section>
+          <section id="plateTools" class="plate-tools mode-tools" hidden>
+            <h2>Blaszki</h2>
+            <p id="plateInfo" class="mode-info" role="status"></p>
+            <p>Kliknij przypisany magnes, aby przełączyć obecność blaszki. Na punkcie wykluczonym (!) blaszki nie ma i nie można jej włączyć.</p>
+            <div class="mode-key">
+              <span class="plate-key-on">Blaszka jest</span>
+              <span class="plate-key-off">Brak blaszki</span>
+            </div>
+            <p>Ustawienie dotyczy wybranego ułożenia.</p>
+          </section>
+          <section class="panel left-panel">
+            <div id="status" class="status" role="status"></div>
+            <div id="slotSummary" class="status" role="status"></div>
+            <div id="clickStatus" class="status" role="status">Wybierz plik Magnesy DXF lub Przyrząd CSV.</div>
+          </section>
+        </aside>
+        <div>
+          <section class="panel matrix-panel">
+            <section id="comparison" hidden>
+              <div class="compare-header preview-head">
+                <h2>Magnesy i piny na poszyciu</h2>
+                <div class="compare-tools preview-tools" role="group" aria-label="Narzędzia podglądu">
+                  <button type="button" id="compareFit">Dopasuj widok</button>
+                  <button type="button" id="compareZoomIn" aria-label="Powiększ widok">+</button>
+                  <button type="button" id="compareZoomOut" aria-label="Pomniejsz widok">−</button>
+                  <button type="button" data-coordinates>Ukryj współrzędne</button>
+                </div>
+              </div>
+              <p id="outlineStatus" role="status"></p>
+              <p class="wj-mouse">Kliknij punkt, aby przełączyć magnes. Przeciągnij, aby przesunąć widok. Powiększaj kółkiem.</p>
+              <svg id="comparePlot" aria-label="Poszycie, magnesy i aktywne piny w milimetrach" preserveaspectratio="xMidYMid meet"></svg>
+              <output id="compareCoordinates" class="preview-position">Wskaż miejsce na rysunku</output>
+              <div class="wj-swatches" aria-label="Legenda">
+                <span>
+                  <i aria-hidden="true" style="background:#cb554c"></i>Użyty magnes</span>
+                <span>
+                  <i aria-hidden="true" style="background:#27884d"></i>Dostępny magnes</span>
+                <span>
+                  <i aria-hidden="true" style="background:#787781"></i>Wykluczenie</span>
+                <span>
+                  <i aria-hidden="true" style="border-radius:50%;background:#1467b2"></i>Aktywny pin</span>
+                <span>
+                  <i aria-hidden="true" style="background:#9032b4"></i>Spoina z korekcją</span>
+              </div>
+              <small>Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</small>
+            </section>
+            <div class="preview-head"><h2>
+              <span id="previewTitle">Kliknij punkty matrycy</span>
+              <span id="gridName" class="hint"></span>
+            </h2><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
+<label>Skala podglądu<select id="gridScale">
+                  <option value="fit">Dopasuj do okna</option>
+                  <option value="1">100% — edycja</option>
+                  <option value="1.5">150%</option>
+                  <option value="2">200%</option>
+                </select>
+              </label>
+              <button type="button" data-fit>Dopasuj widok</button>
+              <button type="button" data-factor="1.25" aria-label="Powiększ widok">+</button>
+              <button type="button" data-factor="0.8" aria-label="Pomniejsz widok">−</button>
+              <button type="button" data-coordinates>Ukryj współrzędne</button>
+            </div></div>
+            
+            <div class="grid-view-tools">
+              
+              <span id="modeHint">Układ schematyczny: belki na kolumnach, magnesy na wierszach. W zakładce Magnesy przypisz belki i magnesy. W zakładce Korekcje wybierz szczelinę, podaj wartość w mm i wyłącz magnesy, które nie mają brać udziału w tej korekcji.</span>
+            </div>
+            <div class="scroll" id="gridViewport">
+              <div id="gridStage">
+                <table class="grid" id="grid"></table>
+              </div>
+            </div>
+            <output id="gridCoordinates" class="preview-position">Wskaż punkt matrycy</output>
+            <div class="grid-toolbar">
+              <div id="editLegend" class="legend"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p class="hint">Szczeliny należą do wybranego ułożenia i strony A/B. CSV zapisuje: NrSzczeliny, WartoscSzczeliny [mm] i PozycjaSzczeliny (numer wiersza). Maksymalnie 10 szczelin na stronę i ułożenie.</p>
+    </main>
+    <dialog id="slotDialog" aria-labelledby="slotDialogTitle" style="width:min(420px,90vw);box-sizing:border-box;border:2px solid #d87500;border-radius:12px;padding:22px">
+      <form onsubmit="saveSlotValue(event)">
+        <h2 id="slotDialogTitle"></h2>
+        <label for="slotValueInput">Wartość szczeliny [mm]</label>
+        <input id="slotValueInput" type="text" inputmode="decimal" autocomplete="off" placeholder="np. 12,75" style="display:block;width:100%;box-sizing:border-box;margin:12px 0;font-size:20px">
+        <label for="slotFixedBeamInput">Nr belki nieruchomej</label>
+        <input id="slotFixedBeamInput" type="number" min="1" max="10" step="1" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;font-size:18px">
+        <label for="slotMovingBeamInput">Nr belki przesuwnej</label>
+        <input id="slotMovingBeamInput" type="number" min="1" max="10" step="1" style="display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;font-size:18px">
+        <p id="slotDialogError" role="alert" style="color:#b42318"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="submit" class="primary">Zapisz</button>
+          <button type="button" id="slotDelete" onclick="deleteSlotPoint()">Usuń punkt</button>
+          <button type="button" onclick="closeSlotEditor()">Anuluj</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="shared/baza-dxf.js"></script>
+    <script src="shared/siatka-csv.js"></script>
+    <script src="shared/nazwy-plikow.js"></script>
+    <script src="modules/magnesy/import-dxf.js"></script>
+    <script src="modules/magnesy/porownanie.js"></script>
+    <script src="modules/magnesy/matryca.js"></script>
+    <script src="modules/magnesy/korekcje.js"></script>
+    <script src="modules/magnesy/format-csv.js"></script>
+    <script src="modules/magnesy/projekt-dane.js"></script>
+    <script src="modules/magnesy/edytor.js"></script>
+    <script src="shared/panel-modulu.js"></script>
+    <script src="modules/magnesy/projekt.js"></script>
+  </body>
+</html>
