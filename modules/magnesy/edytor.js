@@ -696,10 +696,7 @@ function renderLegend() {
   const legend = $('editLegend');
   legend.replaceChildren();
   legend.setAttribute('data-mode', editorMode);
-  const title = document.createElement('strong');
-  title.className = 'legend-title';
-  title.textContent = editorMode === 'magnets' ? 'Legenda — Magnesy' : editorMode === 'corrections' ? 'Legenda — Korekcje' : 'Legenda — Blaszki';
-  legend.append(title);
+  $('spacingHelp').hidden = editorMode !== 'magnets';
   const add = (label, color, kind = '') => {
     const item = document.createElement('span');
     item.textContent = label;
@@ -735,8 +732,6 @@ function renderLegend() {
   }
   if ($('showOthers').checked) add('Inne ułożenia: U1, U2… / fioletowe oznaczenie', '#e8ddff');
   add('S1, S2… — szczeliny', '#db871f', 'key-line');
-  add('A1/B1 = strona A/B, belka 1.', '#fff', 'collision-note');
-  if (editorMode === 'magnets') add('Blokada kolizji: belki ≥ 227,5 mm w osi X (ta sama strona); magnesy ≥ 161,5 mm w osi Y (ta sama belka). Odległości ze współrzędnych siatki.', '#fff', 'collision-note');
 }
 function togglePlate(c, r) {
   const lay = recipes[+$('layout').value],

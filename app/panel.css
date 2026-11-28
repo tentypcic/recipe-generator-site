@@ -204,3 +204,11 @@ body.busy #workspace {
   z-index:1000;
   background:white;
 }
+
+@media (min-width: 981px) {
+  header { padding-block: 4px; }
+  header img { height: 38px; width: auto; }
+  header p { font-size: 12px; }
+  header h1 { font-size: 19px; line-height: 1.2; }
+  nav a { padding-block: 8px; }
+}

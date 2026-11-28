@@ -204,7 +204,7 @@ c.onpointermove = e => {
       return;
     }
     c.style.cursor = p ? 'pointer' : 'grab';
-    $('info').textContent = p ? 'Pin ' + p.id + ' | Kolumna ' + p.col + ' | Wiersz ' + p.row + ' | X=' + outputPoint(p).x + ' | Y=' + outputPoint(p).y + ' | ' + (p.on ? 'Aktywny' : 'Nieaktywny') : 'Kliknij pin • Kółko: zoom • Przeciągnij: przesuń';
+    $('info').textContent = p ? 'Pin ' + p.id + ' | Kolumna ' + p.col + ' | Wiersz ' + p.row + ' | X=' + outputPoint(p).x + ' | Y=' + outputPoint(p).y + ' | ' + (p.on ? 'Aktywny' : 'Nieaktywny') : '';
   }
 };
 c.onpointerup = e => {

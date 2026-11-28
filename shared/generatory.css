@@ -824,3 +824,88 @@ main .preview-position { display: block; margin-block: 6px; font-variant-numeric
 main :is(.coordinates, .preview-position, #readout, #info)[hidden] { display: none; }
 main .matrix-panel.comparing > .preview-head,
 main .matrix-panel.comparing > .preview-position { display: none; }
+
+/* The drawing remains a direct child so it can fill the maximized window. */
+main[class^="wj-"] { --wj-section-gap: 9px; }
+main[class^="wj-"] > .bar.files { padding-block: 8px; }
+main .mode-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+}
+main .mode-strip > .editor-tabs,
+main .mode-strip > .layout-picker { margin: 0; }
+main .mode-strip > .layout-picker { flex: 1 1 30rem; min-width: 0; }
+main .editor-tabs button { min-height: 34px; padding: 5px 12px; }
+main .panel.layout-picker { padding: 4px 8px; }
+main .preview-head { margin: 0 0 5px; }
+main .pin-edit-tools, main .preview-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+main .pin-edit-tools { gap: 4px 8px; }
+main .pin-edit-tools label { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+main .pin-edit-tools input { margin: 0; }
+main .preview-head button, main .weld-target button {
+  height: auto;
+  min-height: 32px;
+  padding: 4px 9px;
+}
+main .preview-footer { margin-top: 4px; }
+main .preview-footer > :is(.wj-swatches, .legend, .coordinates, .preview-position, #info),
+main .preview-footer .weld-key-wrap { margin: 0; padding: 0; min-height: 0; }
+main .preview-footer > :is(.coordinates, .preview-position, #info) {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+main .preview-footer #editLegend { display: flex; flex-wrap: wrap; gap: 3px 10px; }
+main .matrix-panel.comparing > .preview-footer,
+main :is(#pinAction, #highlightInfo, .preview-footer #info, .drawing #status):empty { display: none; }
+main :is(#comparison #outlineStatus, .drawing .drawing-action) { margin: 2px 0; }
+main .preview-help {
+  width: min(32rem, calc(100vw - 28px));
+  box-sizing: border-box; padding: 16px; margin: auto;
+  border: 1px solid var(--wj-line); border-radius: 8px;
+  background: white; color: var(--wj-text);
+  box-shadow: 0 8px 32px #19334b30;
+}
+main .preview-help p { margin: 8px 0 12px; }
+main .wj-frame #canvas, main .drawing .viewport,
+main .matrix-panel #gridViewport, main #comparison #comparePlot { height: 70dvh; }
+html.wj-preview-open main .wj-max-preview { padding: 8px; gap: 4px; }
+html.wj-preview-open main .wj-max-preview > :is(.preview-head, .preview-footer) { margin: 0; }
+html.wj-preview-open main .wj-max-preview > :is(#canvas, .viewport, #comparePlot, .plot, #gridViewport) {
+  height: auto; flex: 1 0 180px; min-height: 180px;
+}
+main.weld-editor .drawing .weld-target { padding: 0 0 4px; margin: 0 0 4px; }
+main.weld-editor .panel.layout-picker { display:flex; flex-wrap:wrap; }
+main.weld-editor .layout-picker .element-choice { padding-top:0; border:0; }
+@media (max-width: 740px) {
+  main .preview-head .preview-tools { margin-left: 0; justify-content: flex-start; }
+  main .mode-strip > .layout-picker { flex-basis: 100%; }
+  main .preview-footer > :is(.coordinates, .preview-position, #info) { margin-inline-start: 0; }
+}
+
+@media (max-width: 760px) {
+  /* On a single-column screen, place the drawing before the side settings. */
+  main .workspace > .results,
+  main .layout > .drawing,
+  main .layout > div:has(> .matrix-panel) { grid-row: 1; min-width: 0; }
+  main.wj-pins > .wj-frame { grid-row: 2; }
+  main.wj-pins > .pin-settings-row { grid-row: 3; }
+  main .mode-strip .editor-tabs { gap: 4px; }
+  main .mode-strip .editor-tabs button { padding-inline: 7px; }
+}
+@media (max-width: 740px) {
+  main.weld-editor .drawing:not(.wj-max-preview) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  main.weld-editor .drawing:not(.wj-max-preview) > .weld-target { order: 1; }
+  main.weld-editor .drawing:not(.wj-max-preview) > .preview-footer { order: 2; }
+}

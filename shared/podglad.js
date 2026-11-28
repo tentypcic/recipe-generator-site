@@ -74,7 +74,7 @@
     setupZoom(slot);
     const toggle = slot.querySelector('[data-coordinates]');
     const labels = panel.querySelector('#view') && document.getElementById('labels');
-    const readout = panel.querySelector(':scope > .preview-position, :scope > .coordinates, :scope > #info, #readout');
+    const readout = panel.querySelector(':scope > .preview-footer > :is(.preview-position, .coordinates, #info), #readout');
     function showCoordinates(show) {
       if (readout) readout.hidden = !show;
       toggle.textContent = show ? 'Ukryj współrzędne' : 'Pokaż współrzędne';
@@ -97,7 +97,7 @@
     });
   }
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && active) {
+    if (e.key === 'Escape' && active && !document.querySelector('.preview-help:popover-open')) {
       e.preventDefault();
       expand(null);
     }

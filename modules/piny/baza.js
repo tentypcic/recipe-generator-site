@@ -35,7 +35,7 @@ function activePinsForPreview() {
   };
 }
 function baseUI() {
-  $('pinAction').textContent = baseMode ? 'Wskaż pin bazowy na rysunku.' : 'Kliknij pin, aby zmienić jego aktywność.';
+  $('pinAction').textContent = baseMode ? 'Wskaż pin bazowy na rysunku.' : '';
   const b = crossBase || pins.find(p => p.id === baseId);
   $('baseRawX').value = b ? b.x.toFixed(3) : '';
   $('baseRawY').value = b ? b.y.toFixed(3) : '';

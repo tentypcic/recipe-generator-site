@@ -74,36 +74,45 @@
         </section>
       </div>
       <section class="wj-frame">
-        <div class="preview-head"><h2>Podgląd pinów</h2><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
-<button id="fit">Dopasuj widok</button>
-          <button type="button" id="pinZoomIn" aria-label="Powiększ widok">+</button>
-          <button type="button" id="pinZoomOut" aria-label="Pomniejsz widok">−</button>
-              <button type="button" data-coordinates>Ukryj współrzędne</button>
-            </div></div>
-        <p id="pinAction" aria-live="polite">Kliknij pin, aby zmienić jego aktywność.</p>
-        <div class="bar">
-          <button id="all" disabled>Włącz wszystkie</button>
-          <button id="none" disabled>Wyłącz wszystkie</button>
-          <button id="clearHighlight">Usuń podświetlenie</button>
-          <span id="highlightInfo" aria-live="polite"></span>
-          
-          <label>
-            <input id="grid" type="checkbox" checked>Siatka kolumn i wierszy</label>
-          <label>
-            <input id="labels" type="checkbox">Numery pinów</label>
+        <div class="preview-head">
+          <h2>Podgląd pinów</h2>
+          <div class="pin-edit-tools" role="group" aria-label="Edycja pinów">
+            <button id="all" disabled>Włącz wszystkie</button>
+            <button id="none" disabled>Wyłącz wszystkie</button>
+            <button id="clearHighlight">Usuń podświetlenie</button>
+            <span id="highlightInfo" aria-live="polite"></span>
+            <label>
+              <input id="grid" type="checkbox" checked>Siatka kolumn i wierszy</label>
+            <label>
+              <input id="labels" type="checkbox">Numery pinów</label>
+          </div>
+          <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
+            <button type="button" class="preview-help-button" popovertarget="pinHelp">Pomoc</button>
+            <button id="fit">Dopasuj widok</button>
+            <button type="button" id="pinZoomIn" aria-label="Powiększ widok">+</button>
+            <button type="button" id="pinZoomOut" aria-label="Pomniejsz widok">−</button>
+            <button type="button" data-coordinates>Ukryj współrzędne</button>
+          </div>
         </div>
+        <strong id="pinAction" aria-live="polite"></strong>
         <canvas id="canvas" aria-label="Podgląd pinów. Wybór jest dostępny również w tabeli poniżej."></canvas>
-        <div id="info">Kliknij pin, aby zmienić aktywność. Kółko myszy: zoom. Przeciąganie: przesuwanie.</div>
-        <div class="note">Kliknij oznaczenie K lub W na brzegu podglądu, aby podświetlić piny na żółto. Podświetlenie nie zmienia aktywności. Siatka: K = numer kolumny, W = numer wiersza pełnej puli. Przy gęstych liniach powiększ widok, aby zobaczyć więcej numerów. Nowa siatka rozpoczyna z wyłączonymi pinami.</div>
-        <div class="wj-swatches" aria-label="Legenda">
-          <span>
-            <i aria-hidden="true" style="border-radius:50%;background:#167454"></i>Aktywny pin ✓</span>
-          <span>
-            <i aria-hidden="true" style="border-radius:50%;background:#b2bdc8"></i>Nieaktywny pin</span>
-          <span>
-            <i aria-hidden="true" style="border-radius:50%;background:#ffda65"></i>Podświetlenie</span>
-          <span>
-            <i aria-hidden="true" style="border-radius:50%;border:2px solid #1976d2"></i>Baza</span>
+        <div class="preview-footer">
+          <div class="wj-swatches" aria-label="Legenda">
+            <span>
+              <i aria-hidden="true" style="border-radius:50%;background:#167454"></i>Aktywny pin ✓</span>
+            <span>
+              <i aria-hidden="true" style="border-radius:50%;background:#b2bdc8"></i>Nieaktywny pin</span>
+            <span>
+              <i aria-hidden="true" style="border-radius:50%;background:#ffda65"></i>Podświetlenie</span>
+            <span>
+              <i aria-hidden="true" style="border-radius:50%;border:2px solid #1976d2"></i>Baza</span>
+          </div>
+          <div id="info"></div>
+        </div>
+        <div id="pinHelp" class="preview-help" popover aria-label="Pomoc podglądu">
+          <strong>Obsługa podglądu</strong>
+          <p>Kliknij pin, aby zmienić jego aktywność. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie. Kliknij K (kolumnę) lub W (wiersz), aby podświetlić piny. Nowa pula rozpoczyna z wyłączonymi pinami.</p>
+          <button type="button" popovertarget="pinHelp" popovertargetaction="hide">Zamknij</button>
         </div>
       </section>
       <div class="table">

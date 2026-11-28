@@ -40,22 +40,24 @@
           <button class="primary" id="csv">Pobierz CSV</button>
         </div>
       </section>
-      <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
-        <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
-        <button type="button" aria-pressed="false" data-sheet="welds">Spoiny Robot</button>
-        <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy Robot</button>
-      </nav>
-      <section class="panel layout-picker">
-        <div class="layout-choice">
-          <h2 id="layoutTitle">Ułożenie 1</h2>
-          <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
-        </div>
-        <div class="weld-only element-choice">
-          <strong>Elementy</strong>
-          <div id="elementButtons" class="weld-choices" role="group" aria-label="Wybierz element"></div>
-          <button type="button" id="newElement">Nowy element</button>
-        </div>
-      </section>
+      <div class="mode-strip">
+        <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
+          <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
+          <button type="button" aria-pressed="false" data-sheet="welds">Spoiny Robot</button>
+          <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy Robot</button>
+        </nav>
+        <section class="panel layout-picker">
+          <div class="layout-choice">
+            <h2 id="layoutTitle">Ułożenie 1</h2>
+            <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+          </div>
+          <div class="weld-only element-choice">
+            <strong>Elementy</strong>
+            <div id="elementButtons" class="weld-choices" role="group" aria-label="Wybierz element"></div>
+            <button type="button" id="newElement">Nowy element</button>
+          </div>
+        </section>
+      </div>
       <div class="layout">
         <aside>
           <details class="panel side-settings">
@@ -146,42 +148,49 @@
           <div class="preview-head">
             <h2>Rysunek DXF <small id="drawingName"></small>
             </h2>
+            <div class="drawing-action">
+              <strong id="drawingAction" aria-live="polite"></strong>
+              <button type="button" id="cancelBase" hidden>Anuluj</button>
+            </div>
             <button type="button" id="showMagnets" class="gap-only" aria-pressed="false">Pokaż magnesy</button>
-            
-            <button id="undo">Cofnij punkt</button><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
-<button id="fit">Dopasuj widok</button>
-            <button id="zoomIn" aria-label="Powiększ">+</button>
-            <button id="zoomOut" aria-label="Pomniejsz">−</button>
+            <button id="undo">Cofnij punkt</button>
+            <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
+              <button type="button" class="preview-help-button" popovertarget="sheetHelp">Pomoc</button>
+              <button id="fit">Dopasuj widok</button>
+              <button id="zoomIn" aria-label="Powiększ">+</button>
+              <button id="zoomOut" aria-label="Pomniejsz">−</button>
               <button type="button" data-coordinates>Ukryj współrzędne</button>
             </div>
           </div>
           <small class="gap-only" id="magnetInfo" role="status" hidden></small>
-          <div class="drawing-action">
-            <strong id="drawingAction" aria-live="polite"></strong>
-            <button type="button" id="cancelBase" hidden>Anuluj</button>
-          </div>
-          <p class="wj-mouse"> Przeciągnij, aby przesunąć rysunek. Kółkiem zmieniasz powiększenie.</p>
           <div class="viewport">
             <canvas id="view"></canvas>
             <div id="readout">Przesuń kursor nad rysunek</div>
           </div>
-          <div class="weld-only weld-key-wrap">
-            <div class="weld-key" aria-label="Kolory punktów spoin">
-              <span>
-                <i class="selected-seam"></i>Wybrana spoina</span>
-              <span>
-                <i class="selected-element"></i>Inne spoiny elementu</span>
-              <span>
-                <i class="other-element"></i>Pozostałe elementy</span>
+          <div class="preview-footer">
+            <div class="weld-only weld-key-wrap">
+              <div class="weld-key" aria-label="Kolory punktów spoin">
+                <span>
+                  <i class="selected-seam"></i>Wybrana spoina</span>
+                <span>
+                  <i class="selected-element"></i>Inne spoiny elementu</span>
+                <span>
+                  <i class="other-element"></i>Pozostałe elementy</span>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="robot-key" id="robotKey" hidden></span>
+              <span style="--c:#ef931b">Baza</span>
+              <span class="gap-only" style="--c:#db3e54">Spoina bez korekcji</span>
+              <span class="gap-only" style="--c:#9032b4">Spoina z korekcją · linia przerywana dla punktów na jednej prostej</span>
+              <span class="gap-only" style="--c:#155dc0">Środek X</span>
+              <span style="--c:#268b59">Punkt charakterystyczny</span>
             </div>
           </div>
-          <div class="legend">
-            <span class="robot-key" id="robotKey" hidden></span>
-            <span style="--c:#ef931b">Baza</span>
-            <span class="gap-only" style="--c:#db3e54">Spoina bez korekcji</span>
-            <span class="gap-only" style="--c:#9032b4">Spoina z korekcją · linia przerywana dla punktów na jednej prostej</span>
-            <span class="gap-only" style="--c:#155dc0">Środek X</span>
-            <span style="--c:#268b59">Punkt charakterystyczny</span>
+          <div id="sheetHelp" class="preview-help" popover aria-label="Pomoc podglądu">
+            <strong>Obsługa podglądu</strong>
+            <p>Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie.</p>
+            <button type="button" popovertarget="sheetHelp" popovertargetaction="hide">Zamknij</button>
           </div>
           <div role="status" id="status"></div>
         </section>
