@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/poszycie/poszycie.css">
     <link rel="stylesheet" href="shared/generatory.css?v=bde8ab14">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/poszycie/panel.css?v=5860fe08">
+    <link rel="stylesheet" href="modules/poszycie/panel.css?v=17046bbf">
   </head>
   <body data-module="poszycie">
     <input type="hidden" id="trainType">
@@ -55,8 +55,14 @@
             <strong>Elementy</strong>
             <div id="elementButtons" class="weld-choices" role="group" aria-label="Wybierz element"></div>
             <button type="button" id="newElement">Nowy element</button>
-            <output id="elementCenter"></output>
           </div>
+          <div class="weld-only seam-picker">
+            <strong>Spoiny</strong>
+            <div class="weld-choices" id="seamChoices" role="group" aria-label="Wybierz spoinę"></div>
+            <button type="button" id="nextSeam">Nowa spoina</button>
+            <span id="targetHint"></span>
+          </div>
+          <output id="elementCenter"></output>
         </section>
       </div>
       <div class="layout">
@@ -142,10 +148,6 @@
         </aside>
         <section class="panel drawing">
           <div class="weld-only weld-target">
-            <strong>Spoiny</strong>
-            <button type="button" id="nextSeam">Nowa spoina</button>
-            <span id="targetHint"></span>
-            <div class="weld-choices" id="seamChoices" role="group" aria-label="Wybierz spoinę"></div>
             <label class="weld-display check">
               <input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
             <button id="hideOtherElements" type="button" aria-pressed="false" aria-controls="view">Ukryj pozostałe elementy</button>
