@@ -55,18 +55,20 @@
         </div>
         <details class="panel side-settings">
           <summary>Punkt bazowy</summary>
-          <button id="chooseBase" disabled>Wybierz pin bazowy</button>
+          <div class="pin-base-tools">
+            <button id="chooseBase" disabled>Wybierz pin bazowy</button>
+            <label>X z DXF <input id="baseRawX" readonly style="width:130px">
+            </label>
+            <label>Y z DXF <input id="baseRawY" readonly style="width:130px">
+            </label>
+            <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" style="width:120px" disabled>
+            </label>
+            <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" style="width:120px" disabled>
+            </label>
+            <button id="resetBase" disabled>Usuń bazę</button>
+            <button type="button" id="defaultBase" disabled>Domyślna baza</button>
+          </div>
           <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
-          <label>X z DXF <input id="baseRawX" readonly style="width:130px">
-          </label>
-          <label>Y z DXF <input id="baseRawY" readonly style="width:130px">
-          </label>
-          <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" style="width:120px" disabled>
-          </label>
-          <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" style="width:120px" disabled>
-          </label>
-          <button id="resetBase" disabled>Usuń bazę</button>
-          <button type="button" id="defaultBase" disabled>Domyślna baza</button>
         </details>
       </div>
       <section class="wj-frame">
