@@ -48,25 +48,27 @@
           <button class="primary" id="save" disabled>Pobierz CSV</button>
         </div>
       </div>
-      <div class="bar">
-        <button id="applyDXF" disabled>Zastosuj wybór z DXF</button>
-        <span id="matchStatus" aria-live="polite">Wczytaj pełną pulę DXF i DXF z wyborem.</span>
+      <div class="pin-settings-row">
+        <div class="bar">
+          <button id="applyDXF" disabled>Zastosuj wybór z DXF</button>
+          <span id="matchStatus" aria-live="polite">Wczytaj pełną pulę DXF i DXF z wyborem.</span>
+        </div>
+        <details class="panel side-settings">
+          <summary>Punkt bazowy</summary>
+          <button id="chooseBase" disabled>Wybierz pin bazowy</button>
+          <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
+          <label>X z DXF <input id="baseRawX" readonly style="width:130px">
+          </label>
+          <label>Y z DXF <input id="baseRawY" readonly style="width:130px">
+          </label>
+          <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" style="width:120px" disabled>
+          </label>
+          <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" style="width:120px" disabled>
+          </label>
+          <button id="resetBase" disabled>Usuń bazę</button>
+          <button type="button" id="defaultBase" disabled>Domyślna baza</button>
+        </details>
       </div>
-      <details class="panel side-settings">
-        <summary>Punkt bazowy</summary>
-        <button id="chooseBase" disabled>Wybierz pin bazowy</button>
-        <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
-        <label>X z DXF <input id="baseRawX" readonly style="width:130px">
-        </label>
-        <label>Y z DXF <input id="baseRawY" readonly style="width:130px">
-        </label>
-        <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" style="width:120px" disabled>
-        </label>
-        <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" style="width:120px" disabled>
-        </label>
-        <button id="resetBase" disabled>Usuń bazę</button>
-        <button type="button" id="defaultBase" disabled>Domyślna baza</button>
-      </details>
       <section class="wj-frame">
         <div class="preview-head"><h2>Podgląd pinów</h2><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
 <button id="fit">Dopasuj widok</button>

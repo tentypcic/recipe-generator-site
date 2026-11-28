@@ -143,3 +143,17 @@ label {
 #status {
   margin-left:auto;
 }
+
+main.wj-pins .pin-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+main.wj-pins .pin-settings-row > .bar {
+  flex: 0 1 auto;
+  margin: 0;
+  min-width: 0;
+}
+main.wj-pins .pin-settings-row > details.side-settings { margin: 0; }
