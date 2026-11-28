@@ -53,8 +53,10 @@
           <button id="applyDXF" disabled>Zastosuj wybór z DXF</button>
           <span id="matchStatus" aria-live="polite">Wczytaj pełną pulę DXF i DXF z wyborem.</span>
         </div>
-        <details class="panel side-settings">
-          <summary>Punkt bazowy</summary>
+        <section class="panel pin-base-panel" aria-labelledby="pinBaseTitle">
+          <div class="pin-base-heading"><strong id="pinBaseTitle">Punkt bazowy</strong>
+          <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
+          </div>
           <div class="pin-base-tools">
             <button id="chooseBase" disabled>Wybierz pin bazowy</button>
             <label>X z DXF <input id="baseRawX" readonly style="width:130px">
@@ -68,8 +70,8 @@
             <button id="resetBase" disabled>Usuń bazę</button>
             <button type="button" id="defaultBase" disabled>Domyślna baza</button>
           </div>
-          <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
-        </details>
+
+        </section>
       </div>
       <section class="wj-frame">
         <div class="preview-head"><h2>Podgląd pinów</h2><div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
