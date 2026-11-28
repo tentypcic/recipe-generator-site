@@ -87,4 +87,85 @@ $('file').onchange = () => perform(async () => {
   location.hash = Object.hasOwn(pages, p.page) ? p.page : 'instrukcja';
   show();
   notify('Wczytano projekt ' + file.name);
+  for (const key of ['names', ...Object.keys(pages)]) changedTabs.add(key);
+  flushDraft();
+});
+
+let draftDB;
+const changedTabs = new Set();
+function draftError(error) {
+  notify('Problem z lokalną kopią projektu. ' + error.message + ' Możesz zapisać projekt jako JSON.');
+}
+function markDraft(key) {
+  if (!draftDB) return;
+  changedTabs.add(key);
+  flushDraft();
+}
+function flushDraft() {
+  if (!draftDB || !changedTabs.size) return;
+  const records = [];
+  for (const key of changedTabs) {
+    try {
+      const value = key === 'names'
+        ? {train: $('train').value, skin: $('skin').value}
+        : frames[key].contentWindow.snapshotProjectTab();
+      records.push([key, value]);
+    } catch (error) { draftError(error); }
+  }
+  try {
+    const tx = draftDB.transaction('project', 'readwrite');
+    tx.onabort = () => {
+      for (const [key] of records) changedTabs.add(key);
+      draftError(tx.error || Error('Zapis przerwany.'));
+    };
+    for (const [key, value] of records) tx.objectStore('project').put(value, key);
+    tx.commit?.();
+    for (const [key] of records) changedTabs.delete(key);
+  } catch (error) { draftError(error); }
+}
+function openDraft() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('wj-project:' + new URL('.', location.href).pathname, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('project');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      draftDB = req.result;
+      const cursor = draftDB.transaction('project').objectStore('project').openCursor();
+      const records = {};
+      cursor.onerror = () => reject(cursor.error);
+      cursor.onsuccess = () => {
+        const item = cursor.result;
+        if (!item) return resolve(records);
+        records[item.key] = item.value;
+        item.continue();
+      };
+    };
+  });
+}
+for (const id of ['train','skin']) $(id).addEventListener('input', () => markDraft('names'));
+window.addEventListener('pagehide', flushDraft);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushDraft(); });
+perform(async () => {
+  try {
+    const records = await openDraft();
+    if (records.names) {
+      $('train').value = records.names.train;
+      $('skin').value = records.names.skin;
+    }
+    for (const key of Object.keys(pages)) {
+      if (!records[key]) continue;
+      const frame = create(key);
+      try {
+        await exchange(frame, 'restore', records[key], $('train').value, $('skin').value);
+        frames[key] = frame;
+      } catch (error) {
+        frame.remove();
+        draftError(error);
+      }
+    }
+  } catch (error) { draftError(error); }
+  finally {
+    window.addEventListener('hashchange', show);
+    show();
+  }
 });

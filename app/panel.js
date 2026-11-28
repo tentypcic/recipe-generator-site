@@ -27,7 +27,14 @@ function create(key) {
   f.title = pages[key][0];
   f.hidden = true;
   f.ready = new Promise((resolve, reject) => {
-    f.onload = () => resolve();
+    f.onload = () => {
+      try {
+        f.contentWindow.addEventListener('wj-project-change', () => {
+          if (frames[key] === f) markDraft(key);
+        });
+      } catch { /* Local files can have separate origins. */ }
+      resolve();
+    };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
   f.src = key + '.html';
@@ -73,7 +80,7 @@ function show() {
     });
   }
 }
-window.addEventListener('hashchange', show);
+
 for (const id of ['train', 'skin']) $(id).oninput = () => Object.values(frames).forEach(types);
 window.addEventListener('message', e => {
   const source = Object.keys(frames).find(k => frames[k].contentWindow === e.source);
@@ -111,4 +118,3 @@ window.addEventListener('message', e => {
     port.close();
   }
 });
-show();

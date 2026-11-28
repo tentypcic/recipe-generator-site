@@ -24,6 +24,26 @@ function connectProject({
   actions = {},
   layers = {}
 }) {
+  window.snapshotProjectTab = () => ({
+    content: collect(),
+    naming: generatorNaming.snapshot()
+  });
+  function changed() {
+    window.dispatchEvent(new Event('wj-project-change'));
+  }
+  for (const event of ['click', 'change', 'input']) {
+    window.addEventListener(event, changed);
+  }
+  window.addEventListener('pointerup', event => {
+    if (event.target.tagName === 'CANVAS') changed();
+  });
+  for (const input of document.querySelectorAll('input[type=file]')) {
+    const handle = input.onchange;
+    if (handle) input.onchange = async function(event) {
+      try { return await handle.call(this, event); }
+      finally { changed(); }
+    };
+  }
   window.addEventListener('message', event => {
     const port = event.ports[0];
     if (event.source !== parent || !port) return;
@@ -47,6 +67,7 @@ function connectProject({
       let value = null;
       if (Object.hasOwn(actions, action)) {
         value = actions[action](data);
+        if (action === 'applyFixture') changed();
       } else {
         document.getElementById('trainType').value = train;
         document.getElementById('skinType').value = skin;
@@ -55,10 +76,7 @@ function connectProject({
           restore(data.content);
           generatorNaming.restore(data.naming);
         } else if (action === 'save') {
-          value = {
-            content: collect(),
-            naming: generatorNaming.snapshot()
-          };
+          value = window.snapshotProjectTab();
         } else throw Error('Nieznana operacja projektu.');
       }
       port.postMessage({
