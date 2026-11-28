@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/poszycie/poszycie.css">
     <link rel="stylesheet" href="shared/generatory.css?v=bde8ab14">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/poszycie/panel.css">
+    <link rel="stylesheet" href="modules/poszycie/panel.css?v=5860fe08">
   </head>
   <body data-module="poszycie">
     <input type="hidden" id="trainType">
@@ -51,10 +51,11 @@
             <h2 id="layoutTitle">Ułożenie 1</h2>
             <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
           </div>
-          <div class="weld-only element-choice">
+          <div class="element-choice">
             <strong>Elementy</strong>
             <div id="elementButtons" class="weld-choices" role="group" aria-label="Wybierz element"></div>
             <button type="button" id="newElement">Nowy element</button>
+            <output id="elementCenter"></output>
           </div>
         </section>
       </div>
@@ -113,6 +114,10 @@
                   <option value="yes">Tak</option>
                 </select>
               </label>
+            </div>
+            <div id="segmentTools" hidden>
+              <button type="button" id="pickSegment">Wskaż odcinek korekcji</button>
+              <div id="segmentList"></div>
             </div>
           </section>
           <section class="panel">
@@ -182,7 +187,7 @@
               <span class="robot-key" id="robotKey" hidden></span>
               <span style="--c:#ef931b">Baza</span>
               <span class="gap-only" style="--c:#db3e54">Spoina bez korekcji</span>
-              <span class="gap-only" style="--c:#9032b4">Spoina z korekcją · linia przerywana dla punktów na jednej prostej</span>
+              <span class="gap-only" style="--c:#9032b4">Odcinek korekcji · linia przerywana</span>
               <span class="gap-only" style="--c:#155dc0">Środek X</span>
               <span style="--c:#268b59">Punkt charakterystyczny</span>
             </div>
@@ -219,7 +224,7 @@
         </section>
         <section class="panel gap-only">
           <h2>Szczeliny</h2>
-          <p class="note">Środek X leży w połowie odległości między skrajnymi X punktów danej szczeliny.</p>
+          <p class="note">X szczeliny pochodzi ze środka wskazanego odcinka korekcji. Bez wyboru odcinka jest to środek między skrajnymi X punktów szczeliny.</p>
           <div class="tablewrap">
             <table>
               <thead>
@@ -239,14 +244,14 @@
     </main>
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
-    <script src="modules/poszycie/podglad.js"></script>
-    <script src="modules/poszycie/geometria.js"></script>
+    <script src="modules/poszycie/podglad.js?v=5860fe08"></script>
+    <script src="modules/poszycie/geometria.js?v=5860fe08"></script>
     <script src="modules/poszycie/import-dxf.js"></script>
     <script src="modules/poszycie/eksport-fanuc.js"></script>
-    <script src="modules/poszycie/spoiny.js"></script>
+    <script src="modules/poszycie/spoiny.js?v=5860fe08"></script>
     <script src="modules/poszycie/format-csv.js"></script>
-    <script src="modules/poszycie/edytor.js"></script>
+    <script src="modules/poszycie/edytor.js?v=5860fe08"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/poszycie/projekt.js"></script>
+    <script src="modules/poszycie/projekt.js?v=5860fe08"></script>
   </body>
 </html>

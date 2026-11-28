@@ -14,6 +14,7 @@ function collect() {
       selectedElement: l.selectedElement,
       selectedSeam: l.selectedSeam,
       referenceSlots: l.referenceSlots,
+      correctionSegments: l.correctionSegments,
       correctedSlots: [...l.corrected],
       slot: l.slot
     })),
@@ -24,6 +25,7 @@ function collect() {
     scale: c.s
   } : {
     empty: true,
+    elementChoices: layouts.map(l => ({elements:l.elements, selectedElement:l.selectedElement})),
     origin: [c.x, c.y],
     scale: c.s,
     activeLayout: active + 1,
@@ -53,6 +55,7 @@ function restoreSheet(o) {
       selectedElement: validSlot(l.selectedElement) ? l.selectedElement : undefined,
       selectedSeam: validSlot(l.selectedSeam) ? l.selectedSeam : undefined,
       referenceSlots: l.referenceSlots || {},
+      correctionSegments: Array.isArray(l.correctionSegments) ? l.correctionSegments.filter(s => s && validSlot(s.slot) && typeof s.from === "string" && typeof s.to === "string") : [],
       welds: o.version === 5 ? l.welds : [],
       tacks: o.version === 5 ? l.tacks : [],
       points: l.points,
@@ -84,6 +87,12 @@ function restore(o) {
     $('bx').value = o.origin[0];
     $('by').value = o.origin[1];
     $('scale').value = o.scale;
+    o.elementChoices?.forEach((choice,i) => {
+      if (layouts[i] && Array.isArray(choice?.elements) && choice.elements.every(n => Number.isSafeInteger(n) && n > 0)) {
+        layouts[i].elements = choice.elements;
+        layouts[i].selectedElement = choice.elements.includes(choice.selectedElement) ? choice.selectedElement : choice.elements[0];
+      }
+    });
     activate(o.activeLayout - 1);
     changeSheetMode(o.sheetMode);
     return;

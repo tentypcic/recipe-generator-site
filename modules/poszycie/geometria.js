@@ -1,3 +1,12 @@
+function chosenSegments(layout, slot) {
+  const byId = new Map(layout.points.filter(p => p.slot === slot && p.uid).map(p => [p.uid,p]));
+  return (layout.correctionSegments || []).filter(s => s.slot === slot && byId.has(s.from) && byId.has(s.to))
+    .map(s => ({entry:s, a:byId.get(s.from), b:byId.get(s.to)}));
+}
+function correctionX(layout, slot, fallback) {
+  const first = chosenSegments(layout, slot)[0];
+  return first ? (first.a.p[0] + first.b.p[0]) / 2 : fallback;
+}
 function correctionGeometry(layout) {
   const groups = new Map();
   for (const {
@@ -8,7 +17,9 @@ function correctionGeometry(layout) {
     if (!groups.has(slot)) groups.set(slot, []);
     groups.get(slot).push(p);
   }
-  return [...groups].map(([slot, marks]) => {
+  return [...groups].flatMap(([slot, marks]) => {
+    const chosen = chosenSegments(layout, slot);
+    if (chosen.length) return chosen.map(({a, b}) => ({slot, marks: [a.p,b.p], line: [a.p,b.p]}));
     const sorted = marks.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     let a = sorted[0],
       b = sorted.at(-1);
@@ -127,7 +138,8 @@ function cellPosition(xs, origin) {
   };
 }
 function elementCell(element, seams, reference) {
-  const source = reference ? layouts[active].points.filter(p => p.slot === reference) : [...seams.values()].flat().map(entry => entry.point);
+  const characteristic = layouts[active].points.filter(p => p.element === element);
+  const source = !reference && characteristic.length ? characteristic : reference ? layouts[active].points.filter(p => p.slot === reference) : [...seams.values()].flat().map(entry => entry.point);
   if (!source.length) throw Error('Brak punktów szczeliny S' + reference + ' w tym ułożeniu.');
   return cellPosition(source.map(point => coords(point.p)[0]), cfg().x);
 }

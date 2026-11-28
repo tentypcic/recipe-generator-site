@@ -221,7 +221,7 @@ main.weld-editor .weld-target {
   }
 }
 
-.layout-choice,.weld-editor .element-choice {
+.layout-choice,.element-choice {
   display:flex;
   align-items:center;
   gap:10px;

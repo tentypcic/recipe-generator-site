@@ -45,7 +45,7 @@ function drawCenters() {
     ymax
   } of summaries) {
     if (centerX === undefined) continue;
-    const [x, y] = screen([centerX, (ymin + ymax) / 2]);
+    const [x, y] = screen([correctedSlots.has(slot) ? correctionX(layouts[active], slot, centerX) : centerX, (ymin + ymax) / 2]);
     ctx.beginPath();
     ctx.moveTo(x - 6, y);
     ctx.lineTo(x + 6, y);
@@ -100,7 +100,7 @@ function drawSheetPoints() {
       ctx.stroke();
     }
     let label = 'P' + (index + 1);
-    if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';else if (!robot) label += ' [S' + point.slot + ']';
+    if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';else if (!robot) label += ' [E' + (point.element ?? point.slot) + '/S' + point.slot + ']'; else label += ' [E' + (point.element ?? 1) + ']';
     if (showCoords) {
       try {
         const [cx, cy] = coords(point.p);
@@ -180,6 +180,15 @@ function draw() {
   drawLabel('BAZA', q[0], q[1], '#814600', true);
   drawSheetPoints();
   drawCenters();
+  const id = Number($('wElement').value);
+  const marks = layouts[active].points.filter(p => (p.element ?? p.slot) === id);
+  if (marks.length) {
+    const xs = marks.map(pt => pt.p[0]), ys = marks.map(pt => pt.p[1]);
+    const [cx,cy] = screen([(Math.min(...xs)+Math.max(...xs))/2, (Math.min(...ys)+Math.max(...ys))/2]);
+    ctx.strokeStyle = '#195e9e';
+    ctx.strokeRect(cx-5,cy-5,10,10);
+    drawLabel('E' + id,cx,cy-19,'#195e9e');
+  }
   if (hover) {
     dot(hover.p, hover.kind === 'brak' ? '#81919e' : '#097c85', 4);
     let a = screen(hover.p);

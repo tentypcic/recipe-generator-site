@@ -107,7 +107,8 @@ let points = layouts[0].points,
   correctedSlots = layouts[0].corrected;
 function activate(index) {
   active = index;
-  if (sheetMode === 'welds') {
+  segmentPick = null;
+  {
     const l = layouts[index];
     $('wElement').value = l.selectedElement || elementNumbers(l)[0];
     $('wSeam').value = l.selectedSeam || 1;
@@ -139,17 +140,80 @@ layouts.forEach((layout, i) => {
   $('layoutButtons').append(button);
 });
 let summaries = [];
+let segmentPick = null;
+$('pickSegment').onclick = () => {
+  segmentPick = segmentPick ? null : {};
+  syncCorrection();
+};
+function renderSegments(slot) {
+  const layout = layouts[active];
+  const visible = sheetMode === 'points' && correctedSlots.has(slot);
+  $('segmentTools').hidden = !visible;
+  if (!visible) segmentPick = null;
+  $('pickSegment').disabled = layout.points.filter(p => p.slot === slot).length < 2;
+  $('pickSegment').textContent = segmentPick ? 'Anuluj wskazywanie' : 'Wskaż odcinek korekcji';
+  const list = $('segmentList');
+  list.replaceChildren();
+  if (!visible) return;
+  chosenSegments(layout,slot).forEach(({entry,a,b}, i) => {
+    const row = document.createElement('div');
+    row.append('P' + (layout.points.indexOf(a)+1) + '–P' + (layout.points.indexOf(b)+1) + (i ? ' ' : ' · X dla Magnesów '));
+    if (i > 0) {
+      const use = document.createElement('button');
+      use.textContent = 'Użyj X dla Magnesów';
+      use.onclick = () => {
+        layout.correctionSegments = [entry, ...layout.correctionSegments.filter(s => s !== entry)];
+        update();
+      };
+      row.append(use);
+    }
+    const remove = document.createElement('button');
+    remove.textContent = 'Usuń odcinek';
+    remove.onclick = () => {
+      layout.correctionSegments = layout.correctionSegments.filter(s => s !== entry);
+      update();
+    };
+    row.append(remove);
+    list.append(row);
+  });
+  if (segmentPick) $('drawingAction').textContent = 'Wskaż ' + (segmentPick.first ? 'koniec' : 'początek') + ' odcinka S' + slot + '.';
+}
+function pickEndpoint(x,y) {
+  const layout = layouts[active], slot = Number($('slotId').value);
+  let nearest, distance = 15;
+  for (const point of layout.points.filter(p => p.slot === slot && (p.element ?? p.slot) === Number($('wElement').value))) {
+    const [px,py] = screen(point.p), d = Math.hypot(x-px,y-py);
+    if (d < distance) { nearest = point; distance = d; }
+  }
+  if (!nearest) return status('Kliknij istniejący punkt wybranej szczeliny i elementu.');
+  if (!segmentPick.first) {
+    segmentPick.first = nearest;
+    syncCorrection();
+    return;
+  }
+  const first = segmentPick.first;
+  if (first.p.every((n,i) => n === nearest.p[i])) return status('Wybierz dwa różne punkty.');
+  if (!chosenSegments(layout,slot).some(({a,b}) => (a === first && b === nearest) || (b === first && a === nearest))) {
+    first.uid ??= crypto.randomUUID();
+    nearest.uid ??= crypto.randomUUID();
+    (layout.correctionSegments ??= []).push({slot, from:first.uid, to:nearest.uid});
+  }
+  segmentPick = null;
+  update();
+}
 function syncCorrection() {
   showDrawingAction();
   const slot = Number($('slotId').value);
   $('correction').disabled = !Number.isInteger(slot) || slot < 1;
   $('correction').value = correctedSlots.has(slot) ? 'yes' : 'no';
+  renderSegments(slot);
 }
 function setCorrection(slot, enabled) {
   if (enabled) correctedSlots.add(slot);else correctedSlots.delete(slot);
   update();
 }
 $('slotId').oninput = () => {
+  segmentPick = null;
   showDrawingAction();
   const n = Number($('slotId').value);
   if (Number.isSafeInteger(n) && n > 0) layouts[active].slot = n;
@@ -177,7 +241,7 @@ function renderSlots() {
     select.value = correctedSlots.has(slot) ? 'yes' : 'no';
     select.onchange = () => setCorrection(slot, select.value === 'yes');
     row.insertCell().append(select);
-    row.insertCell().textContent = formatCenterX(centerX, '—');
+    row.insertCell().textContent = formatCenterX(correctedSlots.has(slot) ? correctionX(layouts[active],slot,centerX) : centerX, '—');
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Usuń szczelinę';
@@ -227,7 +291,7 @@ function weldOutline() {
     }
     const correctionSlots = layouts.map(layout => summarizeSlots(layout.points).filter(slot => layout.corrected.has(slot.slot) && Number.isFinite(slot.centerX)).map(slot => ({
       number: slot.slot,
-      x: Number((x + (slot.centerX - base[0]) * s).toFixed(6))
+      x: Number((x + (correctionX(layout,slot.slot,slot.centerX) - base[0]) * s).toFixed(6))
     })));
     const toMM = ([px, py]) => [x + (px - base[0]) * s, y + (py - base[1]) * s];
     const seams = layouts.map(l => correctionGeometry(l).map(g => ({
@@ -320,7 +384,12 @@ function update() {
     });
     $('count').textContent = 'Punkty: ' + points.length;
     renderSlots();
+    const layout = layouts[active], element = Number($('wElement').value);
+    const marks = layout.points.filter(p => (p.element ?? p.slot) === element);
+    const xs = marks.map(p => coords(p.p)[0]);
+    $('elementCenter').textContent = xs.length ? 'Środek X E' + element + ': ' + fmt((Math.min(...xs)+Math.max(...xs))/2) + ' mm' : '';
     if (sheetMode === 'welds') renderWeldGroups();
+    else weldChoices($('elementButtons'), elementNumbers(layout), element, 'E', id => selectWeldElement(id));
     draw();
   } catch (e) {
     status(e.message);
@@ -371,6 +440,7 @@ canvas.onpointerup = e => {
   down = null;
   if (!click) return;
   hover = snap(world(...pos(e)));
+  if (segmentPick && !pickBase) return pickEndpoint(...pos(e));
   if (pickBase) {
     base = [...hover.p];
     pickBase = false;
@@ -385,7 +455,7 @@ canvas.onpointerup = e => {
     if (sheetMode !== 'points') {
       points.push({
         p: [...hover.p],
-        ...(sheetMode === 'welds' ? weldChoice() : {})
+        ...(sheetMode === 'welds' ? weldChoice() : {element: Number($('wElement').value)})
       });
       status('Dodano punkt P' + points.length + '.');
       update();
@@ -396,7 +466,7 @@ canvas.onpointerup = e => {
     $('slotId').value = slot;
     points.push({
       p: [...hover.p],
-      slot
+      slot, element: Number($('wElement').value)
     });
     status('Dodano punkt P' + points.length + ' na szczelinie ' + slot + '.');
     update();
@@ -566,7 +636,7 @@ $('copyGaps').onclick = () => {
     const group = weldChoice();
     for (const {
       p
-    } of layouts[active].points) points.push({
+    } of layouts[active].points.filter(pt => (pt.element ?? pt.slot) === group.element)) points.push({
       p: [...p],
       ...group
     });
@@ -616,7 +686,7 @@ $('csv').onclick = () => {
         slot,
         p
       }, i) => {
-        const center = formatCenterX(slots.get(slot).centerX, '');
+        const center = formatCenterX(layout.corrected.has(slot) ? correctionX(layout, slot, slots.get(slot).centerX) : slots.get(slot).centerX, '');
         rows.push([index + 1, i + 1, slot, ...coords(p).map(fmt), layout.corrected.has(slot) ? 'Tak' : 'Nie', center].join(';'));
       });
     });

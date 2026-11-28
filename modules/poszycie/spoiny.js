@@ -25,7 +25,7 @@ function groupedWelds(source) {
   return elements;
 }
 function elementNumbers(layout) {
-  const ids = new Set([...(layout.elements || []), ...layout.welds.map(p => p.element || 1)]);
+  const ids = new Set([...(layout.elements || []), ...layout.points.map(p => p.element ?? p.slot), ...layout.welds.map(p => p.element || 1)]);
   return ids.size ? [...ids].sort((a, b) => a - b) : [1];
 }
 function selectWeldElement(id, seam) {
@@ -36,8 +36,10 @@ function selectWeldElement(id, seam) {
   layout.selectedSeam = seam ?? layout.welds.find(p => (p.element || 1) === id)?.seam ?? 1;
   $('wElement').value = id;
   $('wSeam').value = layout.selectedSeam;
-  renderWeldGroups();
-  draw();
+  segmentPick = null;
+  layout.slot = layout.points.find(p => (p.element ?? p.slot) === id)?.slot ?? id;
+  $('slotId').value = layout.slot;
+  update();
 }
 function weldChoices(container, ids, current, prefix, onPick) {
   container.replaceChildren(...ids.map(id => {
@@ -92,7 +94,7 @@ function renderWeldGroups() {
     const layout = layouts[active],
       slots = [...new Set(layout.points.map(pt => pt.slot))].sort((a, b) => a - b);
     const references = layout.referenceSlots ??= {};
-    const reference = references[element] ?? (slots.includes(element) ? element : 0);
+    const reference = references[element] ?? (layout.points.some(p => p.element === element) ? 0 : slots.includes(element) ? element : 0);
     const selector = document.createElement('select');
     selector.setAttribute('aria-label', 'Szczelina odniesienia elementu ' + element);
     selector.add(new Option('Środek punktów elementu', '0'));
