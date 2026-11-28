@@ -12,6 +12,7 @@ function collect() {
       tacks: l.tacks,
       elements: l.elements,
       selectedElement: l.selectedElement,
+      pendingElement: l.pendingElement,
       selectedSeam: l.selectedSeam,
       referenceSlots: l.referenceSlots,
       correctionSegments: l.correctionSegments,
@@ -25,7 +26,7 @@ function collect() {
     scale: c.s
   } : {
     empty: true,
-    elementChoices: layouts.map(l => ({elements:l.elements, selectedElement:l.selectedElement})),
+    elementChoices: layouts.map(l => ({elements:l.elements, selectedElement:l.selectedElement, pendingElement:l.pendingElement})),
     origin: [c.x, c.y],
     scale: c.s,
     activeLayout: active + 1,
@@ -52,6 +53,7 @@ function restoreSheet(o) {
     if (l.elements !== undefined && (!Array.isArray(l.elements) || !l.elements.every(validSlot))) throw Error('Nieprawidłowe numery elementów.');
     restored[i] = {
       elements: l.elements,
+      pendingElement: validSlot(l.pendingElement) ? l.pendingElement : undefined,
       selectedElement: validSlot(l.selectedElement) ? l.selectedElement : undefined,
       selectedSeam: validSlot(l.selectedSeam) ? l.selectedSeam : undefined,
       referenceSlots: l.referenceSlots || {},
@@ -70,6 +72,7 @@ function restoreSheet(o) {
     if (g.defaultBase && (!pair(g.defaultBase.point) || ![g.defaultBase.x,g.defaultBase.y,g.defaultBase.scale].every(Number.isFinite) || g.defaultBase.scale <= 0)) throw Error('Błędna domyślna baza.');
     setDrawing(g);
   }
+  restored.forEach(reconcileElements);
   layouts = restored;
   $('lsY').value = o.lsY ?? 1850;
   $('lsE1').value = o.lsE1 ?? -1960;
@@ -89,10 +92,12 @@ function restore(o) {
     $('scale').value = o.scale;
     o.elementChoices?.forEach((choice,i) => {
       if (layouts[i] && Array.isArray(choice?.elements) && choice.elements.every(n => Number.isSafeInteger(n) && n > 0)) {
+        layouts[i].pendingElement = choice.elements.includes(choice.pendingElement) ? choice.pendingElement : undefined;
         layouts[i].elements = choice.elements;
         layouts[i].selectedElement = choice.elements.includes(choice.selectedElement) ? choice.selectedElement : choice.elements[0];
       }
     });
+    layouts.forEach(reconcileElements);
     activate(o.activeLayout - 1);
     changeSheetMode(o.sheetMode);
     return;

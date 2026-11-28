@@ -24,14 +24,35 @@ function groupedWelds(source) {
   });
   return elements;
 }
+function occupiedElements(layout) {
+  return new Set([
+    ...layout.points.map(p => p.element ?? p.slot),
+    ...layout.welds.map(p => p.element ?? 1),
+    ...layout.tacks.map(p => p.element ?? 1)
+  ]);
+}
 function elementNumbers(layout) {
-  const ids = new Set([...(layout.elements || []), ...layout.points.map(p => p.element ?? p.slot), ...layout.welds.map(p => p.element || 1)]);
+  const ids = occupiedElements(layout);
+  if (layout.pendingElement) ids.add(layout.pendingElement);
   return ids.size ? [...ids].sort((a, b) => a - b) : [1];
+}
+function reconcileElements(layout) {
+  const ids = elementNumbers(layout);
+  layout.elements = ids;
+  if (!ids.includes(layout.selectedElement)) {
+    layout.selectedElement = ids[0];
+    layout.selectedSeam = layout.welds.find(p => (p.element ?? 1) === ids[0])?.seam ?? 1;
+    layout.slot = layout.points.find(p => (p.element ?? p.slot) === ids[0])?.slot ?? ids[0];
+  }
+  for (const id of Object.keys(layout.referenceSlots || {})) {
+    if (!occupiedElements(layout).has(Number(id))) delete layout.referenceSlots[id];
+  }
 }
 function selectWeldElement(id, seam) {
   if (!Number.isSafeInteger(id) || id < 1) return;
   const layout = layouts[active];
-  layout.elements = [...new Set([...elementNumbers(layout), id])];
+  layout.pendingElement = occupiedElements(layout).has(id) ? undefined : id;
+  layout.elements = elementNumbers(layout);
   layout.selectedElement = id;
   layout.selectedSeam = seam ?? layout.welds.find(p => (p.element || 1) === id)?.seam ?? 1;
   $('wElement').value = id;

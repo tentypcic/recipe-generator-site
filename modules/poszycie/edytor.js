@@ -119,6 +119,16 @@ function activate(index) {
   hover = null;
   down = null;
 }
+function afterPointRemoval() {
+  const layout = layouts[active];
+  layout.pendingElement = undefined;
+  reconcileElements(layout);
+  const slots = new Set(layout.points.map(p => p.slot));
+  for (const id of layout.corrected) if (!slots.has(id)) layout.corrected.delete(id);
+  layout.correctionSegments = [...slots].flatMap(slot => chosenSegments(layout, slot).map(pair => pair.entry));
+  activate(active);
+  update();
+}
 function renderLayouts() {
   $('layoutTitle').textContent = 'Ułożenie ' + (active + 1);
   layouts.forEach((layout, i) => {
@@ -252,7 +262,7 @@ function renderSlots() {
         if (layout.points[i].slot === slot) layout.points.splice(i, 1);
       }
       layout.corrected.delete(slot);
-      update();
+      afterPointRemoval();
       status('Usunięto szczelinę S' + slot + ' z ułożenia ' + (active + 1) + '. Liczba usuniętych punktów: ' + count + '.');
     };
     row.insertCell().append(remove);
@@ -365,7 +375,7 @@ function update() {
       b.textContent = 'Usuń';
       b.onclick = () => {
         points.splice(i, 1);
-        update();
+        afterPointRemoval();
       };
       if (sheetMode === 'welds') {
         const label = document.createElement('label'),
@@ -384,7 +394,9 @@ function update() {
     });
     $('count').textContent = 'Punkty: ' + points.length;
     renderSlots();
-    const layout = layouts[active], element = Number($('wElement').value);
+    const layout = layouts[active];
+    if (occupiedElements(layout).has(layout.pendingElement)) layout.pendingElement = undefined;
+    const element = Number($('wElement').value);
     const marks = layout.points.filter(p => (p.element ?? p.slot) === element);
     const xs = marks.map(p => coords(p.p)[0]);
     $('elementCenter').textContent = xs.length ? 'Środek X E' + element + ': ' + fmt((Math.min(...xs)+Math.max(...xs))/2) + ' mm' : '';
@@ -535,12 +547,12 @@ $('defaultBase').onclick = () => {
 });
 $('undo').onclick = () => {
   points.pop();
-  update();
+  afterPointRemoval();
 };
 $('clear').onclick = () => {
   if (points.length && confirm('Usunąć punkty ułożenia ' + (active + 1) + '?')) {
     points.length = 0;
-    update();
+    afterPointRemoval();
   }
 };
 function outputName(extension) {
