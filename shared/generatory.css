@@ -548,7 +548,7 @@ iframe.wj-generator-frame {
 
 /* Powtarzalne elementy wszystkich czterech generatorów. */
 :root {
-  --wj-section-gap: 14px;
+  --wj-section-gap: 10px;
   --wj-sidebar: clamp(248px, 21vw, 304px);
 }
 
@@ -641,7 +641,7 @@ main .layout aside {
   gap: var(--wj-section-gap);
 }
 
-main .layout aside > section {
+main .layout aside > :is(section, details.panel) {
   margin: 0;
 }
 
@@ -826,8 +826,15 @@ main .matrix-panel.comparing > .preview-head,
 main .matrix-panel.comparing > .preview-position { display: none; }
 
 /* The drawing remains a direct child so it can fill the maximized window. */
-main[class^="wj-"] { --wj-section-gap: 9px; }
 main[class^="wj-"] > .bar.files { padding-block: 8px; }
+main .workspace, main .workspace .results, main .output,
+main.wj-pins .pin-settings-row {
+  gap: var(--wj-section-gap);
+}
+main.wj-pins .pin-settings-row,
+main .layout .matrix-panel {
+  margin-block: 0;
+}
 main .mode-strip {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
