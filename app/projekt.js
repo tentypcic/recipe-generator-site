@@ -92,17 +92,45 @@ $('file').onchange = () => perform(async () => {
 });
 
 let draftDB;
+let clearingDraft = false;
+
+$('newProject').onclick = () => perform(async () => {
+  if (!confirm('Rozpocząć nowy projekt? Dane wszystkich czterech zakładek i ich lokalna kopia zostaną wyczyszczone. Aby zachować obecny projekt, anuluj i zapisz go jako JSON.')) return;
+  clearingDraft = true;
+  try {
+    if (draftDB) {
+      await new Promise((resolve, reject) => {
+        const tx = draftDB.transaction('project', 'readwrite');
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error || Error('Nie udało się wyczyścić lokalnej kopii projektu.'));
+        tx.objectStore('project').clear();
+      });
+    }
+    changedTabs.clear();
+    const previous = frames;
+    frames = {};
+    for (const frame of Object.values(previous)) frame.remove();
+    delete $('workspace').dataset.preview;
+    $('train').value = '';
+    $('skin').value = '';
+    $('file').value = '';
+    show();
+    notify('Rozpoczęto nowy projekt.');
+  } finally {
+    clearingDraft = false;
+  }
+});
 const changedTabs = new Set();
 function draftError(error) {
   notify('Problem z lokalną kopią projektu. ' + error.message + ' Możesz zapisać projekt jako JSON.');
 }
 function markDraft(key) {
-  if (!draftDB) return;
+  if (!draftDB || clearingDraft) return;
   changedTabs.add(key);
   flushDraft();
 }
 function flushDraft() {
-  if (!draftDB || !changedTabs.size) return;
+  if (!draftDB || clearingDraft || !changedTabs.size) return;
   const records = [];
   for (const key of changedTabs) {
     try {
