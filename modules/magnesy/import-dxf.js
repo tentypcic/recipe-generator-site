@@ -359,6 +359,7 @@ function makeDxfRecipe(drawing, geometry, split) {
   };
 }
 function importMagnetDXF(text, name) {
+  if (!points.size) throw Error('Najpierw wczytaj siatkę przyrządu.');
   const drawing = readMagnetDrawing(text),
     {
       grid,

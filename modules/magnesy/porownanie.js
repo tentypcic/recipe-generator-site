@@ -190,7 +190,7 @@ function renderComparison() {
   if (!comparing) return;
   $('tabMagnets').className = '';
   $('tabMagnets').setAttribute('aria-pressed', 'false');
-  $('outlineStatus').textContent = [outline.error || outline.name || 'Otwórz poszycie DXF w zakładce „Poszycie”.', points.size ? gridLabel : 'W zakładce „Magnesy” wybierz plik Magnesy DXF lub Przyrząd CSV.', pinOverlay.error || (pinOverlay.pins.length ? 'Aktywne piny: ' + pinOverlay.pins.length : '')].filter(Boolean).join(' · ');
+  $('outlineStatus').textContent = [outline.error || outline.name || 'Otwórz poszycie DXF w zakładce „Poszycie”.', points.size ? gridLabel : 'Najpierw wczytaj siatkę z zakładki Przyrząd lub plik Przyrząd CSV.', pinOverlay.error || (pinOverlay.pins.length ? 'Aktywne piny: ' + pinOverlay.pins.length : '')].filter(Boolean).join(' · ');
   if (previousGrid !== points) {
     view = null;
     previousGrid = points;

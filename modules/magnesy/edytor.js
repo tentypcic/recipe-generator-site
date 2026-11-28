@@ -753,6 +753,9 @@ function togglePlate(c, r) {
   render();
 }
 function updateGridSource() {
+  const dxf = $('magnetDXF');
+  dxf.disabled = points.size === 0;
+  dxf.closest('.picker').title = dxf.disabled ? 'Najpierw wczytaj siatkę przyrządu.' : '';
   $('gridFileLabel').textContent = gridLabel.startsWith('Z zakładki Przyrząd · ') ? 'Siatka z Przyrządu' : 'Przyrząd CSV';
 }
 function render() {

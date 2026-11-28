@@ -304,3 +304,8 @@ aside .mode-tools {
     margin-bottom:10px;
   }
 }
+
+main .files .picker-control:has(#magnetDXF:disabled) {
+  opacity: .55;
+  cursor: not-allowed;
+}

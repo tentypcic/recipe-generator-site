@@ -17,19 +17,19 @@
       <div class="bar files">
         <div class="inputs">
           <label class="picker">
-            <span id="magnetDXFLabel">Magnesy DXF</span>
-            <span class="picker-control">
-              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
-              <span class="picked-name" id="magnetDXFName" aria-live="polite">Nie wybrano pliku</span>
-              <input type="file" id="magnetDXF" accept=".dxf" aria-labelledby="magnetDXFLabel" aria-describedby="magnetDXFName">
-            </span>
-          </label>
-          <label class="picker">
             <span id="gridFileLabel">Przyrząd CSV</span>
             <span class="picker-control">
               <span class="picker-button" aria-hidden="true">Wybierz plik</span>
               <span class="picked-name" id="gridFileName" aria-live="polite">Nie wybrano pliku</span>
               <input type="file" id="gridFile" accept=".csv" aria-labelledby="gridFileLabel" aria-describedby="gridFileName">
+            </span>
+          </label>
+          <label class="picker">
+            <span id="magnetDXFLabel">Magnesy DXF</span>
+            <span class="picker-control">
+              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
+              <span class="picked-name" id="magnetDXFName" aria-live="polite">Nie wybrano pliku</span>
+              <input type="file" id="magnetDXF" disabled accept=".dxf" aria-labelledby="magnetDXFLabel" aria-describedby="magnetDXFName">
             </span>
           </label>
           <label class="picker">
@@ -113,7 +113,7 @@
           <section class="panel left-panel">
             <div id="status" class="status" role="status"></div>
             <div id="slotSummary" class="status" role="status"></div>
-            <div id="clickStatus" class="status" role="status">Wybierz plik Magnesy DXF lub Przyrząd CSV.</div>
+            <div id="clickStatus" class="status" role="status">Najpierw wczytaj siatkę z zakładki Przyrząd lub plik Przyrząd CSV.</div>
           </section>
         </aside>
         <div>
