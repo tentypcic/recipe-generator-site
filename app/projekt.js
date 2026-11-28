@@ -94,8 +94,15 @@ $('file').onchange = () => perform(async () => {
 let draftDB;
 let clearingDraft = false;
 
-$('newProject').onclick = () => perform(async () => {
-  if (!confirm('Rozpocząć nowy projekt? Dane wszystkich czterech zakładek i ich lokalna kopia zostaną wyczyszczone. Aby zachować obecny projekt, anuluj i zapisz go jako JSON.')) return;
+const newProjectDialog = $('newProjectDialog');
+$('newProject').onclick = () => {
+  newProjectDialog.returnValue = '';
+  newProjectDialog.showModal();
+};
+newProjectDialog.addEventListener('close', () => {
+  if (newProjectDialog.returnValue === 'reset') perform(resetProject);
+});
+async function resetProject() {
   clearingDraft = true;
   try {
     if (draftDB) {
@@ -119,7 +126,7 @@ $('newProject').onclick = () => perform(async () => {
   } finally {
     clearingDraft = false;
   }
-});
+}
 const changedTabs = new Set();
 function draftError(error) {
   notify('Problem z lokalną kopią projektu. ' + error.message + ' Możesz zapisać projekt jako JSON.');

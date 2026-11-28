@@ -212,3 +212,26 @@ body.busy #workspace {
   header h1 { font-size: 19px; line-height: 1.2; }
   nav a { padding-block: 8px; }
 }
+
+#newProjectDialog {
+  width: min(32rem, calc(100vw - 28px));
+  padding: 16px;
+  border: 1px solid #c5d5e4;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  box-shadow: 0 8px 32px #19334b30;
+}
+#newProjectDialog::backdrop { background: #19334b33; }
+#newProjectDialog h2 { font-size: 1rem; }
+#newProjectDialog p { margin: 8px 0 14px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dialog-actions button {
+  padding: 7px 12px;
+  border: 1px solid #b7c9da;
+  border-radius: 5px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.dialog-actions [value="reset"] { background: #175b9e; border-color: #175b9e; color: white; }

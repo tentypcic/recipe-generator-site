@@ -41,6 +41,16 @@
         </label>
       </div>
     </div>
+    <dialog id="newProjectDialog" aria-labelledby="newProjectTitle" aria-describedby="newProjectDescription">
+      <form method="dialog">
+        <h2 id="newProjectTitle">Rozpocząć nowy projekt?</h2>
+        <p id="newProjectDescription">Wyczyszczone zostaną dane wszystkich czterech zakładek i ich lokalna kopia. Jeśli chcesz zachować obecny projekt, wybierz „Anuluj” i zapisz go jako JSON.</p>
+        <div class="dialog-actions">
+          <button value="cancel" autofocus>Anuluj</button>
+          <button value="reset">Rozpocznij nowy projekt</button>
+        </div>
+      </form>
+    </dialog>
     <p id="notice" role="status" hidden></p>
     <main id="guide">
       <h2>Instrukcja krok po kroku</h2>
