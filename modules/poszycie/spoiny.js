@@ -9,7 +9,15 @@ function weldChoice() {
     seam: weldNumber('wSeam')
   };
 }
-function groupedWelds(source) {
+function orderedIds(ids, saved) {
+  const remaining = new Set(ids);
+  const result = [];
+  for (const id of Array.isArray(saved) ? saved : []) {
+    if (remaining.delete(id)) result.push(id);
+  }
+  return [...result, ...remaining];
+}
+function groupedWelds(source, layout = layouts[active]) {
   const elements = new Map();
   source.forEach((point, i) => {
     const element = point.element ?? 1,
@@ -22,7 +30,11 @@ function groupedWelds(source) {
       index: i + 1
     });
   });
-  return elements;
+  return new Map(orderedIds(elements.keys(), layout.elementOrder).map(element => {
+    const seams = elements.get(element);
+    return [element, new Map(orderedIds(seams.keys(), layout.seamOrders?.[element])
+      .map(seam => [seam, seams.get(seam)]))];
+  }));
 }
 function occupiedElements(layout) {
   return new Set([
@@ -34,7 +46,7 @@ function occupiedElements(layout) {
 function elementNumbers(layout) {
   const ids = occupiedElements(layout);
   if (layout.pendingElement) ids.add(layout.pendingElement);
-  return ids.size ? [...ids].sort((a, b) => a - b) : [1];
+  return ids.size ? orderedIds([...ids].sort((a, b) => a - b), layout.elementOrder) : [1];
 }
 function reconcileElements(layout) {
   const ids = elementNumbers(layout);
@@ -63,13 +75,56 @@ function selectWeldElement(id, seam) {
   update();
 }
 function weldChoices(container, ids, current, prefix, onPick) {
-  container.replaceChildren(...ids.map(id => {
+  let dragged;
+  function move(id, target) {
+    if (id === target || !ids.includes(id) || !ids.includes(target)) return;
+    const order = ids.filter(n => n !== id);
+    order.splice(ids.indexOf(target), 0, id);
+    const layout = layouts[active];
+    if (prefix === 'E') layout.elementOrder = order;
+    else (layout.seamOrders ??= {})[Number($('wElement').value)] = order;
+    update();
+    container.querySelector('[data-id="' + id + '"]')?.focus();
+    container.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+  container.replaceChildren(...ids.map((id, index) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = prefix + id;
     b.classList.toggle('primary', id === current);
     b.setAttribute('aria-pressed', String(id === current));
     b.onclick = () => onPick(id);
+    b.dataset.id = id;
+    if (ids.length > 1) {
+      b.draggable = true;
+      b.style.cursor = 'grab';
+      b.title = 'Przeciągnij na inną pozycję lub użyj Alt + ← / →';
+      b.onkeydown = event => {
+        if (!event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        move(id, ids[index + (event.key === 'ArrowLeft' ? -1 : 1)]);
+      };
+      b.ondragstart = event => {
+        dragged = id;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', prefix + id);
+      };
+      b.ondragover = event => {
+        if (dragged === undefined || dragged === id) return;
+        event.preventDefault();
+        b.style.outline = '2px dashed currentColor';
+      };
+      b.ondragleave = () => { b.style.outline = ''; };
+      b.ondragend = () => {
+        dragged = undefined;
+        for (const item of container.children) item.style.outline = '';
+      };
+      b.ondrop = event => {
+        if (dragged === undefined) return;
+        event.preventDefault();
+        move(dragged, id);
+      };
+    }
     return b;
   }));
   revealWeldChoice(container);
@@ -100,7 +155,7 @@ function renderWeldGroups() {
   weldChoices($('elementButtons'), elementNumbers(layouts[active]), element, 'E', id => selectWeldElement(id));
   const numbers = new Set(seams?.keys() || []);
   if (Number.isSafeInteger(seamNumber) && seamNumber > 0) numbers.add(seamNumber);
-  weldChoices($('seamChoices'), [...numbers].sort((a, b) => a - b), seamNumber, 'S', id => selectWeldElement(element, id));
+  weldChoices($('seamChoices'), orderedIds(numbers, layouts[active].seamOrders?.[element]), seamNumber, 'S', id => selectWeldElement(element, id));
   $('currentElement').textContent = element || '';
   $('wElementList').replaceChildren(...Array.from(groups.keys(), id => new Option(String(id), String(id))));
   const count = seams?.get(seamNumber)?.length || 0;

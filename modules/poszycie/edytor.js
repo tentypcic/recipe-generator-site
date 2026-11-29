@@ -589,6 +589,8 @@ $('importCsv').onchange = async e => {
     const imported = readPointCsv(await file.text());
     if (layouts.some(l => l.points.length || l.corrected.size) && !confirm('Zastąpić dane wszystkich ułożeń danymi z CSV?')) return;
     imported.forEach((layout, i) => {
+      layout.elementOrder = layouts[i].elementOrder;
+      layout.seamOrders = layouts[i].seamOrders;
       layout.elements = layouts[i].elements;
       layout.selectedElement = layouts[i].selectedElement;
       layout.selectedSeam = layouts[i].selectedSeam;

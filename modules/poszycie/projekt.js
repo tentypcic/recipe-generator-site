@@ -10,6 +10,8 @@ function collect() {
       points: l.points,
       welds: l.welds,
       tacks: l.tacks,
+      elementOrder: l.elementOrder,
+      seamOrders: l.seamOrders,
       elements: l.elements,
       selectedElement: l.selectedElement,
       pendingElement: l.pendingElement,
@@ -51,7 +53,10 @@ function restoreSheet(o) {
       if (o.version === 5 && (!Array.isArray(l[key]) || !l[key].every(pt => pt && pair(pt.p)))) throw Error('Nieprawidłowe punkty robota w ułożeniu ' + (i + 1) + '.');
     }
     if (l.elements !== undefined && (!Array.isArray(l.elements) || !l.elements.every(validSlot))) throw Error('Nieprawidłowe numery elementów.');
+    const validOrder = order => Array.isArray(order) && order.every(validSlot);
     restored[i] = {
+      elementOrder: validOrder(l.elementOrder) ? l.elementOrder : undefined,
+      seamOrders: Object.fromEntries(Object.entries(l.seamOrders || {}).filter(([id, order]) => validSlot(Number(id)) && validOrder(order))),
       elements: l.elements,
       pendingElement: validSlot(l.pendingElement) ? l.pendingElement : undefined,
       selectedElement: validSlot(l.selectedElement) ? l.selectedElement : undefined,
