@@ -201,12 +201,6 @@ main.weld-editor .weld-target {
   font-size:.9em;
 }
 
-@media(min-width:881px) {
-  main.weld-editor .layout {
-    grid-template-columns:clamp(260px,22vw,330px) minmax(0,1fr);
-  }
-}
-
 @media(max-width:880px) {
   main.weld-editor .layout {
     display:flex;
