@@ -35,11 +35,11 @@
           </label>
         </div>
         <div class="total file-count">
-          <strong id="total">1000</strong>
+          <strong id="total">0</strong>
           <span>punktów siatki</span>
         </div>
         <div class="outputs">
-          <label>Nazwa<input data-output-name id="filename" value="wspolrzedne_50x20.csv" autocomplete="off" maxlength="120">
+          <label>Nazwa<input data-output-name id="filename" value="przyrzad.csv" autocomplete="off" maxlength="120">
           </label>
           <button class="primary" type="submit" form="settings" id="download">Pobierz CSV</button>
         </div>
@@ -47,7 +47,7 @@
       <div class="workspace">
         <section class="panel settings">
           <p id="importStatus" role="status"></p>
-          <details id="gridSettings" open>
+          <details id="gridSettings">
             <summary>Parametry siatki</summary>
             <div class="import-box dxf-box" id="dxfOptions" hidden>
               <label>Tolerancja DXF [mm]<input id="dxfTolerance" type="number" min="0.000001" step="0.001" value="0.01">
@@ -60,10 +60,10 @@
                   <span>Rozmiar</span>
                 </legend>
                 <div class="pair">
-                  <label>Liczba kolumn<input id="columns" value="50" inputmode="numeric" autocomplete="off">
+                  <label>Liczba kolumn<input id="columns" value="0" inputmode="numeric" autocomplete="off">
                     <small>Od 1 do 100</small>
                   </label>
-                  <label>Liczba wierszy<input id="rows" value="20" inputmode="numeric" autocomplete="off">
+                  <label>Liczba wierszy<input id="rows" value="0" inputmode="numeric" autocomplete="off">
                     <small>Od 1 do 30</small>
                   </label>
                 </div>
@@ -141,7 +141,7 @@
           <div class="panel plot-panel">
             <div class="panel-heading preview-head">
               <h2>Podgląd rozmieszczenia</h2>
-              <span id="dimensions" class="badge">50 × 20</span>
+              <span id="dimensions" class="badge">0 × 0</span>
               <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
 <input type="hidden" data-scale id="viewScale" value="fit">
               <button type="button" data-fit>Dopasuj widok</button>
@@ -197,8 +197,8 @@
     <script src="modules/przyrzad/podglad.js"></script>
     <script src="modules/przyrzad/import-dxf.js"></script>
     <script src="modules/przyrzad/format-csv.js"></script>
-    <script src="modules/przyrzad/edytor.js"></script>
+    <script src="modules/przyrzad/edytor.js?v=empty-grid"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/przyrzad/projekt.js"></script>
+    <script src="modules/przyrzad/projekt.js?v=empty-grid"></script>
   </body>
 </html>

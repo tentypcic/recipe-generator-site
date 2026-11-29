@@ -37,7 +37,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key === 'poszycie' ? 'poszycie.html?v=sidebar-width-1' : key + '.html';
+  f.src = key === 'poszycie' ? 'poszycie.html?v=sidebar-width-1' : key + '.html' + (key === 'przyrzad' ? '?v=empty-grid' : '');
   $('workspace').append(f);
   return f;
 }
@@ -74,7 +74,7 @@ function show() {
     const f = frames[k];
     f.ready.then(() => {
       types(f);
-      if (k === 'poszycie' || k === 'magnesy') f.contentWindow.postMessage({
+      if (['przyrzad', 'poszycie', 'magnesy'].includes(k)) f.contentWindow.postMessage({
         type: 'wj-resume'
       }, '*');
     });

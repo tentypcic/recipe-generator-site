@@ -1,4 +1,5 @@
 function collect() {
+  if (emptyGrid()) return {empty: true, settings: raw(), decimal: $('decimal').value};
   return {
     fixtureFile,
     defaultOrigin: dxfState.defaultOrigin,
@@ -14,6 +15,22 @@ function collect() {
   };
 }
 function restore(v) {
+  if (v.empty === true) {
+    for (const key of keys) if (v.settings?.[key] !== undefined) $(key).value = v.settings[key];
+    $('columns').value = $('rows').value = '0';
+    fixtureFile = '';
+    dxfState = {points: []};
+    $('dxfOptions').hidden = true;
+    $('decimal').value = v.decimal ?? ',';
+    for (const axis of ['X','Y']) {
+      gapValues[axis] = [];
+      $('mode' + axis).value = Array.isArray(v.settings?.['gaps' + axis]) ? 'custom' : 'uniform';
+      if (!$('mode' + axis).value) $('mode' + axis).selectedIndex = 0;
+      renderGaps(axis);
+    }
+    update();
+    return;
+  }
   if (v.source) {
     const s = v.source,
       t = Number(s.tolerance);
@@ -36,7 +53,7 @@ connectProject({
   collect,
   restore,
   actions: {
-    fixture: () => fixtureFile ? {
+    fixture: () => fixtureFile && valid ? {
       name: fixtureFile,
       text: exportCSV()
     } : null

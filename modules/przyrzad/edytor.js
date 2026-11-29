@@ -85,7 +85,27 @@ function refresh() {
   $('restorePoints').disabled = !excluded.size;
   plot();
 }
+function emptyGrid() {
+  return ['columns', 'rows'].every(id => $(id).value.trim() === '0');
+}
+window.addEventListener('message', event => {
+  if (event.source === parent && event.data?.type === 'wj-resume') $('gridSettings').open = false;
+});
 function update() {
+  if (emptyGrid()) {
+    originalPoints = []; xs = []; ys = []; records = [];
+    valid = false;
+    excluded.clear();
+    $('download').disabled = $('restorePoints').disabled = true;
+    $('error').hidden = true;
+    $('dimensions').textContent = '0 × 0';
+    $('total').textContent = '0';
+    $('first').textContent = $('last').textContent = '—';
+    $('excludedCount').textContent = 'Wykluczone: 0 z 0';
+    $('feedback').textContent = '';
+    plot();
+    return;
+  }
   try {
     originalPoints = generate(raw());
     xs = [...new Map(originalPoints.map(p => [p[0], p[2]])).values()];
