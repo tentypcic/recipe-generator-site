@@ -83,6 +83,7 @@ const robotModes = {
 };
 function changeSheetMode(mode) {
   sheetMode = mode;
+  $('robotExport').hidden = mode === 'points';
   $('fineHeading').hidden = mode !== 'welds';
   const robot = robotModes[mode];
   document.querySelector('.wj-weld').classList.toggle('weld-editor', mode === 'welds');
