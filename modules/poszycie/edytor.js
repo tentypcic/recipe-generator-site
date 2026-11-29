@@ -83,6 +83,7 @@ const robotModes = {
 };
 function changeSheetMode(mode) {
   sheetMode = mode;
+  $('fineHeading').hidden = mode !== 'welds';
   const robot = robotModes[mode];
   document.querySelector('.wj-weld').classList.toggle('weld-editor', mode === 'welds');
   $('weldGroups').hidden = mode !== 'welds';
@@ -381,15 +382,18 @@ function update() {
         afterPointRemoval();
       };
       if (sheetMode === 'welds') {
-        const label = document.createElement('label'),
+        const cell = document.createElement('td'),
           fine = document.createElement('input');
         fine.type = 'checkbox';
         fine.checked = !!p.fine;
         fine.onchange = () => {
           p.fine = fine.checked;
         };
-        label.append(fine, ' FINE');
-        td.append(label);
+        fine.style.width = 'auto';
+        fine.setAttribute('aria-label', 'Dokładny dojazd FINE dla P' + (i + 1));
+        fine.title = 'Dokładny dojazd do punktu (FINE)';
+        cell.append(fine);
+        tr.append(cell);
       }
       td.append(b);
       tr.append(td);
