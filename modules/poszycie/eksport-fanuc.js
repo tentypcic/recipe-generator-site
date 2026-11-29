@@ -1,3 +1,28 @@
+function weldArcOrderIssue(seams, features, scale) {
+  const paths = new Map();
+  for (const feature of features) {
+    if (!paths.has(feature.path)) paths.set(feature.path, {});
+    paths.get(feature.path)[feature.type] = feature.p;
+  }
+  const arcs = [...paths.values()].filter(a => a.center && a.start && a.mid && a.end);
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * scale < 0.01;
+  for (const [seam, list] of seams) {
+    for (let i = 2; i < list.length; i++) {
+      const triple = list.slice(i - 2, i + 1);
+      for (const arc of arcs) {
+        const roles = triple.map(({point}) =>
+          ['start', 'mid', 'end'].filter(role => near(point.p, arc[role])));
+        if (roles.some(matches => matches.length !== 1)) continue;
+        const order = roles.map(matches => matches[0]);
+        if (new Set(order).size !== 3 || order[1] === 'mid') continue;
+        const mid = triple[order.indexOf('mid')].index;
+        const ends = triple.filter((_, j) => order[j] !== 'mid');
+        return `S${seam} · Błędna kolejność łuku. P${mid} leży w połowie łuku i powinien być między P${ends[0].index} i P${ends[1].index}. Popraw kolejność punktów.`;
+      }
+    }
+  }
+  return '';
+}
 function robotDirections(path, isArcMid, arcs) {
   const delta = (a, b) => [b[0] - a[0], b[1] - a[1]];
   const unit = ([x, z]) => {
@@ -77,6 +102,8 @@ function buildFanucProgram({
   externalAxis,
   now = new Date()
 }) {
+  const issue = weldArcOrderIssue(seams, features || [], scale);
+  if (issue) throw Error(issue);
   const offset = Math.round(center - originX);
   function setting(value) {
     if (!String(value).trim() || !Number.isFinite(Number(value))) throw Error('Sprawdź ustawienia UF1 i E1.');

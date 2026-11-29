@@ -141,10 +141,16 @@ function renderWeldGroups() {
     source.append(selector);
     const button = document.createElement('button');
     button.textContent = 'Pobierz program LS';
-    button.disabled = !valid;
+    const issue = weldArcOrderIssue(seams, D.features || [], cfg().s);
+    button.disabled = !valid || Boolean(issue);
+    if (issue) {
+      $('targetHint').textContent = issue;
+      button.title = issue;
+    }
     button.className = 'primary';
     const feedback = document.createElement('small');
     feedback.setAttribute('role', 'status');
+    feedback.textContent = issue;
     button.type = 'button';
     button.onclick = () => {
       try {
