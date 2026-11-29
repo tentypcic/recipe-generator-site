@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/poszycie/poszycie.css">
     <link rel="stylesheet" href="shared/generatory.css?v=bde8ab14">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/poszycie/panel.css?v=b089b63d">
+    <link rel="stylesheet" href="modules/poszycie/panel.css?v=drawing-options-1">
   </head>
   <body data-module="poszycie">
     <input type="hidden" id="trainType">
@@ -137,32 +137,9 @@
             </details>
           </section>
 
-          <section class="panel">
-            <h2>Przyciąganie</h2>
-            <label>Cel<select id="mode">
-                <option value="edge" selected>Każda krawędź DXF</option>
-                <option value="vertex">Końce i narożniki</option>
-                <option value="feature">Punkty charakterystyczne</option>
-                <option value="free">Dowolny punkt</option>
-              </select>
-            </label>
-            <label class="check">
-              <input type="checkbox" id="featureSnap" checked>Przyciągaj do punktów charakterystycznych</label>
-            <div class="settings" role="group" aria-labelledby="visibilityTitle">
-              <strong id="visibilityTitle">Widoczność na rysunku</strong>
-              <label class="check">
-                <input id="featureShow" type="checkbox">Punkty charakterystyczne</label>
-              <label class="check">
-                <input id="labels" type="checkbox" checked>Współrzędne punktów</label>
-            </div>
-          </section>
+          
         </aside>
         <section class="panel drawing">
-          <div class="weld-only weld-target">
-            <label class="weld-display check">
-              <input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
-            <button id="hideOtherElements" type="button" aria-pressed="false" aria-controls="view">Ukryj pozostałe elementy</button>
-          </div>
           <div class="preview-head">
             <h2>Rysunek DXF <small id="drawingName"></small>
             </h2>
@@ -178,6 +155,21 @@
               <button id="zoomIn" aria-label="Powiększ">+</button>
               <button id="zoomOut" aria-label="Pomniejsz">−</button>
               <button type="button" data-coordinates>Ukryj współrzędne</button>
+            </div>
+          </div>
+          <div class="drawing-options" role="group" aria-label="Opcje rysunku">
+            <label>Przyciąganie <select id="mode">
+                <option value="edge" selected>Każda krawędź DXF</option>
+                <option value="vertex">Końce i narożniki</option>
+                <option value="feature">Punkty charakterystyczne</option>
+                <option value="free">Dowolny punkt</option>
+              </select></label>
+            <label><input type="checkbox" id="featureSnap" checked> Przyciągaj do punktów charakterystycznych</label>
+            <label><input id="featureShow" type="checkbox"> Pokaż punkty charakterystyczne</label>
+            <label><input id="labels" type="checkbox" checked> Współrzędne punktów</label>
+            <div class="seam-filters">
+              <label><input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
+              <label><input id="hideOtherElements" type="checkbox" aria-controls="view"> Ukryj pozostałe elementy</label>
             </div>
           </div>
           <small class="gap-only" id="magnetInfo" role="status" hidden></small>
@@ -262,9 +254,9 @@
     <script src="modules/poszycie/geometria.js?v=5860fe08"></script>
     <script src="modules/poszycie/import-dxf.js"></script>
     <script src="modules/poszycie/eksport-fanuc.js?v=arc-order-1"></script>
-    <script src="modules/poszycie/spoiny.js?v=point-order-3"></script>
+    <script src="modules/poszycie/spoiny.js?v=drawing-options-1"></script>
     <script src="modules/poszycie/format-csv.js"></script>
-    <script src="modules/poszycie/edytor.js?v=robot-export-mode"></script>
+    <script src="modules/poszycie/edytor.js?v=drawing-options-1"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
   </body>

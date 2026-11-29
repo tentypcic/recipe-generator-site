@@ -146,8 +146,7 @@ function revealWeldChoice(container) {
 }
 function syncWeldVisibility() {
   const button = $('hideOtherElements');
-  button.textContent = hideOtherElements ? 'Pokaż pozostałe elementy' : 'Ukryj pozostałe elementy';
-  button.setAttribute('aria-pressed', String(hideOtherElements));
+  button.checked = hideOtherElements || $('seamOnly').checked;
   button.disabled = $('seamOnly').checked;
   draw();
 }

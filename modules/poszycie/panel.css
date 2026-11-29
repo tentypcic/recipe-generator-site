@@ -403,3 +403,14 @@ main.wj-weld .drawing {
   border: 1px solid var(--wj-line);
   border-radius: 8px;
 }
+
+.drawing-options, .weld-editor .seam-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
+.drawing-options { padding: 4px 0; border-top: 1px solid var(--wj-line); }
+.drawing-options label { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
+.drawing-options input[type="checkbox"], .drawing-options select { width: auto; margin: 0; }
+.seam-filters { display: none; margin-left: auto; }

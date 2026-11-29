@@ -37,7 +37,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key === 'poszycie' ? 'poszycie.html?v=robot-export-mode' : key + '.html';
+  f.src = key === 'poszycie' ? 'poszycie.html?v=drawing-options-1' : key + '.html';
   $('workspace').append(f);
   return f;
 }

@@ -634,8 +634,8 @@ function elementLS(element, seams, reference) {
 $('newElement').onclick = () => selectWeldElement(Math.max(...elementNumbers(layouts[active])) + 1, 1);
 let hideOtherElements = false;
 $('seamOnly').onchange = syncWeldVisibility;
-$('hideOtherElements').onclick = () => {
-  hideOtherElements = !hideOtherElements;
+$('hideOtherElements').onchange = event => {
+  hideOtherElements = event.target.checked;
   syncWeldVisibility();
 };
 function showDrawingAction() {
