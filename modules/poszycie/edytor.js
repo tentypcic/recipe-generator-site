@@ -86,6 +86,7 @@ function changeSheetMode(mode) {
   const robot = robotModes[mode];
   document.querySelector('.wj-weld').classList.toggle('weld-editor', mode === 'welds');
   $('weldGroups').hidden = mode !== 'welds';
+  $('pointOrderTile').hidden = mode !== 'welds';
   $('tackPicker').hidden = mode !== 'tacks';
   document.querySelector('.wj-weld').classList.toggle('robot-sheet', Boolean(robot));
   for (const button of document.querySelectorAll('[data-sheet]')) {

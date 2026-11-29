@@ -151,7 +151,23 @@ function syncWeldVisibility() {
   button.disabled = $('seamOnly').checked;
   draw();
 }
+function applyWeldPointOrder(source, ids) {
+  const ordered = ids.map(id => source[id - 1]);
+  const slots = [...ids].sort((a, b) => a - b);
+  slots.forEach((id, i) => {
+    source[id - 1] = ordered[i];
+    delete ordered[i].weldOrder;
+  });
+}
 function renderWeldGroups() {
+  if (points.some(point => point.weldOrder !== undefined)) {
+    for (const seams of groupedWelds(points).values()) {
+      for (const entries of seams.values()) {
+        if (entries.some(entry => entry.point.weldOrder !== undefined))
+          applyWeldPointOrder(points, entries.map(entry => entry.index));
+      }
+    }
+  }
   showDrawingAction();
   $('copyGaps').disabled = points.length > 0 || !layouts[active].points.length;
   const summary = $('groupSummary');
@@ -169,7 +185,7 @@ function renderWeldGroups() {
   const entries = seams?.get(seamNumber) || [];
   $('pointOrderHint').textContent = entries.length > 1 ? 'Przeciągnij, aby zmienić kolejność.' : entries.length ? 'Dodaj kolejny punkt.' : 'Dodaj pierwszy punkt do wybranej spoiny.';
   weldChoices($('pointOrder'), entries.map(entry => entry.index), null, 'P', null, order => {
-    order.forEach((id, rank) => { points[id - 1].weldOrder = rank; });
+    applyWeldPointOrder(points, order);
   });
   const count = entries.length;
   $('targetHint').textContent = 'Punkty w spoinie: ' + count;
