@@ -674,7 +674,10 @@ $('assignRange').onclick = () => {
       to = weldNumber('wTo'),
       group = weldChoice();
     if (from > to || to > points.length) throw Error('Zakres musi obejmować istniejące punkty tego ułożenia.');
-    points.slice(from - 1, to).forEach(point => Object.assign(point, group));
+    points.slice(from - 1, to).forEach(point => {
+      if ((point.element ?? 1) !== group.element || (point.seam ?? 1) !== group.seam) delete point.weldOrder;
+      Object.assign(point, group);
+    });
     update();
   } catch (e) {
     status(e.message);

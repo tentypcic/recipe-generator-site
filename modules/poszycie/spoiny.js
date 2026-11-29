@@ -30,6 +30,11 @@ function groupedWelds(source, layout = layouts[active]) {
       index: i + 1
     });
   });
+  const rank = entry => Number.isSafeInteger(entry.point.weldOrder) && entry.point.weldOrder >= 0
+    ? entry.point.weldOrder : Number.MAX_SAFE_INTEGER;
+  for (const seams of elements.values()) {
+    for (const entries of seams.values()) entries.sort((a, b) => rank(a) - rank(b) || a.index - b.index);
+  }
   return new Map(orderedIds(elements.keys(), layout.elementOrder).map(element => {
     const seams = elements.get(element);
     return [element, new Map(orderedIds(seams.keys(), layout.seamOrders?.[element])
@@ -74,14 +79,15 @@ function selectWeldElement(id, seam) {
   $('slotId').value = layout.slot;
   update();
 }
-function weldChoices(container, ids, current, prefix, onPick) {
+function weldChoices(container, ids, current, prefix, onPick, onReorder) {
   let dragged;
   function move(id, target) {
     if (id === target || !ids.includes(id) || !ids.includes(target)) return;
     const order = ids.filter(n => n !== id);
     order.splice(ids.indexOf(target), 0, id);
     const layout = layouts[active];
-    if (prefix === 'E') layout.elementOrder = order;
+    if (onReorder) onReorder(order);
+    else if (prefix === 'E') layout.elementOrder = order;
     else (layout.seamOrders ??= {})[Number($('wElement').value)] = order;
     update();
     container.querySelector('[data-id="' + id + '"]')?.focus();
@@ -92,8 +98,10 @@ function weldChoices(container, ids, current, prefix, onPick) {
     b.type = 'button';
     b.textContent = prefix + id;
     b.classList.toggle('primary', id === current);
-    b.setAttribute('aria-pressed', String(id === current));
-    b.onclick = () => onPick(id);
+    if (onPick) {
+      b.setAttribute('aria-pressed', String(id === current));
+      b.onclick = () => onPick(id);
+    }
     b.dataset.id = id;
     if (ids.length > 1) {
       b.draggable = true;
@@ -158,7 +166,12 @@ function renderWeldGroups() {
   weldChoices($('seamChoices'), orderedIds(numbers, layouts[active].seamOrders?.[element]), seamNumber, 'S', id => selectWeldElement(element, id));
   $('currentElement').textContent = element || '';
   $('wElementList').replaceChildren(...Array.from(groups.keys(), id => new Option(String(id), String(id))));
-  const count = seams?.get(seamNumber)?.length || 0;
+  const entries = seams?.get(seamNumber) || [];
+  $('pointOrderTile').hidden = !entries.length;
+  weldChoices($('pointOrder'), entries.map(entry => entry.index), null, 'P', null, order => {
+    order.forEach((id, rank) => { points[id - 1].weldOrder = rank; });
+  });
+  const count = entries.length;
   $('targetHint').textContent = 'Punkty w spoinie: ' + count;
   $('assignRange').disabled = !points.length;
   $('copyGaps').hidden = $('copyGaps').disabled;
