@@ -167,7 +167,7 @@ function renderWeldGroups() {
   $('currentElement').textContent = element || '';
   $('wElementList').replaceChildren(...Array.from(groups.keys(), id => new Option(String(id), String(id))));
   const entries = seams?.get(seamNumber) || [];
-  $('pointOrderTile').hidden = !entries.length;
+  $('pointOrderHint').textContent = entries.length > 1 ? 'Przeciągnij, aby zmienić kolejność.' : entries.length ? 'Dodaj kolejny punkt.' : 'Dodaj pierwszy punkt do wybranej spoiny.';
   weldChoices($('pointOrder'), entries.map(entry => entry.index), null, 'P', null, order => {
     order.forEach((id, rank) => { points[id - 1].weldOrder = rank; });
   });

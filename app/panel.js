@@ -37,7 +37,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key + '.html';
+  f.src = key === 'poszycie' ? 'poszycie.html?v=point-order-2' : key + '.html';
   $('workspace').append(f);
   return f;
 }
