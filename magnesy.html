@@ -17,14 +17,6 @@
       <div class="bar files">
         <div class="inputs">
           <label class="picker">
-            <span id="gridFileLabel">Przyrząd CSV</span>
-            <span class="picker-control">
-              <span class="picker-button" aria-hidden="true">Wybierz plik</span>
-              <span class="picked-name" id="gridFileName" aria-live="polite">Nie wybrano pliku</span>
-              <input type="file" id="gridFile" accept=".csv" aria-labelledby="gridFileLabel" aria-describedby="gridFileName">
-            </span>
-          </label>
-          <label class="picker">
             <span id="magnetDXFLabel">Magnesy DXF</span>
             <span class="picker-control">
               <span class="picker-button" aria-hidden="true">Wybierz plik</span>
@@ -115,7 +107,7 @@
           <section class="panel left-panel">
             <div id="status" class="status" role="status"></div>
             <div id="slotSummary" class="status" role="status"></div>
-            <div id="clickStatus" class="status" role="status">Najpierw wczytaj siatkę z zakładki Przyrząd lub plik Przyrząd CSV.</div>
+            <div id="clickStatus" class="status" role="status">Ustaw siatkę w zakładce Przyrząd.</div>
           </section>
         </aside>
         <div>
@@ -211,12 +203,12 @@
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/magnesy/import-dxf.js"></script>
     <script src="modules/magnesy/porownanie.js"></script>
-    <script src="modules/magnesy/matryca.js"></script>
+    <script src="modules/magnesy/matryca.js?v=live-grid"></script>
     <script src="modules/magnesy/korekcje.js"></script>
     <script src="modules/magnesy/format-csv.js"></script>
-    <script src="modules/magnesy/projekt-dane.js"></script>
-    <script src="modules/magnesy/edytor.js"></script>
+    <script src="modules/magnesy/projekt-dane.js?v=live-grid"></script>
+    <script src="modules/magnesy/edytor.js?v=live-grid"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/magnesy/projekt.js"></script>
+    <script src="modules/magnesy/projekt.js?v=live-grid"></script>
   </body>
 </html>

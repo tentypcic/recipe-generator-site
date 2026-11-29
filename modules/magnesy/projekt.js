@@ -19,11 +19,6 @@ function restore(v) {
   maxR = g ? g.mr : 30;
   gridText = p.gridText;
   gridLabel = String(p.gridLabel || '');
-  manualFixture = p.manualFixture ?? /\.csv$/i.test(gridLabel);
-  if (gridLabel) {
-    $('gridFileName').textContent = gridLabel;
-    $('gridFileName').title = gridLabel;
-  }
   zones = z;
   syncZones();
   generatorNaming.imported(p.name);

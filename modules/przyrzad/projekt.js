@@ -53,8 +53,8 @@ connectProject({
   collect,
   restore,
   actions: {
-    fixture: () => fixtureFile && valid ? {
-      name: fixtureFile,
+    fixture: () => valid ? {
+      name: fixtureFile || 'Siatka ręczna',
       text: exportCSV()
     } : null
   }

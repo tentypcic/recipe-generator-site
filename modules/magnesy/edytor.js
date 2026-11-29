@@ -120,24 +120,24 @@ function axisCheck(values, label) {
     sign = Math.sign(delta);
   }
 }
-let manualFixture = false;
 function applyFixture(data) {
-  if (manualFixture) return;
-  const label = 'Z zakładki Przyrząd · ' + data.name;
-  if (points.size && !sameGridGeometry(parseGrid(data.text)) && recipes.some(l => allAssigned(l).size)) {
-    $('clickStatus').textContent = 'Siatka z Przyrządu ma inne osie niż bieżące ułożenia. Aby ją zastosować, wczytaj Przyrząd CSV ręcznie.';
-    return;
+  if (data) {
+    const label = 'Z zakładki Przyrząd · ' + data.name;
+    if (gridText !== data.text || gridLabel !== label) setGrid(data.text, label);
+  } else if (gridText || points.size) {
+    points = new Map();
+    excluded = new Set();
+    gridText = gridLabel = '';
+    maxC = 100;
+    maxR = 30;
+    zones = {split: halfSplit(maxR)};
+    syncZones();
+    render();
   }
-  if (gridText !== data.text && setGrid(data.text, label) === false) return;
-  gridLabel = label;
-  $('gridFileName').textContent = label;
-  $('gridFileName').title = label;
-  updateGridSource();
 }
 function setGrid(text, label) {
   const p = parseGrid(text);
   const same = sameGridGeometry(p);
-  if (points.size && !same && recipes.some(l => ['A', 'B'].some(s => l[s].some(b => b.c) || Object.keys(l.slotPoints[s]).length)) && !confirm('Siatka CSV ma inne osie. Zastosować ją do aktualnych numerów kolumn i wierszy recepty?')) return false;
   const split = same ? zones.split : halfSplit(p.mr);
   points = p.map;
   excluded = p.excluded;
@@ -751,7 +751,6 @@ function updateGridSource() {
   const dxf = $('magnetDXF');
   dxf.disabled = points.size === 0;
   dxf.closest('.picker').title = dxf.disabled ? 'Najpierw wczytaj siatkę przyrządu.' : '';
-  $('gridFileLabel').textContent = gridLabel.startsWith('Z zakładki Przyrząd · ') ? 'Siatka z Przyrządu' : 'Przyrząd CSV';
 }
 function render() {
   updateGridSource();
@@ -831,11 +830,6 @@ $('clearLayout').onclick = () => {
   }
 };
 $('magnetDXF').onchange = () => openFile($('magnetDXF'), importMagnetDXF);
-$('gridFile').onchange = () => openFile($('gridFile'), (t, n) => {
-  if (setGrid(t, n) === false) return false;
-  manualFixture = true;
-  updateGridSource();
-});
 $('recipeFile').onchange = () => openFile($('recipeFile'), (t, n) => {
   const data = parseRecipe(t);
   if (!confirm('Zastąpić wszystkie ułożenia receptą z pliku?')) return false;

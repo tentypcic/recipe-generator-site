@@ -1,7 +1,6 @@
 function projectDataBase() {
   return {
     version: 8,
-    manualFixture,
     name: $('name').value,
     gridLabel,
     gridText,

@@ -30,14 +30,17 @@ function create(key) {
     f.onload = () => {
       try {
         f.contentWindow.addEventListener('wj-project-change', () => {
-          if (frames[key] === f) markDraft(key);
+          if (frames[key] === f) {
+            markDraft(key);
+            if (key === 'przyrzad') shareFixture();
+          }
         });
       } catch { /* Local files can have separate origins. */ }
       resolve();
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key === 'poszycie' ? 'poszycie.html?v=sidebar-width-1' : key + '.html' + (key === 'przyrzad' ? '?v=empty-grid' : '');
+  f.src = key === 'poszycie' ? 'poszycie.html?v=sidebar-width-1' : key + '.html' + (['przyrzad', 'magnesy'].includes(key) ? '?v=live-grid' : '');
   $('workspace').append(f);
   return f;
 }
@@ -46,10 +49,10 @@ async function shareFixture() {
   const fixture = frames.przyrzad,
     magnets = frames.magnesy,
     request = ++fixtureRequest;
-  if (!fixture || !magnets || current() !== 'magnesy') return;
+  if (!fixture || !magnets) return;
   try {
     const data = await exchange(fixture, 'fixture');
-    if (data && request === fixtureRequest && current() === 'magnesy' && magnets === frames.magnesy && fixture === frames.przyrzad) await exchange(magnets, 'applyFixture', data);
+    if (request === fixtureRequest && magnets === frames.magnesy && fixture === frames.przyrzad) await exchange(magnets, 'applyFixture', data);
   } catch (err) {
     if (current() === 'magnesy') notify(err.message);
   }
@@ -69,7 +72,10 @@ function show() {
   $('subtitle').textContent = pages[k]?.[1] || 'Przygotowanie projektu przyrządu i poszycia';
   if (pages[k] && !frames[k]) frames[k] = create(k);
   for (const [key, f] of Object.entries(frames)) f.hidden = key !== k;
-  if (k === 'magnesy') shareFixture();
+  if (frames.magnesy) {
+    frames.przyrzad ??= create('przyrzad');
+    shareFixture();
+  }
   if (pages[k]) {
     const f = frames[k];
     f.ready.then(() => {

@@ -127,7 +127,7 @@ function errors(data = recipes) {
   const e = zoneErrors(zones);
   if (outlinePending) e.push('Trwa pobieranie szczelin z zakładki „Poszycie”.');
   if (outline.error) e.push(outline.error);
-  if (!points.size) e.push('Wczytaj siatkę z zakładki Przyrząd lub plik Przyrząd CSV, aby sprawdzić przypisania i wyeksportować receptę.');
+  if (!points.size) e.push('Ustaw siatkę w zakładce Przyrząd, aby sprawdzić przypisania i wyeksportować receptę.');
   data.forEach((lay, l) => {
     const seen = new Set();
     for (const side of ['A', 'B']) {
