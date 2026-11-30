@@ -1,89 +1,39 @@
-function tackRotationGeometry(seams, scale, features) {
-  const geometry = new Map();
+function tackArcMidpoints(seams, scale, features) {
+  const result = new Map();
   for (const [seam, entries] of seams) {
-    const source = entries.map(e => e.point);
+    const source = entries.map(entry => entry.point);
     const mids = new Set();
     if (source.length > 1) generateRobotRows(source, mids, [0,0], scale, features);
-    const segments = [];
-    for (let i = 1; i < source.length; i++) {
-      const a = source[i-1].p, b = source[i].p;
-      if (mids.has(i)) {
-        const c = source[++i].p, center = tackArcCenter(a,b,c);
-        segments.push({a,b:c,center});
-      } else segments.push({a,b});
+    const arcs = [];
+    for (const i of mids) {
+      const a = source[i-1].p, b = source[i].p, c = source[i+1].p;
+      const center = tackArcCenter(a,b,c);
+      const start = Math.atan2(a[1]-center.y, a[0]-center.x);
+      const end = Math.atan2(c[1]-center.y, c[0]-center.x);
+      const turn = 2*Math.PI;
+      const sweep = center.direction * (((end-start)*center.direction + turn) % turn);
+      const angle = start + sweep/2;
+      const radius = Math.hypot(a[0]-center.x, a[1]-center.y);
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      // Tangent is (-dy, dx). Reversing the seam leaves its slope unchanged.
+      arcs.push({x:center.x + radius*dx, y:center.y + radius*dy, r:-dy*dx < 0 ? 135 : 45});
     }
-    geometry.set(seam,segments);
-  }
-  return geometry;
-}
-
-function tackRotation(point, geometry, scale) {
-  const tau = 2*Math.PI;
-  const positive = v => ((v % tau) + tau) % tau;
-  const [x,y] = point.p;
-  let best = Infinity, angle;
-  const groups = point.seam != null ? [geometry.get(point.seam) || []] : geometry.values();
-  for (const segments of groups) for (const {a,b,center} of segments) {
-    let distance, tangent;
-    if (center) {
-      const rad = p => Math.atan2(p[1]-center.y,p[0]-center.x);
-      const start = rad(a), turn = center.direction;
-      const theta = rad(point.p);
-      if (positive(turn*(theta-start)) > positive(turn*(rad(b)-start)) + 1e-8 &&
-          Math.hypot(x-a[0],y-a[1])*scale > 0.01) continue;
-      distance = Math.abs(Math.hypot(x-center.x,y-center.y)-Math.hypot(a[0]-center.x,a[1]-center.y));
-      tangent = theta + Math.PI/2;
-    } else {
-      const dx=b[0]-a[0], dy=b[1]-a[1], squared=dx*dx+dy*dy;
-      if (!squared) continue;
-      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/squared));
-      distance=Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
-      tangent=Math.atan2(dy,dx);
-    }
-    if (distance < best && distance*scale <= 0.02) {
-      best=distance;
-      angle=Number((((tangent*180/Math.PI % 180)+180)%180).toFixed(3)) % 180;
-    }
-  }
-  return angle;
-}
-
-function tackStraightEdges(paths, features) {
-  const vertices = new Map();
-  for (const {path, type, p} of features) {
-    if (type !== 'vertex') continue;
-    if (!vertices.has(path)) vertices.set(path, new Set());
-    vertices.get(path).add(p.join(','));
-  }
-  const edges = [];
-  paths.forEach((path, index) => {
-    const corners = vertices.get(index);
-    for (let i = 1; i < path.length; i++) {
-      const a = path[i-1], b = path[i];
-      if (path.length !== 2 && !(corners?.has(a.join(',')) && corners.has(b.join(',')))) continue;
-      const dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy);
-      if (length) edges.push({a, dx, dy, length});
-    }
-  });
-  return edges;
-}
-
-function tackEdgeRotation(point, rotation, edges, scale) {
-  if (rotation === undefined) return rotation;
-  let best = Infinity, result = rotation;
-  for (const {a, dx, dy, length} of edges) {
-    const x = point.p[0]-a[0], y = point.p[1]-a[1];
-    const along = (x*dx+y*dy)/length;
-    if (along <= 0 || along >= length) continue;
-    const distance = Math.abs(x*dy-y*dx)/length * scale;
-    if (distance > 0.001 || distance >= best) continue;
-    const angle = (Math.atan2(dy,dx)*180/Math.PI+180)%180;
-    const delta = Math.abs(angle-rotation);
-    if (Math.min(delta,180-delta) > 3) continue;
-    result = Number(angle.toFixed(3)) % 180;
-    best = distance;
+    result.set(seam, arcs);
   }
   return result;
+}
+
+function tackRotation(point, midpoints, scale) {
+  const groups = point.seam == null ? midpoints.values() : [midpoints.get(point.seam) || []];
+  let closest = 0.01, rotation = 90;
+  for (const arcs of groups) for (const arc of arcs) {
+    const distance = Math.hypot(point.p[0]-arc.x, point.p[1]-arc.y)*scale;
+    if (distance < closest) {
+      closest = distance;
+      rotation = arc.r;
+    }
+  }
+  return rotation;
 }
 
 function tackSequence(plan, writer) {
@@ -151,9 +101,8 @@ $('tackLS').onclick = () => {
     const config = cfg(), yOffset = num($('lsY').value), rail = num($('lsE1').value);
     const settings = {element,...placement,originX:config.x,seams,features:[],scale:config.s,base,
       trainType:$('trainType').value,skinType:$('skinType').value,ufY:$('lsY').value,externalAxis:$('lsE1').value};
-    const geometry = tackRotationGeometry(groupedWelds(layout.welds).get(element) || new Map(), config.s, D.features || []);
-    const edges = tackStraightEdges(D.paths || [], D.features || []);
-    const contacts = entries.map(({point,index})=>({index, rotation:tackEdgeRotation(point,tackRotation(point,geometry,config.s),edges,config.s),
+    const midpoints = tackArcMidpoints(groupedWelds(layout.welds).get(element) || new Map(), config.s, D.features || []);
+    const contacts = entries.map(({point,index})=>({index, rotation:tackRotation(point,midpoints,config.s),
       x:Math.round(placement.center-config.x)-Number(((point.p[0]-base[0])*config.s).toFixed(3)),
       y:yOffset+Number(((base[1]-point.p[1])*config.s).toFixed(3)),z:2.5}));
     const dialog=$('tackProgram'), body=$('tackPlanRows'), feedback=$('tackMessage');
@@ -180,7 +129,6 @@ $('tackLS').onclick = () => {
     }
     render(contacts.map(contact=>({contact,r:contact.rotation})));
     $('tackEntry').value=$('tackExit').value=$('tackRef').value=feedback.textContent='';
-    if (contacts.some(c=>c.rotation === undefined)) feedback.textContent='Dla punktów poza rozpoznaną spoiną podaj R ręcznie lub wczytaj wzorzec.';
     $('tackRef').onchange=async event=>{
       const file=event.target.files[0]; if(!file) return;
       try {
