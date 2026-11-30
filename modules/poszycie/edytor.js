@@ -346,6 +346,8 @@ $('generateTacks').onclick = () => {
     const seams = groupedWelds(layouts[active].welds).get(element);
     if (!seams) throw Error('Brak spoin dla wybranego elementu.');
     const step = num($('tackSpacing').value);
+    const endOffset = $('tackEndOffset').valueAsNumber;
+    if (!Number.isFinite(endOffset) || endOffset < 0) throw Error('Podaj odległość od końców równą co najmniej 0 mm.');
     if (!Number.isFinite(step) || step <= 0) throw Error('Podaj odstęp większy od zera.');
     const scale = cfg().s, features = D.features || [];
     const issue = weldArcOrderIssue(seams, features, scale);
@@ -355,7 +357,7 @@ $('generateTacks').onclick = () => {
     const used = new Set(keep.filter(pt => (pt.element ?? 1) === element).map(pt => key(pt.p)));
     const generated = [];
     for (const [seam, entries] of seams) {
-      const samples = sampleTackSeam(entries.map(e => e.point), step, scale, features, 10000-generated.length);
+      const samples = sampleTackSeam(entries.map(e => e.point), step, scale, features, 10000-generated.length, endOffset);
       for (const p of samples) {
         if (used.has(key(p))) continue;
         used.add(key(p));

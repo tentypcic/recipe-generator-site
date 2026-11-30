@@ -7,7 +7,7 @@ function tackArcCenter(a, b, c) {
     y: a[1] + (ac*x - ab*u)/(2*cross), direction: Math.sign(cross)};
 }
 
-function sampleTackSeam(source, step, scale, features, limit) {
+function sampleTackSeam(source, step, scale, features, limit, endOffset = step) {
   if (!source.length) return [];
   const mids = new Set();
   if (source.length > 1) generateRobotRows(source, mids, [0,0], scale, features);
@@ -45,27 +45,28 @@ function sampleTackSeam(source, step, scale, features, limit) {
     if (distances.length >= limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');
     distances.push(distance);
   }
-  // Keep the end margins exact; distribute any remainder between interior tacks.
-  function fill(left, right, straightStart, straightEnd) {
-    const width = right - left;
-    const count = Math.floor(width / step + 1e-10) - 1;
-    if (count < 1) return;
-    if (count > limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');
-    for (let j = 0; j < count; j++) {
-      const d = count === 1 ? left + width / 2
-        : left + step + j * (width - 2 * step) / (count - 1);
-      if (d > straightStart && d < straightEnd) add(d);
+  const first = endOffset, last = total - endOffset;
+  const anchors = arcs.map(arc => arc.mid);
+  const onArc = d => arcs.some(arc => d >= arc.start && d <= arc.end);
+  if (last - first >= step - 1e-9) {
+    for (const d of [first, last]) {
+      if (!onArc(d) && arcs.every(arc => Math.abs(arc.mid - d) >= step - 1e-9)) anchors.push(d);
     }
   }
-  let left = 0, straightStart = 0;
-  for (const bend of arcs) {
-    fill(left, bend.mid, straightStart, bend.start);
-    add(bend.mid);
-    left = bend.mid;
-    straightStart = bend.end;
+  if (!anchors.length) anchors.push(total / 2);
+  anchors.sort((a, b) => a - b);
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i];
+    add(a);
+    if (i + 1 === anchors.length) break;
+    const span = anchors[i+1] - a;
+    const intervals = Math.floor(span / step + 1e-10);
+    if (intervals > limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');
+    for (let j = 1; j < intervals; j++) {
+      const d = a + span * j / intervals;
+      if (!onArc(d)) add(d);
+    }
   }
-  fill(left, total, straightStart, total);
-  if (!distances.length) add(total / 2);
   let index = 0;
   return distances.map(distance => {
     while (index + 1 < segments.length && segments[index+1].start <= distance) index++;

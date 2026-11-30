@@ -82,6 +82,7 @@
           <div class="tack-picker" id="tackPicker" hidden>
             <strong>Szczepy</strong>
             <label>Odstęp szczepów [mm] <input id="tackSpacing" type="number" min="0" step="any" value="30" style="width:5rem"></label>
+            <label>Odległość od końców [mm] <input id="tackEndOffset" type="number" min="0" step="any" value="20" style="width:5rem"></label>
             <button type="button" id="generateTacks">Pobierz punkty ze spoin</button>
             <span id="tackCount"></span>
             <button type="button" id="downloadTacks">Pobierz punkty robota</button>
@@ -258,8 +259,8 @@
     <script src="modules/poszycie/eksport-fanuc.js?v=postweld-y1850"></script>
     <script src="modules/poszycie/spoiny.js?v=drawing-options-1"></script>
     <script src="modules/poszycie/format-csv.js"></script>
-    <script src="modules/poszycie/szczepy.js?v=tacks-midpoints"></script>
-    <script src="modules/poszycie/edytor.js?v=tacks-step"></script>
+    <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
+    <script src="modules/poszycie/edytor.js?v=tack-ends"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
   </body>
