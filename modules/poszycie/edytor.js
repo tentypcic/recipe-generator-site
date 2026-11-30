@@ -433,7 +433,10 @@ function update() {
       const element = Number($('wElement').value);
       const count = points.filter(pt => (pt.element ?? 1) === element).length;
       $('generateTacks').disabled = !layouts[active].welds.some(pt => (pt.element ?? 1) === element);
-      $('tackCount').textContent = 'Punkty E' + element + ': ' + count + ' · w ułożeniu: ' + points.length;
+      $('tackElement').textContent = element;
+      $('tackCount').textContent = count;
+      $('tackLayoutCount').textContent = 'W ułożeniu ' + (active + 1) + ': ' + points.length;
+      $('tackLS').disabled = !count;
       $('downloadTacks').disabled = !points.length;
       $('downloadTacks').textContent = 'Pobierz punkty ułożenia';
     }
