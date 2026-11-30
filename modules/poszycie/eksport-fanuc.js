@@ -168,6 +168,7 @@ function buildFanucProgram({
   blank();
   line('  !PRZEJAZD DO POZYCJI POSREDNIEJ');
   move(joint(axes, e1), '400mm/sec FINE');
+  let lastPostWeldY;
   for (const [seam, list] of seams) {
     const arc = new Set();
     const rows = generateRobotRows(list.map(entry => entry.point), arc, base, scale, features);
@@ -202,14 +203,18 @@ function buildFanucProgram({
     move(cart([0, 0, 2, 0], 0), '20mm/sec FINE INC');
     line('  CALL PROC_BADANIE_PRZYKLEJENIA');
     line('  !POZYCJA PO SPAWANIU ' + seam);
-    move(cart(raised(poses.at(-1))), '250mm/sec CNT100');
+    const postWeld = raised(poses.at(-1));
+    lastPostWeldY = postWeld[1];
+    move(cart(postWeld), '250mm/sec CNT100');
   }
   blank();
   separator();
   banner('KONIEC SPAWANIA', 8);
   separator();
   // Taught return positions from P301WE_311_1(1).LS.
-  move(cart([-94.627190, 1361, 182.579117, 89.999992], e1, -0.000016, 0.000006), '250mm/sec CNT100');
+  if (!Number.isFinite(lastPostWeldY)) throw Error('Brak końcowej pozycji spawania.');
+  const returnY = lastPostWeldY + (lastPostWeldY < 0 ? 300 : -300);
+  move(cart([-94.627190, returnY, 182.579117, 89.999992], e1, -0.000016, 0.000006), '250mm/sec CNT100');
   blank();
   line('  !PRZEJAZD DO POZYCJI POSREDNIEJ');
   move(joint(axes, e1), '250mm/sec FINE');
