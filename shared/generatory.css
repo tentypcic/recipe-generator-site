@@ -913,3 +913,15 @@ main.weld-editor .layout-picker .element-choice { padding-top:0; border:0; }
   main.weld-editor .drawing:not(.wj-max-preview) > .weld-target { order: 1; }
   main.weld-editor .drawing:not(.wj-max-preview) > .preview-footer { order: 2; }
 }
+
+/* Drawing surfaces in each module share the same frame and background. */
+main :is(.plot-panel .plot, .wj-frame #canvas, .drawing .viewport, .matrix-panel #gridViewport, #comparison #comparePlot) {
+  border: 1px solid var(--wj-line);
+  border-radius: 5px;
+  background-color: #f9fbfd;
+}
+main .pin-display-options {
+  padding: 4px 0;
+  border-top: 1px solid var(--wj-line);
+  gap: 5px 14px;
+}

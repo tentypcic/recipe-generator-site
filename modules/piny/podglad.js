@@ -13,7 +13,11 @@ function draw() {
   if (!pins.length) {
     ctx.fillStyle = '#65788b';
     ctx.font = '16px system-ui';
-    ctx.fillText('Wczytaj DXF z pełną pulą pinów.', 25, 50);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Wczytaj DXF z pełną pulą pinów.', w / 2, h / 2);
+    ctx.restore();
     return;
   }
   if ($('grid').checked) drawGrid(w, h);
