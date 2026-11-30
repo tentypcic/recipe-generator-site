@@ -6,7 +6,7 @@
     <title>Generator CSV Piny</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/piny/piny.css">
-    <link rel="stylesheet" href="shared/generatory.css?v=bde8ab14">
+    <link rel="stylesheet" href="shared/generatory.css?v=preview-frame">
     <script defer src="shared/podglad.js"></script>
   </head>
   <body data-module="piny">
@@ -81,10 +81,6 @@
             <button id="none" disabled>Wyłącz wszystkie</button>
             <button id="clearHighlight">Usuń podświetlenie</button>
             <span id="highlightInfo" aria-live="polite"></span>
-            <label>
-              <input id="grid" type="checkbox" checked>Siatka kolumn i wierszy</label>
-            <label>
-              <input id="labels" type="checkbox">Numery pinów</label>
           </div>
           <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
             <button type="button" class="preview-help-button" popovertarget="pinHelp">Pomoc</button>
@@ -93,6 +89,12 @@
             <button type="button" id="pinZoomOut" aria-label="Pomniejsz widok">−</button>
             <button type="button" data-coordinates>Ukryj współrzędne</button>
           </div>
+        </div>
+        <div class="pin-edit-tools pin-display-options" role="group" aria-label="Widoczność w podglądzie">
+          <label>
+            <input id="grid" type="checkbox" checked>Siatka kolumn i wierszy</label>
+          <label>
+            <input id="labels" type="checkbox">Numery pinów</label>
         </div>
         <strong id="pinAction" aria-live="polite"></strong>
         <canvas id="canvas" aria-label="Podgląd pinów. Wybór jest dostępny również w tabeli poniżej."></canvas>
@@ -135,7 +137,7 @@
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/piny/import-dxf.js"></script>
-    <script src="modules/piny/podglad.js"></script>
+    <script src="modules/piny/podglad.js?v=preview-frame"></script>
     <script src="modules/piny/format-csv.js"></script>
     <script src="modules/piny/baza.js"></script>
     <script src="modules/piny/edytor.js"></script>
