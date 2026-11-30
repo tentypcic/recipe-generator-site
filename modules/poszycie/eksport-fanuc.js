@@ -213,7 +213,7 @@ function buildFanucProgram({
   separator();
   // Taught return positions from P301WE_311_1(1).LS.
   if (!Number.isFinite(lastPostWeldY)) throw Error('Brak końcowej pozycji spawania.');
-  const returnY = lastPostWeldY + (lastPostWeldY < 0 ? 300 : -300);
+  const returnY = lastPostWeldY < 0 ? -300 : 300;
   move(cart([-94.627190, returnY, 182.579117, 89.999992], e1, -0.000016, 0.000006), '250mm/sec CNT100');
   blank();
   line('  !PRZEJAZD DO POZYCJI POSREDNIEJ');
