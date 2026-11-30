@@ -48,6 +48,44 @@ function tackRotation(point, geometry, scale) {
   return angle;
 }
 
+function tackStraightEdges(paths, features) {
+  const vertices = new Map();
+  for (const {path, type, p} of features) {
+    if (type !== 'vertex') continue;
+    if (!vertices.has(path)) vertices.set(path, new Set());
+    vertices.get(path).add(p.join(','));
+  }
+  const edges = [];
+  paths.forEach((path, index) => {
+    const corners = vertices.get(index);
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i-1], b = path[i];
+      if (path.length !== 2 && !(corners?.has(a.join(',')) && corners.has(b.join(',')))) continue;
+      const dx = b[0]-a[0], dy = b[1]-a[1], length = Math.hypot(dx,dy);
+      if (length) edges.push({a, dx, dy, length});
+    }
+  });
+  return edges;
+}
+
+function tackEdgeRotation(point, rotation, edges, scale) {
+  if (rotation === undefined) return rotation;
+  let best = Infinity, result = rotation;
+  for (const {a, dx, dy, length} of edges) {
+    const x = point.p[0]-a[0], y = point.p[1]-a[1];
+    const along = (x*dx+y*dy)/length;
+    if (along <= 0 || along >= length) continue;
+    const distance = Math.abs(x*dy-y*dx)/length * scale;
+    if (distance > 0.001 || distance >= best) continue;
+    const angle = (Math.atan2(dy,dx)*180/Math.PI+180)%180;
+    const delta = Math.abs(angle-rotation);
+    if (Math.min(delta,180-delta) > 3) continue;
+    result = Number(angle.toFixed(3)) % 180;
+    best = distance;
+  }
+  return result;
+}
+
 function tackSequence(plan, writer) {
   const {cart, joint, move, line, blank, separator, axes, e1} = writer;
   const groups = plan.contacts.map(({x,y,z,r}) => [
@@ -114,7 +152,8 @@ $('tackLS').onclick = () => {
     const settings = {element,...placement,originX:config.x,seams,features:[],scale:config.s,base,
       trainType:$('trainType').value,skinType:$('skinType').value,ufY:$('lsY').value,externalAxis:$('lsE1').value};
     const geometry = tackRotationGeometry(groupedWelds(layout.welds).get(element) || new Map(), config.s, D.features || []);
-    const contacts = entries.map(({point,index})=>({index, rotation:tackRotation(point,geometry,config.s),
+    const edges = tackStraightEdges(D.paths || [], D.features || []);
+    const contacts = entries.map(({point,index})=>({index, rotation:tackEdgeRotation(point,tackRotation(point,geometry,config.s),edges,config.s),
       x:Math.round(placement.center-config.x)-Number(((point.p[0]-base[0])*config.s).toFixed(3)),
       y:yOffset+Number(((base[1]-point.p[1])*config.s).toFixed(3)),z:2.5}));
     const dialog=$('tackProgram'), body=$('tackPlanRows'), feedback=$('tackMessage');
