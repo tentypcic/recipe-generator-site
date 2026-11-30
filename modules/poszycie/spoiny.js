@@ -158,6 +158,10 @@ function applyWeldPointOrder(source, ids) {
     delete ordered[i].weldOrder;
   });
 }
+function renderPointOrder(ids, emptyHint) {
+  $('pointOrderHint').textContent = ids.length > 1 ? 'Przeciągnij, aby zmienić kolejność.' : ids.length ? 'Dodaj kolejny punkt.' : emptyHint;
+  weldChoices($('pointOrder'), ids, null, 'P', null, order => applyWeldPointOrder(points, order));
+}
 function renderWeldGroups() {
   if (points.some(point => point.weldOrder !== undefined)) {
     for (const seams of groupedWelds(points).values()) {
@@ -182,10 +186,7 @@ function renderWeldGroups() {
   $('currentElement').textContent = element || '';
   $('wElementList').replaceChildren(...Array.from(groups.keys(), id => new Option(String(id), String(id))));
   const entries = seams?.get(seamNumber) || [];
-  $('pointOrderHint').textContent = entries.length > 1 ? 'Przeciągnij, aby zmienić kolejność.' : entries.length ? 'Dodaj kolejny punkt.' : 'Dodaj pierwszy punkt do wybranej spoiny.';
-  weldChoices($('pointOrder'), entries.map(entry => entry.index), null, 'P', null, order => {
-    applyWeldPointOrder(points, order);
-  });
+  renderPointOrder(entries.map(entry => entry.index), 'Dodaj pierwszy punkt do wybranej spoiny.');
   const count = entries.length;
   $('targetHint').textContent = 'Punkty w spoinie: ' + count;
   $('assignRange').disabled = !points.length;

@@ -88,7 +88,7 @@ function changeSheetMode(mode) {
   const robot = robotModes[mode];
   document.querySelector('.wj-weld').classList.toggle('weld-editor', mode === 'welds');
   $('weldGroups').hidden = mode !== 'welds';
-  $('pointOrderTile').hidden = mode !== 'welds';
+  $('pointOrderTile').hidden = !robot;
   $('tackPicker').hidden = mode !== 'tacks';
   document.querySelector('.wj-weld').classList.toggle('robot-sheet', Boolean(robot));
   for (const button of document.querySelectorAll('[data-sheet]')) {
@@ -431,7 +431,9 @@ function update() {
     });
     if (sheetMode === 'tacks') {
       const element = Number($('wElement').value);
-      const count = points.filter(pt => (pt.element ?? 1) === element).length;
+      const ids = points.flatMap((pt, i) => (pt.element ?? 1) === element ? [i + 1] : []);
+      const count = ids.length;
+      renderPointOrder(ids, 'Dodaj pierwszy szczep do elementu.');
       $('generateTacks').disabled = !layouts[active].welds.some(pt => (pt.element ?? 1) === element);
       $('tackElement').textContent = element;
       $('tackCount').textContent = count;
