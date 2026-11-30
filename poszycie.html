@@ -96,12 +96,16 @@
             <small id="baseInfo"></small>
           </details>
           <section class="panel" id="tackPicker" hidden>
-            <h2>Szczepy</h2>
+            <h2>Program elementu <span id="tackElement"></span></h2>
+            <div class="weld-metric">
+              <span>Szczepy elementu</span>
+              <strong id="tackCount"></strong>
+              <small id="tackLayoutCount"></small>
+            </div>
             <label>Odstęp szczepów [mm] <input id="tackSpacing" type="number" min="0" step="any" value="30"></label>
             <label>Odległość od końców [mm] <input id="tackEndOffset" type="number" min="0" step="any" value="20"></label>
             <button type="button" id="generateTacks">Pobierz punkty ze spoin</button>
-            <span id="tackCount"></span>
-            <button type="button" id="tackLS">Pobierz program LS</button>
+            <button type="button" id="tackLS" class="primary">Pobierz program LS</button>
             <button type="button" id="downloadTacks">Pobierz punkty robota</button>
           </section>
           <details class="panel side-settings" id="pointOrderTile" hidden>
@@ -272,7 +276,7 @@
     <script src="modules/poszycie/spoiny.js?v=drawing-options-1"></script>
     <script src="modules/poszycie/format-csv.js"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
-    <script src="modules/poszycie/edytor.js?v=tack-ends"></script>
+    <script src="modules/poszycie/edytor.js?v=tack-summary"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-ls"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
