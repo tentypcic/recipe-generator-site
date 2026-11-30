@@ -13,6 +13,7 @@ function sampleTackSeam(source, step, scale, features, limit) {
   if (source.length > 1) generateRobotRows(source, mids, [0,0], scale, features);
   if (source.length === 1) return [[...source[0].p]];
   const segments = [];
+  const arcs = [];
   let total = 0;
   let arc;
   for (let i = 1; i < source.length; i++) {
@@ -34,19 +35,41 @@ function sampleTackSeam(source, step, scale, features, limit) {
     if (!Number.isFinite(length)) throw Error('Nieprawidłowa długość spoiny.');
     segments.push({start: total, length, at});
     total += length;
+    if (mids.has(i-1)) {
+      const start = segments[segments.length-2].start;
+      arcs.push({start, end: total, mid: (start + total) / 2});
+    }
   }
-  const intervals = Math.max(1, Math.floor(total / step));
-  if (intervals + 1 > limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');
-  const result = [[...source[0].p]];
-  const margin = (total - intervals * step) / 2;
-  let segmentIndex = 0;
-  for (let n = 1; n < intervals; n++) {
-    const distance = n * step + margin;
-    while (segmentIndex < segments.length - 1 &&
-      segments[segmentIndex].start + segments[segmentIndex].length < distance) segmentIndex++;
-    const segment = segments[segmentIndex];
-    result.push(segment.at((distance - segment.start) / segment.length));
+  const distances = [];
+  function add(distance) {
+    if (distances.length >= limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');
+    distances.push(distance);
   }
-  result.push([...source.at(-1).p]);
-  return result;
+  // Keep the end margins exact; distribute any remainder between interior tacks.
+  function fill(left, right, straightStart, straightEnd) {
+    const width = right - left;
+    const count = Math.floor(width / step + 1e-10) - 1;
+    if (count < 1) return;
+    if (count > limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');
+    for (let j = 0; j < count; j++) {
+      const d = count === 1 ? left + width / 2
+        : left + step + j * (width - 2 * step) / (count - 1);
+      if (d > straightStart && d < straightEnd) add(d);
+    }
+  }
+  let left = 0, straightStart = 0;
+  for (const bend of arcs) {
+    fill(left, bend.mid, straightStart, bend.start);
+    add(bend.mid);
+    left = bend.mid;
+    straightStart = bend.end;
+  }
+  fill(left, total, straightStart, total);
+  if (!distances.length) add(total / 2);
+  let index = 0;
+  return distances.map(distance => {
+    while (index + 1 < segments.length && segments[index+1].start <= distance) index++;
+    const segment = segments[index];
+    return segment.at((distance - segment.start) / segment.length);
+  });
 }
