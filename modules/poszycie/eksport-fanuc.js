@@ -209,7 +209,7 @@ function buildFanucProgram({
   banner('KONIEC SPAWANIA', 8);
   separator();
   // Taught return positions from P301WE_311_1(1).LS.
-  move(cart([-94.627190, 1661.136230, 182.579117, 89.999992], e1, -0.000016, 0.000006), '250mm/sec CNT100');
+  move(cart([-94.627190, 1361, 182.579117, 89.999992], e1, -0.000016, 0.000006), '250mm/sec CNT100');
   blank();
   line('  !PRZEJAZD DO POZYCJI POSREDNIEJ');
   move(joint(axes, e1), '250mm/sec FINE');

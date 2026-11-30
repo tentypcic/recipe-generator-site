@@ -134,7 +134,7 @@ function cellPosition(xs, origin) {
   const center = (Math.min(...xs) + Math.max(...xs)) / 2;
   return {
     center,
-    cell: center - origin - 7808.5
+    cell: (origin + 8975) - center
   };
 }
 function elementCell(element, seams, reference) {
