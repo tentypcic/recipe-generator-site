@@ -408,3 +408,14 @@ main.wj-weld .drawing {
 .drawing-options label { display: inline-flex; align-items: center; gap: 5px; margin: 0; }
 .drawing-options input[type="checkbox"], .drawing-options select { width: auto; margin: 0; }
 .seam-filters { display: none; margin-left: auto; }
+
+#tackPicker:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+#tackPicker > :not(label) { grid-column: 1 / -1; }
+#tackPicker label { min-width: 0; margin: 0; }
+#tackPicker input { width: 100%; box-sizing: border-box; }
+#tackPicker h2 { margin: 0; }

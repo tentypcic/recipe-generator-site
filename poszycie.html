@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/poszycie/poszycie.css">
     <link rel="stylesheet" href="shared/generatory.css?v=bde8ab14">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/poszycie/panel.css?v=sidebar-width-1">
+    <link rel="stylesheet" href="modules/poszycie/panel.css?v=tack-sidebar">
   </head>
   <body data-module="poszycie">
     <input type="hidden" id="trainType">
@@ -79,15 +79,6 @@
               <div id="segmentList"></div>
             </div>
           </div>
-          <div class="tack-picker" id="tackPicker" hidden>
-            <strong>Szczepy</strong>
-            <label>Odstęp szczepów [mm] <input id="tackSpacing" type="number" min="0" step="any" value="30" style="width:5rem"></label>
-            <label>Odległość od końców [mm] <input id="tackEndOffset" type="number" min="0" step="any" value="20" style="width:5rem"></label>
-            <button type="button" id="generateTacks">Pobierz punkty ze spoin</button>
-            <span id="tackCount"></span>
-            <button type="button" id="tackLS">Pobierz program LS</button>
-            <button type="button" id="downloadTacks">Pobierz punkty robota</button>
-          </div>
         </section>
       </div>
       <div class="layout">
@@ -104,6 +95,15 @@
             <button id="defaultBase" disabled>Domyślna baza</button>
             <small id="baseInfo"></small>
           </details>
+          <section class="panel" id="tackPicker" hidden>
+            <h2>Szczepy</h2>
+            <label>Odstęp szczepów [mm] <input id="tackSpacing" type="number" min="0" step="any" value="30"></label>
+            <label>Odległość od końców [mm] <input id="tackEndOffset" type="number" min="0" step="any" value="20"></label>
+            <button type="button" id="generateTacks">Pobierz punkty ze spoin</button>
+            <span id="tackCount"></span>
+            <button type="button" id="tackLS">Pobierz program LS</button>
+            <button type="button" id="downloadTacks">Pobierz punkty robota</button>
+          </section>
           <details class="panel side-settings" id="pointOrderTile" hidden>
             <summary>Kolejność punktów</summary>
             <small id="pointOrderHint"></small>
