@@ -212,7 +212,7 @@ function buildFanucProgram({
   separator();
   if (!lastPostWeldPose || !Number.isFinite(lastPostWeldPose[1])) throw Error('Brak końcowej pozycji spawania.');
   const returnPose = [...lastPostWeldPose];
-  returnPose[1] = lastPostWeldPose[1] < 0 ? -300 : 300;
+  returnPose[1] = 1850 + (lastPostWeldPose[1] < 0 ? -300 : 300);
   move(cart(returnPose), '250mm/sec CNT100');
   blank();
   line('  !PRZEJAZD DO POZYCJI POSREDNIEJ');
