@@ -40,7 +40,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key === 'poszycie' ? 'poszycie.html?v=tack-point-order' : key + '.html' + (['przyrzad', 'magnesy'].includes(key) ? '?v=live-grid' : '');
+  f.src = key === 'poszycie' ? 'poszycie.html?v=tack-transit-defaults' : key + '.html' + (['przyrzad', 'magnesy'].includes(key) ? '?v=live-grid' : '');
   $('workspace').append(f);
   return f;
 }
