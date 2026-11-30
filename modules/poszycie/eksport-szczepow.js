@@ -36,6 +36,11 @@ function tackRotation(point, midpoints, scale) {
   return rotation;
 }
 
+function defaultTackTransit(contact, yOffset, yFromOrigin) {
+  return [contact.x, yOffset + yFromOrigin, contact.z + 200, 0, 0, 90]
+    .map(value => Number(value.toFixed(3))).join(' ');
+}
+
 function tackSequence(plan, writer) {
   const {cart, joint, move, line, blank, separator, axes, e1} = writer;
   const groups = plan.contacts.map(({x,y,z,r}) => [
@@ -106,6 +111,17 @@ $('tackLS').onclick = () => {
       x:Math.round(placement.center-config.x)-Number(((point.p[0]-base[0])*config.s).toFixed(3)),
       y:yOffset+Number(((base[1]-point.p[1])*config.s).toFixed(3)),z:2.5}));
     const dialog=$('tackProgram'), body=$('tackPlanRows'), feedback=$('tackMessage');
+    const fixedTransit = new Set();
+    for (const id of ['tackEntry','tackExit']) $(id).oninput = () => fixedTransit.add(id);
+    function refreshTransit() {
+      const first = Number(body.rows[0].dataset.point);
+      const last = Number(body.rows[body.rows.length-1].dataset.point);
+      // Taught UF1 Y values 2280.5 and 2141.5 use the reference Y offset of 1850 mm.
+      if (!fixedTransit.has('tackEntry'))
+        $('tackEntry').value = defaultTackTransit(contacts.find(c => c.index === first), yOffset, 430.5);
+      if (!fixedTransit.has('tackExit'))
+        $('tackExit').value = defaultTackTransit(contacts.find(c => c.index === last), yOffset, 291.5);
+    }
     function render(order) {
       body.replaceChildren();
       for (const {contact,r} of order) {
@@ -122,18 +138,21 @@ $('tackLS').onclick = () => {
           const b=document.createElement('button'); b.type='button'; b.textContent=label;
           b.setAttribute('aria-label','Przesuń P'+contact.index+(up?' wcześniej':' później'));
           b.onclick=()=>{if(up && row.previousElementSibling) body.insertBefore(row,row.previousElementSibling);
-            if(!up && row.nextElementSibling) body.insertBefore(row.nextElementSibling,row);};
+            if(!up && row.nextElementSibling) body.insertBefore(row.nextElementSibling,row);
+            refreshTransit();};
           cell.append(b);
         }
       }
     }
     render(contacts.map(contact=>({contact,r:contact.rotation})));
-    $('tackEntry').value=$('tackExit').value=$('tackRef').value=feedback.textContent='';
+    refreshTransit();
+    $('tackRef').value=feedback.textContent='';
     $('tackRef').onchange=async event=>{
       const file=event.target.files[0]; if(!file) return;
       try {
         const reference=readTackReference(await file.text(),contacts,rail);
         render(reference.order);
+        fixedTransit.add('tackEntry'); fixedTransit.add('tackExit');
         $('tackEntry').value=reference.entry.join(' '); $('tackExit').value=reference.exit.join(' ');
         feedback.textContent='Dopasowano '+contacts.length+' punktów wzorca.';
       } catch(error){feedback.textContent=error.message;}
