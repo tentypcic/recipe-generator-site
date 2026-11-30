@@ -85,6 +85,7 @@
             <label>Odległość od końców [mm] <input id="tackEndOffset" type="number" min="0" step="any" value="20" style="width:5rem"></label>
             <button type="button" id="generateTacks">Pobierz punkty ze spoin</button>
             <span id="tackCount"></span>
+            <button type="button" id="tackLS">Pobierz program LS</button>
             <button type="button" id="downloadTacks">Pobierz punkty robota</button>
           </div>
         </section>
@@ -251,16 +252,28 @@
         </section>
       </div>
     </main>
+    <dialog id="tackProgram" aria-labelledby="tackLsTitle" style="max-height:85vh;overflow:auto">
+      <h2 id="tackLsTitle">Program LS szczepów elementu</h2>
+      <label>Wzorzec LS robotyka (opcjonalnie) <input id="tackRef" type="file" accept=".ls"></label>
+      <p>Wzorzec dobiera kolejność i kąty według położenia punktów. Możesz też wpisać je ręcznie.</p>
+      <label>Dojazd przed szczepami · X Y Z W P R <input id="tackEntry" placeholder="Wartości rozdziel spacjami"></label>
+      <label>Odjazd po szczepach · X Y Z W P R <input id="tackExit" placeholder="Wartości rozdziel spacjami"></label>
+      <table><thead><tr><th>Punkt</th><th>X / Y [mm] w UF1</th><th>R [°]</th><th>Kolejność</th></tr></thead><tbody id="tackPlanRows"></tbody></table>
+      <p id="tackMessage" role="status"></p>
+      <button type="button" onclick="this.closest('dialog').close()">Zamknij</button>
+      <button type="button" id="saveTackLs">Pobierz LS</button>
+    </dialog>
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/poszycie/podglad.js?v=5860fe08"></script>
     <script src="modules/poszycie/geometria.js?v=5860fe08"></script>
     <script src="modules/poszycie/import-dxf.js"></script>
-    <script src="modules/poszycie/eksport-fanuc.js?v=postweld-y1850"></script>
+    <script src="modules/poszycie/eksport-fanuc.js?v=tack-ls"></script>
     <script src="modules/poszycie/spoiny.js?v=drawing-options-1"></script>
     <script src="modules/poszycie/format-csv.js"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
     <script src="modules/poszycie/edytor.js?v=tack-ends"></script>
+    <script src="modules/poszycie/eksport-szczepow.js?v=tack-ls"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
   </body>

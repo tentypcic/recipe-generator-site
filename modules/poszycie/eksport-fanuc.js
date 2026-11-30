@@ -100,9 +100,10 @@ function buildFanucProgram({
   skinType,
   ufY,
   externalAxis,
+  tackPlan,
   now = new Date()
 }) {
-  const issue = weldArcOrderIssue(seams, features || [], scale);
+  const issue = !tackPlan && weldArcOrderIssue(seams, features || [], scale);
   if (issue) throw Error(issue);
   const offset = Math.round(center - originX);
   function setting(value) {
@@ -112,10 +113,12 @@ function buildFanucProgram({
   const yOffset = setting(ufY),
     e1 = setting(externalAxis);
   const {
-    name,
+    name: baseName,
     prefix,
     skin
   } = fanucName(trainType, skinType, element);
+  const name = tackPlan ? baseName + '_SCZEP' : baseName;
+  if (name.length > 36) throw Error('Nazwa programu przekracza 36 znaków.');
   const mn = [],
     pos = [];
   // Preserve the spacing of the operator comments from the LS template.
@@ -150,6 +153,7 @@ function buildFanucProgram({
   const separator = () => line('  !--------------------------------');
   const blank = () => line('  ');
   separator();
+  if (tackPlan) { banner('SCZEPIANIE', 11); separator(); }
   field('TYP POCIAGU', prefix);
   field('TYP POSZYCIA', skin);
   field('PROGRAM DETALU', element);
@@ -167,6 +171,8 @@ function buildFanucProgram({
   line('  UTOOL_NUM=1');
   blank();
   line('  !PRZEJAZD DO POZYCJI POSREDNIEJ');
+  if (tackPlan) tackSequence(tackPlan, {cart,joint,move,line,blank,separator,axes,e1});
+  else {
   move(joint(axes, e1), '400mm/sec FINE');
   let lastPostWeldPose;
   for (const [seam, list] of seams) {
@@ -220,6 +226,7 @@ function buildFanucProgram({
   blank();
   line('  !PRZEJAZD DO POZYCJI BAZOWEJ');
   move(joint(axes, 0), '250mm/sec FINE');
+  }
   const two = n => String(n).padStart(2, '0');
   const stamp = 'DATE ' + [now.getFullYear() % 100, now.getMonth() + 1, now.getDate()].map(two).join('-') + '  TIME ' + [now.getHours(), now.getMinutes(), now.getSeconds()].map(two).join(':');
   const header = `/PROG  ${name}
@@ -251,7 +258,7 @@ MPAS_LAST_PASS         : 0;
 MPAS_CURRENT_PASS      : 0;
 MPAS_STATUS_PASS       : 0;
 `;
-  const content = header + '/MN\n' + mn.join('\n') + '\n/POS\n' + pos.join('\n') + '\n/END\n';
+  const content = (tackPlan ? header.slice(0,header.indexOf('/APPL')) : header) + '/MN\n' + mn.join('\n') + '\n/POS\n' + pos.join('\n') + '\n/END\n';
   return {
     name,
     text: content.replace(/\n/g, '\r\n').replace('/APPL\r\n\r\nMPAS', '/APPL\r\n\nMPAS')
