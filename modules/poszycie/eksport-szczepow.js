@@ -1,3 +1,53 @@
+function tackRotationGeometry(seams, scale, features) {
+  const geometry = new Map();
+  for (const [seam, entries] of seams) {
+    const source = entries.map(e => e.point);
+    const mids = new Set();
+    if (source.length > 1) generateRobotRows(source, mids, [0,0], scale, features);
+    const segments = [];
+    for (let i = 1; i < source.length; i++) {
+      const a = source[i-1].p, b = source[i].p;
+      if (mids.has(i)) {
+        const c = source[++i].p, center = tackArcCenter(a,b,c);
+        segments.push({a,b:c,center});
+      } else segments.push({a,b});
+    }
+    geometry.set(seam,segments);
+  }
+  return geometry;
+}
+
+function tackRotation(point, geometry, scale) {
+  const tau = 2*Math.PI;
+  const positive = v => ((v % tau) + tau) % tau;
+  const [x,y] = point.p;
+  let best = Infinity, angle;
+  const groups = point.seam != null ? [geometry.get(point.seam) || []] : geometry.values();
+  for (const segments of groups) for (const {a,b,center} of segments) {
+    let distance, tangent;
+    if (center) {
+      const rad = p => Math.atan2(p[1]-center.y,p[0]-center.x);
+      const start = rad(a), turn = center.direction;
+      const theta = rad(point.p);
+      if (positive(turn*(theta-start)) > positive(turn*(rad(b)-start)) + 1e-8 &&
+          Math.hypot(x-a[0],y-a[1])*scale > 0.01) continue;
+      distance = Math.abs(Math.hypot(x-center.x,y-center.y)-Math.hypot(a[0]-center.x,a[1]-center.y));
+      tangent = theta + Math.PI/2;
+    } else {
+      const dx=b[0]-a[0], dy=b[1]-a[1], squared=dx*dx+dy*dy;
+      if (!squared) continue;
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/squared));
+      distance=Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
+      tangent=Math.atan2(dy,dx);
+    }
+    if (distance < best && distance*scale <= 0.02) {
+      best=distance;
+      angle=Number((((tangent*180/Math.PI % 180)+180)%180).toFixed(3)) % 180;
+    }
+  }
+  return angle;
+}
+
 function tackSequence(plan, writer) {
   const {cart, joint, move, line, blank, separator, axes, e1} = writer;
   const groups = plan.contacts.map(({x,y,z,r}) => [
@@ -63,7 +113,8 @@ $('tackLS').onclick = () => {
     const config = cfg(), yOffset = num($('lsY').value), rail = num($('lsE1').value);
     const settings = {element,...placement,originX:config.x,seams,features:[],scale:config.s,base,
       trainType:$('trainType').value,skinType:$('skinType').value,ufY:$('lsY').value,externalAxis:$('lsE1').value};
-    const contacts = entries.map(({point,index})=>({index,
+    const geometry = tackRotationGeometry(groupedWelds(layout.welds).get(element) || new Map(), config.s, D.features || []);
+    const contacts = entries.map(({point,index})=>({index, rotation:tackRotation(point,geometry,config.s),
       x:Math.round(placement.center-config.x)-Number(((point.p[0]-base[0])*config.s).toFixed(3)),
       y:yOffset+Number(((base[1]-point.p[1])*config.s).toFixed(3)),z:2.5}));
     const dialog=$('tackProgram'), body=$('tackPlanRows'), feedback=$('tackMessage');
@@ -88,8 +139,9 @@ $('tackLS').onclick = () => {
         }
       }
     }
-    render(contacts.map(contact=>({contact})));
+    render(contacts.map(contact=>({contact,r:contact.rotation})));
     $('tackEntry').value=$('tackExit').value=$('tackRef').value=feedback.textContent='';
+    if (contacts.some(c=>c.rotation === undefined)) feedback.textContent='Dla punktów poza rozpoznaną spoiną podaj R ręcznie lub wczytaj wzorzec.';
     $('tackRef').onchange=async event=>{
       const file=event.target.files[0]; if(!file) return;
       try {
