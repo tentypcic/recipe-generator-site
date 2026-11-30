@@ -315,6 +315,7 @@ function draw() {
     $('gridStage').style.height = '0';
     return;
   }
+  table.createCaption().textContent = 'Kolumny';
   const shown = slotsForLayout(+$('layout').value);
   const head = document.createElement('tr');
   for (let c = maxC; c >= 1; c--) {

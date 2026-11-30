@@ -686,10 +686,24 @@ h1 {
   overscroll-behavior:contain;
 }
 
+#gridViewport {
+  border:1px solid var(--wj-line);
+  border-radius:5px;
+  background:#f9fbfd;
+  display:flex;
+  flex-direction:column;
+}
+
+#grid caption {
+  font-weight:700;
+  text-align:center;
+}
+
 #gridStage {
+  flex:none;
   position:relative;
   overflow:hidden;
-  margin-inline:auto;
+  margin:auto;
 }
 
 #grid {
