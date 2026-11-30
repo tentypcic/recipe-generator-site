@@ -340,6 +340,33 @@ let characteristic = [];
 function status(s) {
   $('status').textContent = s;
 }
+$('generateTacks').onclick = () => {
+  try {
+    const element = Number($('wElement').value);
+    const seams = groupedWelds(layouts[active].welds).get(element);
+    if (!seams) throw Error('Brak spoin dla wybranego elementu.');
+    const step = num($('tackSpacing').value);
+    if (!Number.isFinite(step) || step <= 0) throw Error('Podaj odstęp większy od zera.');
+    const scale = cfg().s, features = D.features || [];
+    const issue = weldArcOrderIssue(seams, features, scale);
+    if (issue) throw Error(issue);
+    const keep = points.filter(pt => !(pt.element === element && pt.fromWeld));
+    const key = p => p.map(v => Math.round(v*scale*1000000)).join(':');
+    const used = new Set(keep.filter(pt => (pt.element ?? 1) === element).map(pt => key(pt.p)));
+    const generated = [];
+    for (const [seam, entries] of seams) {
+      const samples = sampleTackSeam(entries.map(e => e.point), step, scale, features, 10000-generated.length);
+      for (const p of samples) {
+        if (used.has(key(p))) continue;
+        used.add(key(p));
+        generated.push({p, element, seam, fromWeld:true});
+      }
+    }
+    points = layouts[active].tacks = keep.concat(generated);
+    update();
+    status('Szczepy ze spoin dla E' + element + ': ' + generated.length + '.');
+  } catch (error) { status(error.message); }
+};
 $('downloadTacks').onclick = () => $('robotExport').click();
 function update() {
   showDrawingAction();
@@ -403,6 +430,7 @@ function update() {
     if (sheetMode === 'tacks') {
       const element = Number($('wElement').value);
       const count = points.filter(pt => (pt.element ?? 1) === element).length;
+      $('generateTacks').disabled = !layouts[active].welds.some(pt => (pt.element ?? 1) === element);
       $('tackCount').textContent = 'Punkty E' + element + ': ' + count + ' · w ułożeniu: ' + points.length;
       $('downloadTacks').disabled = !points.length;
       $('downloadTacks').textContent = 'Pobierz punkty ułożenia';
