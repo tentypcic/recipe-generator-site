@@ -39,8 +39,7 @@ function readPointCsv(text) {
   const cells = line => line.split(';').map(cell => cell.trim().replace(/^"(.*)"$/, '$1').trim());
   const columns = cells(lines[0]).map(name => name.toLowerCase());
   const header = columns.join(';');
-  const legacyHeader = 'nrulozenia;nrpunktu;nrszczeliny;x;y;korekcja;srodekx';
-  if (header !== pointCsvHeader.toLowerCase() && header !== legacyHeader) throw Error('Wymagany aktualny CSV spoin: ' + pointCsvHeader + '.');
+  if (header !== pointCsvHeader.toLowerCase()) throw Error('Wymagany aktualny CSV Poszycia: ' + pointCsvHeader + '.');
   const transform = cfg();
   const imported = blankLayouts();
   const groups = new Map();
@@ -60,16 +59,10 @@ function readPointCsv(text) {
     }
     const layout = positiveInteger('nrulozenia');
     if (layout > 10) fail('NrUlozenia musi być w zakresie 1–10.');
-    if (!groups.has(layout)) groups.set(layout, {
-      byNumber: new Map(),
-      corrections: new Map()
-    });
-    const {
-      byNumber,
-      corrections
-    } = groups.get(layout);
+    if (!groups.has(layout)) groups.set(layout, new Map());
+    const byNumber = groups.get(layout);
     const number = positiveInteger('nrpunktu');
-    const slot = positiveInteger('nrszczeliny');
+    const element = positiveInteger('nrelementu');
     if (byNumber.has(number)) fail('Powtórzony numer punktu P' + number + '.');
     function coordinate(name, origin, anchor) {
       const value = get(name).replace(',', '.');
@@ -80,25 +73,34 @@ function readPointCsv(text) {
     }
     const flag = get('korekcja').toLowerCase();
     if (!['tak', 'nie'].includes(flag)) fail('Korekcja musi mieć wartość Tak lub Nie.');
-    if (corrections.has(slot) && corrections.get(slot) !== flag) fail('Sprzeczne ustawienia korekcji dla S' + slot + '.');
-    corrections.set(slot, flag);
     byNumber.set(number, {
-      slot,
+      element, corrected: flag === 'tak',
       p: [coordinate('x', transform.x, base[0]), coordinate('y', transform.y, base[1])]
     });
   }
   if (!groups.size) throw Error('CSV nie zawiera punktów.');
-  for (const [n, {
-    byNumber,
-    corrections
-  }] of groups) {
+  for (const [n, byNumber] of groups) {
     const target = imported[n - 1];
+    // CSV carries a correction flag per point but the editor stores it per slot.
+    const reserved = new Set([...byNumber.values()].map(point => point.element));
+    const firstFlag = new Map(), alternateSlot = new Map();
+    let nextSlot = 1;
     for (let i = 1; i <= byNumber.size; i++) {
       if (!byNumber.has(i)) throw Error('Ułożenie ' + n + ': brak punktu P' + i + '.');
-      target.points.push(byNumber.get(i));
+      const {element, corrected, p} = byNumber.get(i);
+      if (!firstFlag.has(element)) firstFlag.set(element, corrected);
+      let slot = element;
+      if (firstFlag.get(element) !== corrected) {
+        if (!alternateSlot.has(element)) {
+          while (reserved.has(nextSlot)) nextSlot++;
+          alternateSlot.set(element, nextSlot++);
+        }
+        slot = alternateSlot.get(element);
+      }
+      target.points.push({element, slot, p});
+      if (corrected) target.corrected.add(slot);
     }
     target.slot = target.points[0].slot;
-    for (const [slot, flag] of corrections) if (flag === 'tak') target.corrected.add(slot);
   }
   return imported;
 }

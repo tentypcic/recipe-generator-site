@@ -620,7 +620,7 @@ function download(name, text, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-const pointCsvHeader = 'NrUlozenia;NrPunktu;NrSzczeliny;X;Y;Korekcja;SrodekSzczeliny;PozycjaCeli';
+const pointCsvHeader = 'NrUlozenia;NrElementu;Korekcja;SrodekElementu;PozycjaCeli;NrPunktu;X;Y';
 $('importCsv').onchange = async e => {
   const field = e.target;
   try {
@@ -748,24 +748,22 @@ $('csv').onclick = () => {
     const config = cfg();
     const rows = [pointCsvHeader];
     layouts.forEach((layout, index) => {
-      const slots = new Map(summarizeSlots(layout.points).map(group => [group.slot, group]));
       const elementXs = new Map();
       for (const point of layout.points) {
         const id = point.element ?? point.slot;
         if (!elementXs.has(id)) elementXs.set(id, []);
         elementXs.get(id).push(coords(point.p)[0]);
       }
-      const cells = new Map();
-      for (const [id, xs] of elementXs) cells.set(id, fmt(cellPosition(xs, config.x).cell));
+      const positions = new Map();
+      for (const [id, xs] of elementXs) positions.set(id, cellPosition(xs, config.x));
       layout.points.forEach(({
         element,
         slot,
         p
       }, i) => {
-        const rawCenter = layout.corrected.has(slot) ? correctionX(layout, slot, slots.get(slot).centerX) : slots.get(slot).centerX;
-        const center = rawCenter === undefined ? undefined : coords([rawCenter, 0])[0];
-        const cell = cells.get(element ?? slot);
-        rows.push([index + 1, i + 1, slot, ...coords(p).map(fmt), layout.corrected.has(slot) ? 'Tak' : 'Nie', center === undefined ? '' : fmt(center), cell].join(';'));
+        const id = element ?? slot;
+        const {center, cell} = positions.get(id);
+        rows.push([index + 1, id, layout.corrected.has(slot) ? 'Tak' : 'Nie', fmt(center), fmt(cell), i + 1, ...coords(p).map(fmt)].join(';'));
       });
     });
     if (rows.length === 1) throw Error('Najpierw dodaj punkt.');
