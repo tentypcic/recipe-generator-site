@@ -749,13 +749,22 @@ $('csv').onclick = () => {
     const rows = [pointCsvHeader];
     layouts.forEach((layout, index) => {
       const slots = new Map(summarizeSlots(layout.points).map(group => [group.slot, group]));
+      const elementXs = new Map();
+      for (const point of layout.points) {
+        const id = point.element ?? point.slot;
+        if (!elementXs.has(id)) elementXs.set(id, []);
+        elementXs.get(id).push(coords(point.p)[0]);
+      }
+      const cells = new Map();
+      for (const [id, xs] of elementXs) cells.set(id, fmt(cellPosition(xs, config.x).cell));
       layout.points.forEach(({
+        element,
         slot,
         p
       }, i) => {
         const rawCenter = layout.corrected.has(slot) ? correctionX(layout, slot, slots.get(slot).centerX) : slots.get(slot).centerX;
         const center = rawCenter === undefined ? undefined : coords([rawCenter, 0])[0];
-        const cell = center === undefined ? '' : fmt(cellFromCenter(center, config.x));
+        const cell = cells.get(element ?? slot);
         rows.push([index + 1, i + 1, slot, ...coords(p).map(fmt), layout.corrected.has(slot) ? 'Tak' : 'Nie', center === undefined ? '' : fmt(center), cell].join(';'));
       });
     });
