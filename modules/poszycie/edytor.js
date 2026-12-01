@@ -620,7 +620,7 @@ function download(name, text, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-const pointCsvHeader = 'NrUlozenia;NrPunktu;NrSzczeliny;X;Y;Korekcja;SrodekX';
+const pointCsvHeader = 'NrUlozenia;NrPunktu;NrSzczeliny;X;Y;Korekcja;SrodekSzczeliny;PozycjaCeli';
 $('importCsv').onchange = async e => {
   const field = e.target;
   try {
@@ -745,7 +745,7 @@ $('robotExport').onclick = () => {
 };
 $('csv').onclick = () => {
   try {
-    cfg();
+    const config = cfg();
     const rows = [pointCsvHeader];
     layouts.forEach((layout, index) => {
       const slots = new Map(summarizeSlots(layout.points).map(group => [group.slot, group]));
@@ -753,8 +753,10 @@ $('csv').onclick = () => {
         slot,
         p
       }, i) => {
-        const center = formatCenterX(layout.corrected.has(slot) ? correctionX(layout, slot, slots.get(slot).centerX) : slots.get(slot).centerX, '');
-        rows.push([index + 1, i + 1, slot, ...coords(p).map(fmt), layout.corrected.has(slot) ? 'Tak' : 'Nie', center].join(';'));
+        const rawCenter = layout.corrected.has(slot) ? correctionX(layout, slot, slots.get(slot).centerX) : slots.get(slot).centerX;
+        const center = rawCenter === undefined ? undefined : coords([rawCenter, 0])[0];
+        const cell = center === undefined ? '' : fmt(cellFromCenter(center, config.x));
+        rows.push([index + 1, i + 1, slot, ...coords(p).map(fmt), layout.corrected.has(slot) ? 'Tak' : 'Nie', center === undefined ? '' : fmt(center), cell].join(';'));
       });
     });
     if (rows.length === 1) throw Error('Najpierw dodaj punkt.');

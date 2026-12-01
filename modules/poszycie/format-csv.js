@@ -38,7 +38,9 @@ function readPointCsv(text) {
   const lines = text.trim().split(/\r\n|\n|\r/);
   const cells = line => line.split(';').map(cell => cell.trim().replace(/^"(.*)"$/, '$1').trim());
   const columns = cells(lines[0]).map(name => name.toLowerCase());
-  if (columns.join(';') !== pointCsvHeader.toLowerCase()) throw Error('Wymagany aktualny CSV spoin: ' + pointCsvHeader + '.');
+  const header = columns.join(';');
+  const legacyHeader = 'nrulozenia;nrpunktu;nrszczeliny;x;y;korekcja;srodekx';
+  if (header !== pointCsvHeader.toLowerCase() && header !== legacyHeader) throw Error('Wymagany aktualny CSV spoin: ' + pointCsvHeader + '.');
   const transform = cfg();
   const imported = blankLayouts();
   const groups = new Map();
