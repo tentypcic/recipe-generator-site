@@ -21,13 +21,17 @@ const generatorNaming = (() => {
   refresh();
   return {
     snapshot: () => ({
+      ...(suffix === 'poszycie' ? {version: 2} : {}),
       manual,
       value: output.value
     }),
     restore(s) {
-      manual = !!s.manual;
+      const saved = String(s.value ?? '');
+      const prefix = parts().join('-');
+      const legacyPrefix = suffix === 'poszycie' && !s.version && prefix && saved.trim() === prefix;
+      manual = !!s.manual && !legacyPrefix;
       refresh();
-      output.value = String(s.value);
+      if (manual || suffix !== 'poszycie') output.value = saved;
     },
     refresh,
     imported(name) {
