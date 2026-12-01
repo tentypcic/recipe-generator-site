@@ -130,11 +130,14 @@ function buildCharacteristics() {
     path
   }]);
 }
+function cellFromCenter(center, origin) {
+  return (origin + 8975) - center;
+}
 function cellPosition(xs, origin) {
   const center = (Math.min(...xs) + Math.max(...xs)) / 2;
   return {
     center,
-    cell: (origin + 8975) - center
+    cell: cellFromCenter(center, origin)
   };
 }
 function elementCell(element, seams, reference) {
