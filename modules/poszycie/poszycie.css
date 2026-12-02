@@ -343,3 +343,11 @@ td input,td select,td button {
 #prepFields {display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
 #prepFields input {max-width:12em}
 #prepMap polygon {cursor:pointer}
+.preparing .mode-strip,.preparing .files .outputs,.preparing .files .picker:not(:first-child){display:none!important}
+#prepPanel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,285px);gap:18px;padding:16px}
+#prepMap{width:100%;height:clamp(380px,65vh,900px);background:#fafcfd;border:1px solid #d4dde2;border-radius:6px}
+.analysisInspector{border-left:1px solid #d4dde2;padding-left:16px}
+#prepFields{display:grid;grid-template-columns:1fr 1fr;border:0;padding:0}
+#prepFields label{display:grid;gap:4px}
+#prepFields input,#prepFields select{width:100%;max-width:100%;box-sizing:border-box}
+@media(max-width:850px){#prepPanel:not([hidden]){grid-template-columns:1fr}.analysisInspector{border:0;padding:0}}

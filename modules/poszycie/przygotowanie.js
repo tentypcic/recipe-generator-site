@@ -46,18 +46,29 @@ const prepKeys = {Kind:'',Part:'',Material:'',Thickness:'',Z:'0',Color:'#4b92ba'
 function closePreparation() {
   $('prepPanel').hidden = true;
   document.querySelector('.wj-weld').classList.remove('preparing');
-  $('prepTab').classList.remove('primary');
-  $('prepTab').setAttribute('aria-pressed','false');
 }
 function prepRecord(i) { return D.preparation?.[i] || {}; }
+function selectPart(index) {
+  prepIndex = index;
+  D.preparation ??= {};
+  if (!D.preparation[index]?.Kind) {
+    const hue = (index * 137.508) % 360;
+    const channel = n => {
+      const k = (n + hue/30) % 12;
+      return Math.round(255*(0.62-0.26*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');
+    };
+    D.preparation[index] = {...prepKeys,...D.preparation[index],Kind:'Blacha',Part:'B'+(index+1),Color:'#'+[0,8,4].map(channel).join('')};
+  }
+  showPrepSelection();
+}
 function showPrepSelection() {
   const record = prepRecord(prepIndex);
   for (const [key,initial] of Object.entries(prepKeys)) $('prep'+key).value = record[key] ?? initial;
   $('prepRegion').value = prepIndex;
   $('prepArea').textContent = prepFaces.length ? 'Pole wewnątrz konturu: '+(prepFaces[prepIndex].area*cfg().s**2).toLocaleString('pl-PL')+' mm²' : '';
-  for (const polygon of $('prepMap').children) {
+  for (const polygon of $('prepMap').querySelectorAll('polygon')) {
     const index = Number(polygon.dataset.index), r = prepRecord(index);
-    polygon.setAttribute('fill', r.Kind === 'Blacha' ? r.Color || prepKeys.Color : r.Kind === 'Otwór' ? '#fff' : '#cdd5dc');
+    polygon.setAttribute('fill', r.Kind === 'Blacha' ? r.Color || prepKeys.Color : r.Kind === 'Otwór' ? '#fff' : '#fafcfd');
     polygon.setAttribute('stroke',index === prepIndex ? '#e85915' : '#455766');
     polygon.setAttribute('stroke-width',index === prepIndex ? 3 : 1);
   }
@@ -73,7 +84,7 @@ function renderPreparation() {
   $('prepMap').replaceChildren();
   $('prepRegion').replaceChildren(...prepFaces.map((_,i) => new Option('R'+(i+1),i)));
   $('prepFields').disabled = !prepFaces.length;
-  if (prepFaces.length) {
+  if (D.paths.length) {
     const [x,y,X,Y] = D.bounds, margin = Math.max(X-x,Y-y)*0.025;
     $('prepMap').setAttribute('viewBox',[x-margin,-Y-margin,X-x+2*margin,Y-y+2*margin].join(' '));
     prepFaces.map((face,i) => ({...face,i})).sort((a,b)=>b.area-a.area).forEach(({points,i}) => {
@@ -81,23 +92,29 @@ function renderPreparation() {
       shape.setAttribute('points',points.map(([x,y])=>x+','+(-y)).join(' '));
       shape.setAttribute('vector-effect','non-scaling-stroke');
       shape.dataset.index = i;
-      shape.onclick = () => { prepIndex = i; showPrepSelection(); };
+      shape.onclick = () => { selectPart(i); };
       $('prepMap').append(shape);
     });
+    const outline=document.createElementNS('http://www.w3.org/2000/svg','path');
+    outline.setAttribute('d',D.paths.map(path=>path.map(([x,y],i)=>(i?'L':'M')+x+' '+(-y)).join(' ')).join(' '));
+    outline.setAttribute('fill','none');
+    outline.setAttribute('stroke','#536775');
+    outline.setAttribute('stroke-width','0.8');
+    outline.setAttribute('vector-effect','non-scaling-stroke');
+    outline.setAttribute('pointer-events','none');
+    $('prepMap').append(outline);
   }
   $('prepProcess').textContent = 'Dane procesu w projekcie: '+layouts.reduce((n,l)=>n+l.welds.length,0)+' punktów spoin, '+layouts.reduce((n,l)=>n+l.tacks.length,0)+' punktów szczepów. Opis regionów zapisuje się w globalnym JSON projektu.';
   showPrepSelection();
 }
-$('prepTab').onclick = () => {
+window.addEventListener('message', e => {
+  if (e.source !== parent || e.data?.type !== 'wj-analysis-view') return;
+  if (!e.data.open) { closePreparation(); return; }
   document.querySelector('.wj-weld').classList.add('preparing');
   $('prepPanel').hidden = false;
-  for (const b of document.querySelectorAll('.sheet-tabs button')) {
-    b.classList.toggle('primary',b === $('prepTab'));
-    b.setAttribute('aria-pressed',String(b === $('prepTab')));
-  }
   renderPreparation();
-};
-$('prepRegion').onchange = e => { prepIndex = Number(e.target.value); showPrepSelection(); };
+});
+$('prepRegion').onchange = e => selectPart(Number(e.target.value));
 for (const key of Object.keys(prepKeys)) $('prep'+key).oninput = () => {
   D.preparation ??= {};
   D.preparation[prepIndex] = Object.fromEntries(Object.keys(prepKeys).map(k => [k,$('prep'+k).value]));

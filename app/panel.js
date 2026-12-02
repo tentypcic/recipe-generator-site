@@ -9,7 +9,7 @@ const pages = {
 };
 let frames = {},
   busy = false;
-const current = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'instrukcja';
+const current = () => location.hash === '#analiza' || Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'instrukcja';
 function notify(message) {
   $('notice').textContent = message;
   $('notice').hidden = !message;
@@ -58,7 +58,9 @@ async function shareFixture() {
   }
 }
 function show() {
-  const k = current();
+  const view = current();
+  const analysis = view === 'analiza';
+  const k = analysis ? 'poszycie' : view;
   const maximized = $('workspace').dataset.preview;
   if (maximized && maximized !== k) {
     delete $('workspace').dataset.preview;
@@ -67,9 +69,9 @@ function show() {
     }, '*');
   }
   $('guide').hidden = k !== 'instrukcja';
-  for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + k) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
-  $('title').textContent = k === 'instrukcja' ? 'Generatory WJATECH' : 'Generator ' + pages[k][0];
-  $('subtitle').textContent = pages[k]?.[1] || 'Przygotowanie projektu przyrządu i poszycia';
+  for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + view) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
+  $('title').textContent = analysis ? 'Analiza' : k === 'instrukcja' ? 'Generatory WJATECH' : 'Generator ' + pages[k][0];
+  $('subtitle').textContent = analysis ? 'Przygotowanie elementów poszycia' : pages[k]?.[1] || 'Przygotowanie projektu przyrządu i poszycia';
   if (pages[k] && !frames[k]) frames[k] = create(k);
   for (const [key, f] of Object.entries(frames)) f.hidden = key !== k;
   if (frames.magnesy) {
@@ -80,6 +82,7 @@ function show() {
     const f = frames[k];
     f.ready.then(() => {
       types(f);
+      if (k === 'poszycie') f.contentWindow.postMessage({type:'wj-analysis-view', open:analysis}, '*');
       if (['przyrzad', 'poszycie', 'magnesy'].includes(k)) f.contentWindow.postMessage({
         type: 'wj-resume'
       }, '*');
