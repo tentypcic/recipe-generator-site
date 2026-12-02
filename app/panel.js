@@ -40,7 +40,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key + '.html?v=preview-frame';
+  f.src = key + (key === 'poszycie' ? '.html?v=analysis-fill' : '.html?v=preview-frame');
   $('workspace').append(f);
   return f;
 }
@@ -62,12 +62,13 @@ function show() {
   const analysis = view === 'analiza';
   const k = analysis ? 'poszycie' : view;
   const maximized = $('workspace').dataset.preview;
-  if (maximized && maximized !== k) {
+  if (maximized && (maximized !== k || analysis !== ($('workspace').dataset.analysis === 'true'))) {
     delete $('workspace').dataset.preview;
     frames[maximized]?.contentWindow.postMessage({
       type: 'wj-close-preview'
     }, '*');
   }
+  $('workspace').dataset.analysis = String(analysis);
   $('guide').hidden = k !== 'instrukcja';
   for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + view) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
   $('title').textContent = analysis ? 'Analiza' : k === 'instrukcja' ? 'Generatory WJATECH' : 'Generator ' + pages[k][0];
@@ -94,7 +95,7 @@ for (const id of ['train', 'skin']) $(id).oninput = () => Object.values(frames).
 window.addEventListener('message', e => {
   const source = Object.keys(frames).find(k => frames[k].contentWindow === e.source);
   if (!source) return;
-  if (e.data?.type === 'wj-max-preview' && source === current()) {
+  if (e.data?.type === 'wj-max-preview' && source === (current() === 'analiza' ? 'poszycie' : current())) {
     if (e.data.open) $('workspace').dataset.preview = source;else delete $('workspace').dataset.preview;
     return;
   }
