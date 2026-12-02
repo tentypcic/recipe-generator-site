@@ -41,14 +41,50 @@ function sheetFaces(paths) {
   }
   return faces;
 }
-let prepFaces = [], prepIndex = 0;
+// Split DXF strokes at crossings and T-junctions before tracing fill boundaries.
+function splitPrepStrokes(paths) {
+  const edges = [];
+  for (const path of paths) for (let i=1;i<path.length;i++) {
+    const [x,y] = path[i-1], [u,v] = path[i];
+    if (x===u && y===v) continue;
+    edges.push({x,y,dx:u-x,dy:v-y,minX:Math.min(x,u),maxX:Math.max(x,u),
+      minY:Math.min(y,v),maxY:Math.max(y,v),cuts:new Set([0,1])});
+  }
+  function cut(edge,t) {
+    if (t>0 && t<1) edge.cuts.add(t);
+  }
+  function project(edge,x,y) {
+    return Math.abs(edge.dx)>Math.abs(edge.dy) ? (x-edge.x)/edge.dx : (y-edge.y)/edge.dy;
+  }
+  const sorted = edges.slice().sort((a,b)=>a.minX-b.minX);
+  for (let i=0;i<sorted.length;i++) {
+    const a=sorted[i];
+    for (let j=i+1;j<sorted.length && sorted[j].minX<=a.maxX;j++) {
+      const b=sorted[j];
+      if (b.maxY<a.minY || b.minY>a.maxY) continue;
+      const x=b.x-a.x, y=b.y-a.y, det=a.dx*b.dy-a.dy*b.dx;
+      if (det===0) {
+        if (x*a.dy-y*a.dx!==0) continue;
+        cut(a,project(a,b.x,b.y)); cut(a,project(a,b.x+b.dx,b.y+b.dy));
+        cut(b,project(b,a.x,a.y)); cut(b,project(b,a.x+a.dx,a.y+a.dy));
+      } else {
+        const t=(x*b.dy-y*b.dx)/det, u=(x*a.dy-y*a.dx)/det;
+        if (t>=0 && t<=1 && u>=0 && u<=1) { cut(a,t); cut(b,u); }
+      }
+    }
+  }
+  return edges.map(e=>Array.from(e.cuts).sort((a,b)=>a-b).map(t=>[e.x+t*e.dx,e.y+t*e.dy]));
+}
+let prepFaces = [], prepIndex = -1;
 const prepKeys = {Kind:'',Part:'',Material:'',Thickness:'',Z:'0',Color:'#4b92ba'};
 function closePreparation() {
   $('prepPanel').hidden = true;
   document.querySelector('.wj-weld').classList.remove('preparing');
 }
 function prepRecord(i) { return D.preparation?.[i] || {}; }
+let addingPart = false;
 function selectPart(index) {
+  addingPart = false;
   prepIndex = index;
   D.preparation ??= {};
   if (!D.preparation[index]?.Kind) {
@@ -57,42 +93,55 @@ function selectPart(index) {
       const k = (n + hue/30) % 12;
       return Math.round(255*(0.62-0.26*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');
     };
-    D.preparation[index] = {...prepKeys,...D.preparation[index],Kind:'Blacha',Part:'B'+(index+1),Color:'#'+[0,8,4].map(channel).join('')};
+    D.preparation[index] = {...prepKeys,...D.preparation[index],Kind:'Blacha',Part:nextPartName(),Color:'#'+[0,8,4].map(channel).join('')};
   }
   showPrepSelection();
 }
 function showPrepSelection() {
   const record = prepRecord(prepIndex);
   for (const [key,initial] of Object.entries(prepKeys)) $('prep'+key).value = record[key] ?? initial;
-  $('prepRegion').value = prepIndex;
-  $('prepArea').textContent = prepFaces.length ? 'Pole wewnątrz konturu: '+(prepFaces[prepIndex].area*cfg().s**2).toLocaleString('pl-PL')+' mm²' : '';
+  const elements = Object.entries(D.preparation || {}).filter(([i,r]) => prepFaces[i] && r?.Kind);
+  $('prepRegion').replaceChildren(new Option('Wybierz element',''), ...elements.map(([i,r]) => new Option(r.Part || r.Kind,i)));
+  $('prepRegion').value = prepIndex < 0 ? '' : prepIndex;
+  $('prepRegion').disabled = !elements.length;
+  $('prepAdd').disabled = !D.paths.length;
+  $('prepAdd').setAttribute('aria-pressed',String(addingPart));
+  $('prepAdd').textContent = addingPart ? 'Anuluj dodawanie' : 'Nowy element';
+  $('prepMap').classList.toggle('picking',addingPart);
+  $('prepRemove').disabled = $('prepFields').disabled = prepIndex < 0;
+  $('prepArea').textContent = prepIndex < 0 ? '' : 'Pole wewnątrz konturu: '+(prepFaces[prepIndex].area*cfg().s**2).toLocaleString('pl-PL')+' mm²';
   for (const polygon of $('prepMap').querySelectorAll('polygon')) {
     const index = Number(polygon.dataset.index), r = prepRecord(index);
     polygon.setAttribute('fill', r.Kind === 'Blacha' ? r.Color || prepKeys.Color : r.Kind === 'Otwór' ? '#fff' : '#fafcfd');
     polygon.setAttribute('stroke',index === prepIndex ? '#e85915' : '#455766');
     polygon.setAttribute('stroke-width',index === prepIndex ? 3 : 1);
   }
-  const complete = prepFaces.filter((_,i) => {
-    const r = prepRecord(i);
-    return ['Otwór','Pomocniczy'].includes(r.Kind) || r.Kind === 'Blacha' && r.Part?.trim() && r.Material?.trim() && Number(r.Thickness)>0 && r.Z !== '' && Number.isFinite(Number(r.Z));
-  }).length;
-  $('prepStatus').textContent = !D.paths.length ? 'Wczytaj DXF poszycia.' : 'Opisane regiony: '+complete+' / '+prepFaces.length+'. Wykrywanie wymaga połączonych końców krawędzi. Sprawdź kontury na rysunku.';
+  $('prepStatus').textContent = !D.paths.length ? 'Wczytaj DXF poszycia.' : addingPart ? 'Kliknij wewnątrz zamkniętego konturu, aby dodać element.' : 'Nowy element dodasz przyciskiem „Nowy element”. Przeciągnij rysunek, aby go przesunąć. Kółkiem zmienisz powiększenie.';
+}
+function nextPartName() {
+  const names = new Set(Object.values(D.preparation || {}).map(r => r?.Part));
+  let n = 1;
+  while (names.has('B'+n)) n++;
+  return 'B'+n;
 }
 function renderPreparation() {
-  prepFaces = sheetFaces(D.paths);
-  prepIndex = 0;
+  // Older saved annotations refer to the original unsplit face ordering.
+  if (!Object.keys(D.preparation || {}).length) D.prepSplitContours = true;
+  prepFaces = sheetFaces(D.prepSplitContours ? splitPrepStrokes(D.paths) : D.paths);
+  prepIndex = -1;
   $('prepMap').replaceChildren();
-  $('prepRegion').replaceChildren(...prepFaces.map((_,i) => new Option('R'+(i+1),i)));
+  addingPart = false;
   $('prepFields').disabled = !prepFaces.length;
   if (D.paths.length) {
     const [x,y,X,Y] = D.bounds, margin = Math.max(X-x,Y-y)*0.025;
-    $('prepMap').setAttribute('viewBox',[x-margin,-Y-margin,X-x+2*margin,Y-y+2*margin].join(' '));
+    fitBox = [x-margin,-Y-margin,X-x+2*margin || 1,Y-y+2*margin || 1];
+    setPrepBox(fitBox);
     prepFaces.map((face,i) => ({...face,i})).sort((a,b)=>b.area-a.area).forEach(({points,i}) => {
       const shape = document.createElementNS('http://www.w3.org/2000/svg','polygon');
       shape.setAttribute('points',points.map(([x,y])=>x+','+(-y)).join(' '));
       shape.setAttribute('vector-effect','non-scaling-stroke');
       shape.dataset.index = i;
-      shape.onclick = () => { selectPart(i); };
+
       $('prepMap').append(shape);
     });
     const outline=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -114,7 +163,73 @@ window.addEventListener('message', e => {
   $('prepPanel').hidden = false;
   renderPreparation();
 });
-$('prepRegion').onchange = e => selectPart(Number(e.target.value));
+$('prepRegion').onchange = e => {
+  prepIndex = e.target.value === '' ? -1 : Number(e.target.value);
+  addingPart = false;
+  showPrepSelection();
+};
+$('prepAdd').onclick = () => {
+  addingPart = !addingPart;
+  if (addingPart) prepIndex = -1;
+  showPrepSelection();
+};
+$('prepRemove').onclick = () => {
+  delete D.preparation[prepIndex];
+  prepIndex = -1;
+  showPrepSelection();
+};
+const prepMap = $('prepMap');
+let fitBox = [0,0,1,1], prepDrag;
+function setPrepBox(box) { prepMap.setAttribute('viewBox',box.join(' ')); }
+function prepPoint(e) {
+  return new DOMPoint(e.clientX,e.clientY).matrixTransform(prepMap.getScreenCTM().inverse());
+}
+function zoomPrep(factor, point) {
+  const b = prepMap.viewBox.baseVal;
+  if (!b.width) return;
+  const x = point?.x ?? b.x+b.width/2, y = point?.y ?? b.y+b.height/2;
+  const ratio = Math.min(fitBox[2]*8, Math.max(fitBox[2]/512,b.width*factor))/b.width;
+  setPrepBox([x+(b.x-x)*ratio,y+(b.y-y)*ratio,b.width*ratio,b.height*ratio]);
+}
+$('prepFit').onclick = () => setPrepBox(fitBox);
+$('prepZoomIn').onclick = () => zoomPrep(0.8);
+$('prepZoomOut').onclick = () => zoomPrep(1.25);
+prepMap.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomPrep(e.deltaY < 0 ? 0.8 : 1.25,prepPoint(e));
+},{passive:false});
+prepMap.onpointerdown = e => {
+  if (prepDrag || (e.button !== 0 && e.button !== 1)) return;
+  e.preventDefault();
+  prepDrag = {id:e.pointerId,x:e.clientX,y:e.clientY,point:prepPoint(e),index:e.target.dataset.index,moved:false};
+  prepMap.setPointerCapture(e.pointerId);
+};
+prepMap.onpointermove = e => {
+  const point = prepPoint(e);
+  $('prepCoordinates').textContent = 'X: '+point.x.toFixed(2)+'   Y: '+(-point.y).toFixed(2)+' (DXF)';
+  if (prepDrag?.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX-prepDrag.x,e.clientY-prepDrag.y)>3) prepDrag.moved = true;
+  if (!prepDrag.moved) return;
+  prepMap.classList.add('dragging');
+  const b = prepMap.viewBox.baseVal;
+  setPrepBox([b.x+prepDrag.point.x-point.x,b.y+prepDrag.point.y-point.y,b.width,b.height]);
+};
+prepMap.onpointerup = e => {
+  if (prepDrag?.id !== e.pointerId) return;
+  const {moved,index} = prepDrag;
+  if (!moved && e.button === 0) {
+    if (index !== undefined && (addingPart || prepRecord(index).Kind)) {
+      selectPart(Number(index));
+      window.dispatchEvent(new Event('wj-project-change'));
+    } else if (addingPart) $('prepStatus').textContent = 'Wskaż wnętrze zamkniętego konturu DXF.';
+  }
+};
+prepMap.onlostpointercapture = e => {
+  if (prepDrag?.id === e.pointerId) {
+    prepDrag = null;
+    prepMap.classList.remove('dragging');
+  }
+};
 for (const key of Object.keys(prepKeys)) $('prep'+key).oninput = () => {
   D.preparation ??= {};
   D.preparation[prepIndex] = Object.fromEntries(Object.keys(prepKeys).map(k => [k,$('prep'+k).value]));
@@ -134,6 +249,7 @@ function sheetMeshSource(faces, records, scale, size) {
   const plates=[], holes=[];
   faces.forEach((face,i) => {
     const r=records[i] || {};
+    if (!r.Kind) return;
     const item={...face,i,r,holes:[]};
     if (r.Kind==='Blacha' && r.Part?.trim() && r.Material?.trim() && Number(r.Thickness)>0 && r.Z!=='' && Number.isFinite(Number(r.Z))) plates.push(item);
     else if (r.Kind==='Otwór') holes.push(item);
