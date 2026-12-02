@@ -87,9 +87,10 @@
             <h2>Elementy poszycia</h2>
             <label>Element <select id="prepRegion"></select></label>
             <div class="toolbar">
-              <button id="prepAdd" type="button" aria-pressed="false">Nowy element</button>
+              <button id="prepAdd" type="button">Nowy element</button>
               <button id="prepRemove" type="button">Usuń element</button>
             </div>
+            <label>Domykanie przerw DXF [mm] <input id="prepGap" type="number" step="any" min="0" value="0.1"></label>
             <fieldset id="prepFields"><legend>Parametry elementu</legend>
           <label>Klasyfikacja <select id="prepKind"><option>Blacha</option><option>Otwór</option><option>Pomocniczy</option></select></label>
           <label>Część <input id="prepPart" placeholder="B1"></label>
@@ -318,9 +319,9 @@
     <script src="modules/poszycie/spoiny.js?v=tack-point-order"></script>
     <script src="modules/poszycie/format-csv.js?v=element-columns"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
-    <script src="modules/poszycie/edytor.js?v=element-columns"></script>
+    <script src="modules/poszycie/edytor.js?v=manual-parts"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-transit-defaults"></script>
-    <script src="modules/poszycie/przygotowanie.js?v=analysis-fill"></script>
+    <script src="modules/poszycie/przygotowanie.js?v=manual-parts"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
   </body>

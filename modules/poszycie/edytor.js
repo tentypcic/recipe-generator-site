@@ -804,7 +804,7 @@ $('dxf').onchange = async e => {
     const text = await file.text(),
       data = parseDXF(text, file.name),
       cross = bazaDXF.find(text);
-    if ((D.preparation || layouts.some(l => l.points.length || l.corrected.size || l.welds.length || l.tacks.length)) && !confirm('Wczytanie nowego DXF usunie przygotowanie poszycia, punkty i korekcje wszystkich ułożeń. Kontynuować?')) return;
+    if ((D.prepParts?.length || D.preparation || layouts.some(l => l.points.length || l.corrected.size || l.welds.length || l.tacks.length)) && !confirm('Wczytanie nowego DXF usunie przygotowanie poszycia, punkty i korekcje wszystkich ułożeń. Kontynuować?')) return;
     data.defaultBase = cross
       ? {point:[cross.x,cross.y], x:bazaDXF.x, y:bazaDXF.y, scale:1}
       : {point:data.bounds.slice(2), x:0, y:0, scale:1};
