@@ -337,3 +337,9 @@ td input,td select,td button {
   background:var(--blue);
   color:white;
 }
+
+.preparing .layout, .preparing .layout-picker { display:none !important }
+#prepPanel[hidden] {display:none}
+#prepFields {display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#prepFields input {max-width:12em}
+#prepMap polygon {cursor:pointer}
