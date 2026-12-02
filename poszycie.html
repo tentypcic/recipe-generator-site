@@ -42,6 +42,7 @@
       </section>
       <div class="mode-strip">
         <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
+          <button type="button" id="prepTab" aria-pressed="false">Przygotowanie poszycia i MES</button>
           <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
           <button type="button" aria-pressed="false" data-sheet="welds">Spoiny Robot</button>
           <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy Robot</button>
@@ -81,6 +82,26 @@
           </div>
         </section>
       </div>
+      <section class="panel" id="prepPanel" hidden>
+        <h2>Przygotowanie poszycia</h2>
+        <p id="prepStatus" role="status"></p>
+        <svg id="prepMap" aria-label="Regiony poszycia" style="background:#edf2f6;width:100%;height:44vh"></svg>
+        <fieldset id="prepFields"><legend>Właściwości regionu</legend>
+          <label>Region <select id="prepRegion"></select></label>
+          <label>Klasyfikacja <select id="prepKind"><option value="">Do opisania</option><option>Blacha</option><option>Otwór</option><option>Pomocniczy</option></select></label>
+          <label>Część <input id="prepPart" placeholder="B1"></label>
+          <label>Materiał <input id="prepMaterial" placeholder="Gatunek materiału"></label>
+          <label>Grubość [mm] <input type="number" step="any" min="0" id="prepThickness"></label>
+          <label>Poziom Z [mm] <input type="number" step="any" id="prepZ"></label>
+          <label>Kolor <input type="color" id="prepColor"></label>
+        </fieldset>
+        <output id="prepArea"></output>
+        <p id="prepProcess"></p>
+        <h3>Siatka powłokowa MES</h3>
+        <label>Rozmiar elementu [mm] <input id="meshSize" type="number" min="0" step="any" value="20"></label>
+        <button type="button" id="meshExport">Pobierz geometrię Gmsh (.geo)</button>
+        <p id="meshMessage" role="status"></p>
+      </section>
       <div class="layout">
         <aside>
           <details class="panel side-settings">
@@ -278,6 +299,7 @@
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
     <script src="modules/poszycie/edytor.js?v=element-columns"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-transit-defaults"></script>
+    <script src="modules/poszycie/przygotowanie.js"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
   </body>
