@@ -42,7 +42,6 @@
       </section>
       <div class="mode-strip">
         <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
-          <button type="button" id="prepTab" aria-pressed="false">Przygotowanie poszycia i MES</button>
           <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
           <button type="button" aria-pressed="false" data-sheet="welds">Spoiny Robot</button>
           <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy Robot</button>
@@ -83,10 +82,10 @@
         </section>
       </div>
       <section class="panel" id="prepPanel" hidden>
-        <h2>Przygotowanie poszycia</h2>
+        <div class="analysisDrawing"><h2>Rysunek poszycia</h2>
         <p id="prepStatus" role="status"></p>
-        <svg id="prepMap" aria-label="Regiony poszycia" style="background:#edf2f6;width:100%;height:44vh"></svg>
-        <fieldset id="prepFields"><legend>Właściwości regionu</legend>
+        <svg id="prepMap" aria-label="Regiony poszycia"></svg>
+        </div><aside class="analysisInspector"><fieldset id="prepFields"><legend>Parametry elementu</legend>
           <label>Region <select id="prepRegion"></select></label>
           <label>Klasyfikacja <select id="prepKind"><option value="">Do opisania</option><option>Blacha</option><option>Otwór</option><option>Pomocniczy</option></select></label>
           <label>Część <input id="prepPart" placeholder="B1"></label>
@@ -100,7 +99,7 @@
         <h3>Siatka powłokowa MES</h3>
         <label>Rozmiar elementu [mm] <input id="meshSize" type="number" min="0" step="any" value="20"></label>
         <button type="button" id="meshExport">Pobierz geometrię Gmsh (.geo)</button>
-        <p id="meshMessage" role="status"></p>
+        <p id="meshMessage" role="status"></p></aside>
       </section>
       <div class="layout">
         <aside>
