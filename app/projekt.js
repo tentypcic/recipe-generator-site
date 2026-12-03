@@ -84,7 +84,7 @@ $('file').onchange = () => perform(async () => {
   frames = next;
   $('train').value = p.train;
   $('skin').value = p.skin;
-  location.hash = p.page === 'analiza' || Object.hasOwn(pages, p.page) ? p.page : 'instrukcja';
+  location.hash = Object.hasOwn(pages, p.page) ? p.page : 'instrukcja';
   show();
   notify('Wczytano projekt ' + file.name);
   for (const key of ['names', ...Object.keys(pages)]) changedTabs.add(key);

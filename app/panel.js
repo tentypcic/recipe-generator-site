@@ -9,7 +9,7 @@ const pages = {
 };
 let frames = {},
   busy = false;
-const current = () => location.hash === '#analiza' || Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'instrukcja';
+const current = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'instrukcja';
 function notify(message) {
   $('notice').textContent = message;
   $('notice').hidden = !message;
@@ -40,7 +40,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key + (key === 'poszycie' ? '.html?v=analysis-fill' : '.html?v=preview-frame');
+  f.src = key + '.html?v=preview-frame';
   $('workspace').append(f);
   return f;
 }
@@ -58,21 +58,18 @@ async function shareFixture() {
   }
 }
 function show() {
-  const view = current();
-  const analysis = view === 'analiza';
-  const k = analysis ? 'poszycie' : view;
+  const k = current();
   const maximized = $('workspace').dataset.preview;
-  if (maximized && (maximized !== k || analysis !== ($('workspace').dataset.analysis === 'true'))) {
+  if (maximized && maximized !== k) {
     delete $('workspace').dataset.preview;
     frames[maximized]?.contentWindow.postMessage({
       type: 'wj-close-preview'
     }, '*');
   }
-  $('workspace').dataset.analysis = String(analysis);
   $('guide').hidden = k !== 'instrukcja';
-  for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + view) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
-  $('title').textContent = analysis ? 'Analiza' : k === 'instrukcja' ? 'Generatory WJATECH' : 'Generator ' + pages[k][0];
-  $('subtitle').textContent = analysis ? 'Przygotowanie elementów poszycia' : pages[k]?.[1] || 'Przygotowanie projektu przyrządu i poszycia';
+  for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + k) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
+  $('title').textContent = k === 'instrukcja' ? 'Generatory WJATECH' : 'Generator ' + pages[k][0];
+  $('subtitle').textContent = pages[k]?.[1] || 'Przygotowanie projektu przyrządu i poszycia';
   if (pages[k] && !frames[k]) frames[k] = create(k);
   for (const [key, f] of Object.entries(frames)) f.hidden = key !== k;
   if (frames.magnesy) {
@@ -83,7 +80,6 @@ function show() {
     const f = frames[k];
     f.ready.then(() => {
       types(f);
-      if (k === 'poszycie') f.contentWindow.postMessage({type:'wj-analysis-view', open:analysis}, '*');
       if (['przyrzad', 'poszycie', 'magnesy'].includes(k)) f.contentWindow.postMessage({
         type: 'wj-resume'
       }, '*');
@@ -95,7 +91,7 @@ for (const id of ['train', 'skin']) $(id).oninput = () => Object.values(frames).
 window.addEventListener('message', e => {
   const source = Object.keys(frames).find(k => frames[k].contentWindow === e.source);
   if (!source) return;
-  if (e.data?.type === 'wj-max-preview' && source === (current() === 'analiza' ? 'poszycie' : current())) {
+  if (e.data?.type === 'wj-max-preview' && source === current()) {
     if (e.data.open) $('workspace').dataset.preview = source;else delete $('workspace').dataset.preview;
     return;
   }

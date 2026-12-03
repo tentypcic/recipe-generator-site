@@ -337,14 +337,3 @@ td input,td select,td button {
   background:var(--blue);
   color:white;
 }
-
-
-.preparing .layout:not(#prepPanel), .preparing .layout-picker, .preparing .mode-strip,
-.preparing .files .outputs, .preparing .files .picker:not(:first-child), .preparing .output,
-#prepPanel[hidden] { display:none !important }
-#prepMap { width:100%; height:clamp(380px,65vh,900px); touch-action:none; cursor:grab; border:1px solid var(--border); background:white }
-#prepMap.picking { cursor:crosshair }
-#prepMap.dragging { cursor:grabbing }
-#prepFields { border:0; margin:12px 0; padding:0; min-width:0 }
-#prepFields label { display:grid; margin:6px 0 }
-#prepFields input, #prepFields select { width:100% }

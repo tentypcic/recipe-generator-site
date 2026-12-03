@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Generator CSV Poszycie</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
-    <link rel="stylesheet" href="modules/poszycie/poszycie.css?v=analysis-fill">
+    <link rel="stylesheet" href="modules/poszycie/poszycie.css">
     <link rel="stylesheet" href="shared/generatory.css?v=preview-frame">
     <script defer src="shared/podglad.js"></script>
     <link rel="stylesheet" href="modules/poszycie/panel.css?v=tack-sidebar">
@@ -81,49 +81,6 @@
           </div>
         </section>
       </div>
-      <section class="layout" id="prepPanel" hidden>
-        <aside>
-          <section class="panel">
-            <h2>Elementy poszycia</h2>
-            <label>Element <select id="prepRegion"></select></label>
-            <div class="toolbar">
-              <button id="prepAdd" type="button">Nowy element</button>
-              <button id="prepRemove" type="button">Usuń element</button>
-            </div>
-            <label>Domykanie przerw DXF [mm] <input id="prepGap" type="number" step="any" min="0" value="0.1"></label>
-            <fieldset id="prepFields"><legend>Parametry elementu</legend>
-          <label>Klasyfikacja <select id="prepKind"><option>Blacha</option><option>Otwór</option><option>Pomocniczy</option></select></label>
-          <label>Część <input id="prepPart" placeholder="B1"></label>
-          <label>Materiał <input id="prepMaterial" placeholder="Gatunek materiału"></label>
-          <label>Grubość [mm] <input type="number" step="any" min="0" id="prepThickness"></label>
-          <label>Poziom Z [mm] <input type="number" step="any" id="prepZ"></label>
-          <label>Kolor <input type="color" id="prepColor"></label>
-            </fieldset>
-            <output id="prepArea"></output>
-          </section>
-          <details class="panel side-settings">
-            <summary>Siatka powłokowa MES</summary>
-            <p id="prepProcess"></p>
-            <label>Rozmiar elementu [mm] <input id="meshSize" type="number" min="0" step="any" value="20"></label>
-            <button type="button" id="meshExport">Pobierz geometrię Gmsh (.geo)</button>
-            <p id="meshMessage" role="status"></p>
-          </details>
-        </aside>
-        <section class="panel drawing">
-          <div class="preview-head"><h2>Rysunek poszycia</h2></div>
-          <svg id="prepMap" class="plot" aria-label="Kontury poszycia"></svg>
-          <div class="preview-footer"><output class="preview-position" id="prepCoordinates"></output></div>
-          <div class="preview-head">
-            <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
-              <button id="prepFit">Dopasuj widok</button>
-              <button id="prepZoomIn" aria-label="Powiększ">+</button>
-              <button id="prepZoomOut" aria-label="Pomniejsz">−</button>
-              <button data-coordinates>Ukryj współrzędne</button>
-            </div>
-          </div>
-          <p id="prepStatus" role="status"></p>
-        </section>
-      </section>
       <div class="layout">
         <aside>
           <details class="panel side-settings">
@@ -319,9 +276,8 @@
     <script src="modules/poszycie/spoiny.js?v=tack-point-order"></script>
     <script src="modules/poszycie/format-csv.js?v=element-columns"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
-    <script src="modules/poszycie/edytor.js?v=manual-parts"></script>
+    <script src="modules/poszycie/edytor.js?v=element-columns"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-transit-defaults"></script>
-    <script src="modules/poszycie/przygotowanie.js?v=manual-parts"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=weld-order-1"></script>
   </body>

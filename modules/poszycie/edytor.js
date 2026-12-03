@@ -82,7 +82,6 @@ const robotModes = {
   }
 };
 function changeSheetMode(mode) {
-  if (typeof closePreparation === "function") closePreparation();
   sheetMode = mode;
   $('robotExport').hidden = mode === 'points';
   $('fineHeading').hidden = mode !== 'welds';
@@ -784,7 +783,6 @@ function setDrawing(d) {
   };
   $('defaultBase').disabled = !D.defaultBase;
   $('defaultBase').title = D.defaultBase ? '' : 'Wczytaj oryginalny DXF, aby odtworzyć domyślną bazę.';
-  if (!$('prepPanel').hidden) renderPreparation();
   vertices = D.paths.flatMap(p => [p[0], p[p.length - 1]]);
   segments = D.paths.flatMap(p => p.slice(1).map((b, i) => [p[i], b]));
   buildCharacteristics();
@@ -804,7 +802,7 @@ $('dxf').onchange = async e => {
     const text = await file.text(),
       data = parseDXF(text, file.name),
       cross = bazaDXF.find(text);
-    if ((D.prepParts?.length || D.preparation || layouts.some(l => l.points.length || l.corrected.size || l.welds.length || l.tacks.length)) && !confirm('Wczytanie nowego DXF usunie przygotowanie poszycia, punkty i korekcje wszystkich ułożeń. Kontynuować?')) return;
+    if (layouts.some(l => l.points.length || l.corrected.size || l.welds.length || l.tacks.length) && !confirm('Wczytanie nowego DXF usunie punkty i korekcje wszystkich ułożeń. Kontynuować?')) return;
     data.defaultBase = cross
       ? {point:[cross.x,cross.y], x:bazaDXF.x, y:bazaDXF.y, scale:1}
       : {point:data.bounds.slice(2), x:0, y:0, scale:1};
