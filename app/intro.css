@@ -28,17 +28,37 @@
   filter: drop-shadow(0 6px 5px #020913aa);
 }
 .intro-car img { position: relative; width: 100%; display: block; }
-/* Crop each rotating rim from the same 960 × 324 side profile. */
+/* The photographed rims are ellipses. Rotate the spokes in a round
+   coordinate system, then project them back into the fixed wheel opening. */
 .intro-wheel {
   position: absolute;
-  width: 12.5%;
+  width: 10.833333%; /* 104 px in the 960 px source */
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: url(../shared/e46-touring.webp) no-repeat;
-  background-size: 800% auto;
+  transform-origin: center;
+  transform: translate(-50%, -50%) scaleY(var(--rim-stretch));
+  mask-image: radial-gradient(circle closest-side, transparent 19%, black 23% 93%, transparent 100%);
 }
-.intro-wheel.front { left: 10.1042%; top: 58.642%; background-position: 11.5476% 93.1373%; }
-.intro-wheel.rear { left: 73.5417%; top: 58.9506%; background-position: 84.0476% 93.6275%; }
+.intro-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(../shared/e46-touring.webp) no-repeat var(--crop-position);
+  background-size: 923.076923% var(--crop-height);
+}
+.intro-wheel.front {
+  left: 16.25%;
+  top: 76.851852%;
+  --rim-stretch: 1.028846;
+  --crop-height: 302.803738%;
+  --crop-position: 12.149533% 90.092166%;
+}
+.intro-wheel.rear {
+  left: 79.791667%;
+  top: 77.314815%;
+  --rim-stretch: 1.038462;
+  --crop-height: 300%;
+  --crop-position: 83.411215% 90.972222%;
+}
 .intro-exhaust { position: absolute; left: 98%; top: 83%; width: 6%; aspect-ratio: 1.8; }
 .intro-exhaust i {
   position: absolute;
@@ -47,7 +67,7 @@
   opacity: 0;
   background: radial-gradient(ellipse, #c0cbd2 0%, #a9bac58a 38%, transparent 73%);
 }
-.playing .intro-wheel { animation: intro-roll var(--drive) var(--start) var(--pace) both; }
+.playing .intro-wheel::before { animation: intro-roll var(--drive) var(--start) var(--pace) both; }
 .playing .intro-exhaust i { animation: intro-puff 1.5s linear infinite; }
 .playing .intro-exhaust i:nth-child(2) { animation-delay: -.5s; }
 .playing .intro-exhaust i:nth-child(3) { animation-delay: -1s; }
