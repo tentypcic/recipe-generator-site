@@ -6,10 +6,20 @@
     <title>Generatory WJATECH</title>
     <link rel="icon" href="shared/logo.png">
     <link rel="stylesheet" href="app/panel.css">
+    <link rel="stylesheet" href="app/intro.css">
     <script defer src="app/panel.js?v=preview-frame"></script>
     <script defer src="app/projekt.js"></script>
   </head>
   <body>
+    <template id="introTemplate">
+      <div class="intro">
+        <div class="intro-road" aria-hidden="true"></div>
+        <div class="intro-car" aria-hidden="true"><img src="shared/e46-touring.webp" alt=""></div>
+        <div class="intro-title">Generatory <strong>WJATECH</strong></div>
+        <button type="button" class="intro-skip">Pomiń intro</button>
+      </div>
+    </template>
+    <script src="app/intro.js"></script>
     <header>
       <a href="#instrukcja" aria-label="Strona główna i instrukcja">
         <img src="shared/logo.png" alt="WJATECH">

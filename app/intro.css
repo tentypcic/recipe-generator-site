@@ -1,0 +1,69 @@
+.intro-layer {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #eef6ff;
+  background: radial-gradient(ellipse at 50% 56%, #213d54, #0d1e30 55%, #071320);
+}
+.intro-layer::backdrop { background: transparent; }
+.intro-car {
+  --car-width: clamp(250px, 42vw, 680px);
+  position: absolute;
+  top: 52%;
+  left: 0;
+  width: var(--car-width);
+  transform: translate(100vw, -100%);
+  filter: drop-shadow(0 6px 5px #020913aa);
+}
+.intro-car img { width: 100%; display: block; }
+.intro-road {
+  position: absolute;
+  inset: 52% 0 auto;
+  height: 1px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #88b8d5, transparent);
+}
+.intro-title {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 400 clamp(25px, 5vw, 68px)/1.1 system-ui, sans-serif;
+  letter-spacing: -.025em;
+  opacity: 0;
+}
+.intro-title strong { font-weight: 750; }
+.intro-skip {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: 20px;
+  color: #dae7f1;
+  background: #122437;
+  border: 1px solid #53697c;
+  border-radius: 5px;
+  padding: 9px 14px;
+}
+.intro-skip:focus:not(:focus-visible) { outline: none; }
+.playing .intro-car { animation: intro-drive 1.65s .18s cubic-bezier(.27,.12,.66,.85) both; }
+.playing .intro-road { animation: intro-road 1.65s .18s both; }
+.playing .intro-title { animation: intro-type .42s 1.83s ease-out both; }
+.intro-layer.playing { animation: intro-out .38s 2.85s ease-in both; }
+@keyframes intro-drive {
+  from { transform: translate(100vw, -100%); }
+  to { transform: translate(-110%, -100%); }
+}
+@keyframes intro-road { 0%, 100% { opacity: 0; } 30%, 75% { opacity: .42; } }
+@keyframes intro-type {
+  from { opacity: 0; transform: translateY(calc(-50% + 7px)); }
+  to { opacity: 1; transform: translateY(-50%); }
+}
+@keyframes intro-out { to { opacity: 0; } }
