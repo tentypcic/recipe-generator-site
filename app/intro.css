@@ -1,4 +1,8 @@
 .intro-layer {
+  --start: .25s;
+  --drive: 4.8s;
+  --arrival: calc(var(--start) + var(--drive));
+  --pace: cubic-bezier(.27,.12,.66,.85);
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -23,7 +27,36 @@
   transform: translate(100vw, -100%);
   filter: drop-shadow(0 6px 5px #020913aa);
 }
-.intro-car img { width: 100%; display: block; }
+.intro-car img { position: relative; width: 100%; display: block; }
+/* Crop each rotating rim from the same 960 × 324 side profile. */
+.intro-wheel {
+  position: absolute;
+  width: 12.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(../shared/e46-touring.webp) no-repeat;
+  background-size: 800% auto;
+}
+.intro-wheel.front { left: 10.1042%; top: 58.642%; background-position: 11.5476% 93.1373%; }
+.intro-wheel.rear { left: 73.5417%; top: 58.9506%; background-position: 84.0476% 93.6275%; }
+.intro-exhaust { position: absolute; left: 98%; top: 83%; width: 6%; aspect-ratio: 1.8; }
+.intro-exhaust i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(ellipse, #c0cbd2 0%, #a9bac58a 38%, transparent 73%);
+}
+.playing .intro-wheel { animation: intro-roll var(--drive) var(--start) var(--pace) both; }
+.playing .intro-exhaust i { animation: intro-puff 1.5s linear infinite; }
+.playing .intro-exhaust i:nth-child(2) { animation-delay: -.5s; }
+.playing .intro-exhaust i:nth-child(3) { animation-delay: -1s; }
+@keyframes intro-roll { to { transform: rotate(var(--rotation)); } }
+@keyframes intro-puff {
+  0% { opacity: 0; transform: translate(-30%, 0) scale(.4); }
+  20% { opacity: .31; }
+  100% { opacity: 0; transform: translate(215%, -48%) scale(2.4); }
+}
 .intro-road {
   position: absolute;
   inset: 52% 0 auto;
@@ -53,10 +86,10 @@
   padding: 9px 14px;
 }
 .intro-skip:focus:not(:focus-visible) { outline: none; }
-.playing .intro-car { animation: intro-drive 1.65s .18s cubic-bezier(.27,.12,.66,.85) both; }
-.playing .intro-road { animation: intro-road 1.65s .18s both; }
-.playing .intro-title { animation: intro-type .42s 1.83s ease-out both; }
-.intro-layer.playing { animation: intro-out .38s 2.85s ease-in both; }
+.playing .intro-car { animation: intro-drive var(--drive) var(--start) var(--pace) both; }
+.playing .intro-road { animation: intro-road var(--drive) var(--start) both; }
+.playing .intro-title { animation: intro-type .42s var(--arrival) ease-out both; }
+.intro-layer.playing { animation: intro-out .38s calc(var(--arrival) + 1.02s) ease-in both; }
 @keyframes intro-drive {
   from { transform: translate(100vw, -100%); }
   to { transform: translate(-110%, -100%); }

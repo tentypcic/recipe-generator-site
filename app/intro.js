@@ -7,7 +7,7 @@
   dialog.append(document.querySelector('#introTemplate').content.cloneNode(true));
   document.body.append(dialog);
   const car = dialog.querySelector('img');
-  const timeout = setTimeout(finish, 5500);
+  let timeout = setTimeout(finish, 4000);
   function finish() {
     clearTimeout(timeout);
     window.removeEventListener('hashchange', finish);
@@ -22,5 +22,14 @@
   window.addEventListener('hashchange', finish);
   reducedMotion.addEventListener('change', finish);
   dialog.showModal();
-  car.decode().then(() => dialog.classList.add('playing'), finish);
+  car.decode().then(() => {
+    if (!dialog.isConnected) return;
+    const width = car.getBoundingClientRect().width;
+    const travel = innerWidth + 1.1 * width;
+    const tireDiameter = width * 150 / 960;
+    dialog.style.setProperty('--rotation', -(travel / (Math.PI * tireDiameter)) + 'turn');
+    clearTimeout(timeout);
+    timeout = setTimeout(finish, 8000);
+    dialog.classList.add('playing');
+  }, finish);
 })();
