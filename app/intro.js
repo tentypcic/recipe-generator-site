@@ -6,7 +6,7 @@
   dialog.setAttribute('aria-label', 'Animacja powitalna');
   dialog.append(document.querySelector('#introTemplate').content.cloneNode(true));
   document.body.append(dialog);
-  const car = dialog.querySelector('img');
+  const train = dialog.querySelector('img');
   let timeout = setTimeout(finish, 4000);
   function finish() {
     clearTimeout(timeout);
@@ -22,14 +22,10 @@
   window.addEventListener('hashchange', finish);
   reducedMotion.addEventListener('change', finish);
   dialog.showModal();
-  car.decode().then(() => {
+  train.decode().then(() => {
     if (!dialog.isConnected) return;
-    const width = car.getBoundingClientRect().width;
-    const travel = innerWidth + 1.1 * width;
-    const tireDiameter = width * 150 / 960;
-    dialog.style.setProperty('--rotation', -(travel / (Math.PI * tireDiameter)) + 'turn');
     clearTimeout(timeout);
-    timeout = setTimeout(finish, 8000);
+    timeout = setTimeout(finish, 9500);
     dialog.classList.add('playing');
   }, finish);
 })();

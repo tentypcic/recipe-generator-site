@@ -1,6 +1,6 @@
 .intro-layer {
   --start: .25s;
-  --drive: 4.8s;
+  --drive: 5.8s;
   --arrival: calc(var(--start) + var(--drive));
   --pace: cubic-bezier(.27,.12,.66,.85);
   position: fixed;
@@ -18,71 +18,15 @@
   background: radial-gradient(ellipse at 50% 56%, #213d54, #0d1e30 55%, #071320);
 }
 .intro-layer::backdrop { background: transparent; }
-.intro-car {
-  --car-width: clamp(250px, 42vw, 680px);
+.intro-train {
   position: absolute;
   top: 52%;
   left: 0;
-  width: var(--car-width);
+  width: clamp(640px, 85vw, 1500px);
   transform: translate(100vw, -100%);
   filter: drop-shadow(0 6px 5px #020913aa);
 }
-.intro-car img { position: relative; width: 100%; display: block; }
-/* The photographed rims are ellipses. Rotate the spokes in a round
-   coordinate system, then project them back into the fixed wheel opening. */
-.intro-wheel {
-  position: absolute;
-  width: 10.833333%; /* 104 px in the 960 px source */
-  aspect-ratio: 1;
-  transform-origin: center;
-  transform: translate(-50%, -50%) scaleY(var(--rim-stretch));
-  mask-image: radial-gradient(circle closest-side, transparent 19%, black 23% 93%, transparent 100%);
-}
-.intro-wheel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(../shared/e46-touring.webp) no-repeat var(--crop-position);
-  background-size: 923.076923% var(--crop-height);
-}
-.intro-wheel.front {
-  left: 16.25%;
-  top: 76.851852%;
-  --rim-stretch: 1.028846;
-  --crop-height: 302.803738%;
-  --crop-position: 12.149533% 90.092166%;
-}
-.intro-wheel.rear {
-  left: 79.791667%;
-  top: 77.314815%;
-  --rim-stretch: 1.038462;
-  --crop-height: 300%;
-  --crop-position: 83.411215% 90.972222%;
-}
-.intro-tire-smoke { position: absolute; left: 79.791667%; bottom: 1%; width: 12%; aspect-ratio: 1.8; }
-.intro-tire-smoke i {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  opacity: 0;
-  background: radial-gradient(ellipse at 38% 62%, #dee6eb 4%, #bbc9d3bb 36%, transparent 69%),
-              radial-gradient(ellipse at 64% 46%, #c4d2da 6%, #acbec982 38%, transparent 67%);
-}
-.playing .intro-wheel::before { animation: intro-roll var(--drive) var(--start) var(--pace) both; }
-.playing .intro-tire-smoke i { animation: intro-puff 2.4s linear infinite; }
-.playing .intro-tire-smoke i:nth-child(2) { animation-delay: -.4s; }
-.playing .intro-tire-smoke i:nth-child(3) { animation-delay: -.8s; }
-.playing .intro-tire-smoke i:nth-child(4) { animation-delay: -1.2s; }
-.playing .intro-tire-smoke i:nth-child(5) { animation-delay: -1.6s; }
-.playing .intro-tire-smoke i:nth-child(6) { animation-delay: -2s; }
-.intro-tire-smoke i:nth-child(even) { --rise: -145%; }
-@keyframes intro-roll { to { transform: rotate(var(--rotation)); } }
-@keyframes intro-puff {
-  0% { opacity: 0; transform: translate(-50%, 32%) scale(.3); }
-  18% { opacity: .84; }
-  58% { opacity: .56; }
-  100% { opacity: 0; transform: translate(400%, var(--rise, -100%)) scale(3.2); }
-}
+.intro-train img { width: 100%; display: block; }
 .intro-road {
   position: absolute;
   inset: 52% 0 auto;
@@ -112,7 +56,7 @@
   padding: 9px 14px;
 }
 .intro-skip:focus:not(:focus-visible) { outline: none; }
-.playing .intro-car { animation: intro-drive var(--drive) var(--start) var(--pace) both; }
+.playing .intro-train { animation: intro-drive var(--drive) var(--start) var(--pace) both; }
 .playing .intro-road { animation: intro-road var(--drive) var(--start) both; }
 .playing .intro-title { animation: intro-type .42s var(--arrival) ease-out both; }
 .intro-layer.playing { animation: intro-out .38s calc(var(--arrival) + 1.02s) ease-in both; }
