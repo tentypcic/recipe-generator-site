@@ -39,11 +39,17 @@
   top: 50%;
   left: 0;
   right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 28px);
+  padding-inline: 16px;
   text-align: center;
   font: 400 clamp(25px, 5vw, 68px)/1.1 system-ui, sans-serif;
   letter-spacing: -.025em;
   opacity: 0;
 }
+.intro-logo { width: clamp(42px, 6vw, 82px); height: auto; flex: none; }
 .intro-title strong { font-weight: 750; }
 .intro-skip {
   position: absolute;
