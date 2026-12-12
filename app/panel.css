@@ -238,10 +238,20 @@ body.busy #workspace {
 }
 
 @media (min-width: 981px) {
-  header { padding-block: 4px; }
-  header img { height: 38px; width: auto; }
-  header p { font-size: 12px; }
-  header h1 { font-size: 19px; line-height: 1.2; }
+  header {
+    /* Płynny wzrost od 1366 do 1920, 2560 i 3840 px. Niskie okna zachowują miejsce na rysunek. */
+    --logo-width-scale: calc(38px
+      + clamp(0px, (100vw - 1366px) * 12 / 554, 12px)
+      + clamp(0px, (100vw - 1920px) / 80, 8px)
+      + clamp(0px, (100vw - 2560px) / 160, 8px));
+    --logo-height: min(var(--logo-width-scale), max(38px, 38px + (100dvh - 768px) / 12));
+    min-height: calc(var(--logo-height) + 14px);
+    padding-block: 4px;
+    flex-shrink: 0;
+  }
+  header img { height: var(--logo-height); width: auto; }
+  header p { font-size: calc(12px + (var(--logo-height) - 38px) / 10); line-height: 1.4; }
+  header h1 { font-size: calc(19px + (var(--logo-height) - 38px) / 4); line-height: 1.2; }
   nav a { padding-block: 8px; }
 }
 

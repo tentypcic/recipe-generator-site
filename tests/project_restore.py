@@ -16,6 +16,16 @@ def exercise(page):
     page.on("dialog", lambda dialog: dialog.accept())
     expect(page.locator("#save")).to_be_enabled()
 
+    original_viewport = page.viewport_size
+    for width, height, expected in ((1366, 768, 38), (1920, 1080, 50),
+                                    (2560, 1440, 58), (3840, 2160, 66), (1920, 720, 38)):
+        page.set_viewport_size({"width": width, "height": height})
+        logo = page.locator("header img").bounding_box()
+        header = page.locator("header").bounding_box()
+        assert logo["height"] == expected and header["height"] == expected + 14, (width, logo, header)
+        assert abs(logo["width"] / logo["height"] - 0.75) < 0.01
+    page.set_viewport_size(original_viewport)
+
     def tab(key):
         page.locator(f'nav a[href="#{key}"]').click()
         name = "wj-generator-" + key
