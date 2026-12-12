@@ -6,7 +6,7 @@
     <title>Generator CSV Magnesy</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
-    <link rel="stylesheet" href="shared/generatory.css?v=preview-frame">
+    <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
     <link rel="stylesheet" href="modules/magnesy/panel.css">
   </head>
@@ -48,8 +48,10 @@
           <button type="button" id="tabCompare" aria-pressed="false">Porównanie</button>
         </nav>
         <section class="panel layout-picker">
-          <h2 id="editTitle">Ułożenie 1</h2>
-          <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+          <div class="layout-choice">
+            <h2 id="editTitle">Ułożenie 1</h2>
+            <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+          </div>
         </section>
       </div>
       <input id="layout" type="hidden" value="0">

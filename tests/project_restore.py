@@ -123,6 +123,27 @@ def exercise(page):
             assert tab(key).evaluate(scale) == initial * 2
     page.click("header a")
     expect(page.locator("#summary-piny")).to_contain_text("1 z 2")
+    for width, height in [(1905, 937), (1366, 768), (1280, 720)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.click("header a")
+        expect(page.locator("#guide")).to_be_visible()
+        assert page.locator("#guide").evaluate("el => el.scrollHeight <= el.clientHeight")
+        sizes = {}
+        for key in ("przyrzad", "piny", "poszycie", "magnesy"):
+            frame = tab(key)
+            selectors = [".files", "[data-output-name]", ".outputs button"]
+            if key in ("poszycie", "magnesy"):
+                selectors += [".layout-choice", "#layoutButtons", ".editor-tabs button:first-child"]
+            for selector in selectors:
+                bounds = frame.locator(selector).evaluate(
+                    "el => { const r = el.getBoundingClientRect(); return [r.x,r.y,r.width,r.height].map(Math.round); }"
+                )
+                assert bounds == sizes.setdefault(selector, bounds), (width, key, selector, bounds, sizes)
+            if key in ("poszycie", "piny"):
+                for table in frame.locator(".table").all():
+                    head = table.locator("th").first
+                    expect(head).to_have_css("background-color", "rgb(234, 240, 246)")
+                    expect(table).to_have_css("border-radius", "8px")
     page.set_viewport_size({"width": 390, "height": 844})
     for key in ("przyrzad", "piny", "poszycie", "magnesy"):
         frame = tab(key)

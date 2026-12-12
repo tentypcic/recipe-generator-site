@@ -107,11 +107,14 @@ a:focus-visible,button:focus-visible {
 
 #guide {
   overflow:auto;
-  padding:clamp(18px,3vw,36px);
-  max-width:960px;
+  --inset:clamp(10px,1vw,24px);
+  flex:0 1 auto;
+  min-height:0;
+  padding:clamp(16px,1.5vw,30px);
+  max-width:1680px;
   background:white;
-  width:100%;
-  margin:20px auto;
+  width:calc(100% - 2 * var(--inset));
+  margin:10px auto;
   border:1px solid #c9d6e2;
   border-radius:8px;
 }
@@ -120,20 +123,50 @@ h2 {
   margin:0;
 }
 
-ol {
-  padding-left:24px;
+#guide ol {
+  margin:12px 0 0;
+  padding:0;
+  display:grid;
+  gap:16px 36px;
+  list-style:none;
+  counter-reset:step;
 }
-
-li {
-  margin:16px 0;
+#guide li {
+  counter-increment:step;
+  position:relative;
+  padding:12px 0 0 38px;
+  border-top:1px solid #dce5ef;
 }
-
-h3,li p {
-  margin:2px 0;
-}
-
-h3 a {
+#guide li::before {
+  content:counter(step);
+  position:absolute;
+  left:0;
+  width:26px;
+  line-height:26px;
+  text-align:center;
   color:#175b9e;
+  background:#eaf2fa;
+  border-radius:50%;
+  font-weight:600;
+}
+#guide h3 { margin:0; line-height:26px; }
+#guide h3 a { color:#175b9e; text-decoration:none; }
+#guide h3 a:hover { text-decoration:underline; }
+#guide p { margin:5px 0 0; }
+@media (min-width:1050px) {
+  #guide ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #guide li:last-child { grid-column:1 / -1; }
+  #guide li:last-child p { display:inline; }
+}
+@media (min-width:1450px) and (min-height:860px) {
+  #guide { font-size:15px; line-height:1.55; }
+  #guide .overview span { font-size:14px; }
+}
+@media (max-height:820px) and (min-width:1050px) {
+  #guide { padding-block:14px; }
+  #guide ol { row-gap:8px; }
+  #guide li { padding-top:6px; }
+  #guide .overview { margin:6px 0 12px; }
 }
 
 #workspace {
@@ -193,9 +226,7 @@ body.busy #workspace {
   nav a {
     padding:8px;
   }
-  #guide {
-    margin:0;
-  }
+  #guide { width:100%; margin:0; }
 }
 
 #workspace[data-preview] {

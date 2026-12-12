@@ -349,30 +349,6 @@ main {
   max-width: 100%;
 }
 
-/* One movable toolbar, with a separate card for each selection. */
-main.wj-weld .panel.layout-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: var(--wj-row-gap) var(--wj-section-gap);
-  padding: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  overflow: visible;
-}
-main.wj-weld .layout-picker > :is(.layout-choice, .element-choice, .seam-picker, .slot-picker, .tack-picker) {
-  box-sizing: border-box;
-  max-width: 100%;
-  min-width: 0;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px 9px;
-  background: white;
-  border: 1px solid var(--wj-line);
-  border-radius: 8px;
-}
-main.wj-weld .layout-choice #layoutButtons { max-width: 100%; overflow-x: auto; }
 main.wj-weld #elementCenter:empty { display: none; }
 
 main.wj-weld:not(.robot-sheet) .slot-picker,
@@ -391,7 +367,6 @@ main.wj-weld .slot-picker .row { flex-wrap: wrap; }
 main.wj-weld .slot-picker #slotId { width: 4.5rem; }
 main.wj-weld .slot-picker #segmentList:empty { display: none; }
 main.wj-weld .layout > aside > .panel,
-main.wj-weld .output > .panel,
 main.wj-weld .drawing {
   background-color: white;
   border: 1px solid var(--wj-line);

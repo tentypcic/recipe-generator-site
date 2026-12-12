@@ -1,3 +1,4 @@
+html { scrollbar-gutter: stable; }
 /* WJATECH — wspólne elementy interfejsu */
 :root {
   --wj-navy:#162c43;
@@ -144,6 +145,23 @@ main :is(.bar,.toolbar,.base-line,.file-field) label,.wj-field {
   color:var(--wj-muted);
 }
 
+main .result-group { min-width: 0; }
+main .result-group > .toolbar {
+  min-height: 40px;
+  margin: 0 0 6px;
+  align-items: center;
+}
+main .result-group .toolbar h2 { margin-block: 0; }
+main .result-group .note { margin: 8px 0 0; }
+main .table th {
+  height: 36px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  text-align: center;
+  z-index: 1;
+}
+main .table td { text-align: center; }
+main .output .table, main.wj-pins .table { max-height: clamp(240px, 34vh, 480px); }
 main table:not(.grid) th {
   color:var(--wj-text);
   background:#eaf0f6;
@@ -173,11 +191,7 @@ main input[type=file]::file-selector-button {
   flex-wrap:wrap;
 }
 
-.wj-top #download {
-  width:auto;
-  margin:0;
-  padding:8px 14px;
-}
+
 
 .wj-top .total {
   display:flex;
@@ -388,6 +402,8 @@ main .files label input {
   background:white;
 }
 
+main .bar.files .outputs [data-output-name] { width: 192px; }
+main .bar.files .outputs :is(button.primary,#download) { width: 116px; padding-inline: 8px; }
 main .files .inputs input[type=file] {
   width:13rem;
   background:#f5f8fc;
@@ -623,9 +639,10 @@ main .editor-tabs button, main #layoutButtons button {
   font: 400 14px/1.3 var(--wj-font);
 }
 
-main .editor-tabs button {
+main .mode-strip .editor-tabs button {
+  width: 156px;
   min-height: 46px;
-  padding: 9px 20px;
+  padding: 9px 8px;
   font-size: 16px;
 }
 
@@ -767,17 +784,39 @@ html.wj-preview-open .wj-max-preview > :is(#canvas, .viewport, #comparePlot, .pl
   overflow: auto;
 }
 
-main .panel.layout-picker {
+/* One movable toolbar, with a separate card for each selection. */
+main[class^="wj-"] .panel.layout-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wj-row-gap) var(--wj-section-gap);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+main[class^="wj-"] .layout-picker > :is(.layout-choice, .element-choice, .seam-picker, .slot-picker, .tack-picker) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 9px;
+  background: white;
+  border: 1px solid var(--wj-line);
+  border-radius: 8px;
+}
+main[class^="wj-"] .layout-choice #layoutButtons { max-width: 100%; overflow-x: auto; }
+
+main .layout-picker .layout-choice {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  overflow-x: auto;
-  max-width: 100%;
-  flex-shrink: 0;
+  min-height: 50px;
 }
-
-main .layout-picker h2 {
+main .layout-picker .layout-choice h2 {
+  width: 96px;
+  font: 600 16px/1.3 var(--wj-font);
   flex: none;
   white-space: nowrap;
   margin: 0;
@@ -844,7 +883,7 @@ main .mode-strip {
 main .mode-strip > .editor-tabs,
 main .mode-strip > .layout-picker { margin: 0; }
 main .mode-strip > .layout-picker { min-width: 0; }
-main .panel.layout-picker { padding: 4px 8px; }
+
 main .preview-head { margin: 0 0 5px; }
 main .pin-edit-tools, main .preview-footer {
   display: flex;
@@ -856,12 +895,18 @@ main .pin-edit-tools, main .preview-footer {
 main .pin-edit-tools { gap: 4px 8px; }
 main .pin-edit-tools label { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
 main .pin-edit-tools input { margin: 0; }
-main .preview-head button, main .weld-target button {
+main[class^="wj-"] .preview-head .preview-tools button, main .preview-head button, main .weld-target button {
   height: auto;
   min-height: 32px;
   padding: 4px 9px;
 }
-main .preview-footer { margin-top: 4px; }
+main .preview-footer {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--wj-line);
+  border-radius: 8px;
+  background: #eaf0f6;
+}
 main .preview-footer > :is(.wj-swatches, .legend, .coordinates, .preview-position, #info),
 main .preview-footer .weld-key-wrap { margin: 0; padding: 0; min-height: 0; }
 main .preview-footer > :is(.coordinates, .preview-position, #info) {
@@ -903,6 +948,10 @@ main.weld-editor .layout-picker .element-choice { padding-top:0; border:0; }
   main.wj-pins > .wj-frame { grid-row: 2; }
   main.wj-pins > .pin-settings-row { grid-row: 3; }
   main .mode-strip .editor-tabs { gap: 4px; }
+  main .mode-strip .editor-tabs button { width: calc(25% - 3px); padding: 4px; font-size: 14px; }
+}
+@media (max-width: 580px) {
+  main .mode-strip .editor-tabs button { width: calc(50% - 2px); }
 }
 @media (max-width: 740px) {
   main.weld-editor .drawing:not(.wj-max-preview) {
@@ -940,13 +989,12 @@ main .pin-display-options {
     min-width: 0;
     max-width: 100%;
   }
-  main[class^="wj-"] .bar.files .outputs label input { width: 100%; }
+  main[class^="wj-"] .bar.files .outputs label [data-output-name] { width: 100%; }
   main[class^="wj-"] .bar.files .file-count { white-space: normal; }
 }
 
 @media (max-width: 580px) {
-  main.wj-recipe .panel.layout-picker,
-  main.wj-weld .panel.layout-picker .layout-choice {
+  main[class^="wj-"] .panel.layout-picker .layout-choice {
     flex-wrap: wrap;
     width: 100%;
     gap: 6px;

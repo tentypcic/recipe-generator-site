@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Generatory WJATECH</title>
     <link rel="icon" href="shared/logo.png">
-    <link rel="stylesheet" href="app/panel.css">
+    <link rel="stylesheet" href="app/panel.css?v=wide-guide">
     <link rel="stylesheet" href="app/intro.css?v=train-logo-1">
     <script defer src="app/panel.js?v=preview-frame"></script>
     <script defer src="app/projekt.js"></script>
@@ -90,7 +90,7 @@
         <a href="#magnesy">Magnesy<span id="summary-magnesy">Brak przypisań</span></a>
       </div>
       <h2>Instrukcja krok po kroku</h2>
-      <p>W zakładkach Przyrząd, Piny (pełna pula) i Poszycie środek krzyża DXF 100 × 100 mm wyznacza bazę X = 12855,5 mm, Y = 1787 mm. W nowym projekcie wpisz u góry typ pociągu i typ poszycia. Generatory wykorzystają te pola do proponowania nazw plików CSV.</p>
+      <p>Wpisz typ pociągu i poszycia, aby ustawić nazwy CSV. W Przyrządzie, pełnej puli Pinów i Poszyciu bazę wyznacza środek krzyża DXF 100 × 100 mm (X = 12855,5 mm, Y = 1787 mm).</p>
       <ol>
         <li>
           <h3>
@@ -108,7 +108,8 @@
           <h3>
             <a href="#poszycie">Poszycie</a>
           </h3>
-          <p>Wczytaj rysunek DXF, ustaw bazę i skalę, a następnie wybierz ułożenie. W „Korekcjach” wskaż numer szczeliny, dodaj punkty i określ, czy szczelina podlega korekcji. „Spoiny Robot” i „Szczepy Robot” mają osobne listy punktów dla każdego ułożenia. Aby przygotować program LS, wybierz element i spoinę, a następnie klikaj punkty w kolejności spawania. Dla kolejnego odcinka wybierz „Nowa spoina”. Sprawdź szczelinę odniesienia, środek X i pozycję celi w panelu elementu, a następnie wybierz „Pobierz program LS”.</p>
+          <p>Wczytaj DXF, ustaw bazę, skalę i ułożenie. W „Korekcjach” wybierz szczelinę, dodaj punkty i wskaż, czy wymaga korekcji. Spoiny i szczepy mają osobne listy punktów dla każdego ułożenia.</p>
+          <p>Aby utworzyć LS, wybierz element i spoinę. Klikaj punkty w kolejności spawania. Kolejny odcinek zacznij przyciskiem „Nowa spoina”. Sprawdź szczelinę odniesienia, środek X i pozycję celi, potem kliknij „Pobierz program LS”.</p>
         </li>
         <li>
           <h3>
@@ -118,8 +119,7 @@
         </li>
         <li>
           <h3>Eksport i powrót do pracy</h3>
-          <p>„Eksport ZIP” sprawdza komplet czterech CSV i dołącza projekt JSON. Kliknij wiersz z uwagą, aby przejść do odpowiedniej zakładki. Projekt w trakcie pracy możesz zapisać osobno.</p>
-          <p>Przycisk „Zapisz JSON” (Ctrl+S) na górnym pasku pobiera jeden plik z danymi wszystkich czterech zakładek. Aby wznowić pracę, otwórz index.html i wybierz „Wczytaj JSON”. Do tej instrukcji wrócisz, klikając logo WJATECH.</p>
+          <p>„Eksport ZIP” sprawdza cztery CSV i dołącza projekt JSON. Kliknij wiersz z uwagą, aby otworzyć generator. W trakcie pracy użyj „Zapisz JSON” (Ctrl+S). Aby wrócić do projektu, wybierz „Wczytaj JSON”. Kliknięcie logo WJATECH otwiera tę instrukcję.</p>
         </li>
       </ol>
     </main>

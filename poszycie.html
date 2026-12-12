@@ -6,7 +6,7 @@
     <title>Generator CSV Poszycie</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/poszycie/poszycie.css">
-    <link rel="stylesheet" href="shared/generatory.css?v=preview-frame">
+    <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
     <link rel="stylesheet" href="modules/poszycie/panel.css?v=tack-sidebar">
   </head>
@@ -214,13 +214,13 @@
         </section>
       </div>
       <div class="output">
-        <section class="panel">
+        <section class="result-group">
           <div class="toolbar">
             <h2 id="pointTitle">Punkty spoin</h2>
             <button type="button" id="robotExport" hidden disabled title="Bieżące ułożenie: względem bazy DXF, odwrócona oś pionowa, Y robota = 2,5 mm. Proste: początek i koniec. Łuki: początek, środek i koniec.">Pobierz punkty robot</button>
             <button id="clear">Wyczyść punkty ułożenia</button>
           </div>
-          <div class="tablewrap">
+          <div class="tablewrap table">
             <table>
               <thead>
                 <tr>
@@ -229,17 +229,16 @@
                   <th>X [mm]</th>
                   <th>Y [mm]</th>
                   <th id="fineHeading" scope="col" hidden>FINE</th>
-                  <th></th>
+                  <th>Akcja</th>
                 </tr>
               </thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
         </section>
-        <section class="panel gap-only">
-          <h2>Szczeliny</h2>
-          <p class="note">X szczeliny pochodzi ze środka wskazanego odcinka korekcji. Bez wyboru odcinka jest to środek między skrajnymi X punktów szczeliny.</p>
-          <div class="tablewrap">
+        <section class="result-group gap-only">
+          <div class="toolbar"><h2>Szczeliny</h2></div>
+          <div class="tablewrap table">
             <table>
               <thead>
                 <tr>
@@ -253,6 +252,7 @@
               <tbody id="slots"></tbody>
             </table>
           </div>
+          <p class="note">X szczeliny pochodzi ze środka wskazanego odcinka korekcji. Bez wyboru odcinka jest to środek między skrajnymi X punktów szczeliny.</p>
         </section>
       </div>
     </main>
