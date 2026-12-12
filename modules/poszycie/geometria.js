@@ -1,48 +1,54 @@
-function chosenSegments(layout, slot) {
-  const byId = new Map(layout.points.filter(p => p.slot === slot && p.uid).map(p => [p.uid,p]));
-  return (layout.correctionSegments || []).filter(s => s.slot === slot && byId.has(s.from) && byId.has(s.to))
-    .map(s => ({entry:s, a:byId.get(s.from), b:byId.get(s.to)}));
+// Preserve the original slot numbers for old weld references. Corrections follow elements.
+const correctionId = point => point.element ?? point.slot;
+function loadElementCorrections(layout) {
+  const flags = new Map();
+  layout.mixed = new Set();
+  for (const point of layout.points) {
+    const id = correctionId(point), enabled = layout.corrected.has(point.slot);
+    if (flags.has(id) && flags.get(id) !== enabled) layout.mixed.add(id);
+    flags.set(id, enabled);
+  }
+  layout.corrected = new Set([...flags].filter(([id, enabled]) => enabled && !layout.mixed.has(id)).map(([id]) => id));
+  for (const entry of layout.correctionSegments || []) {
+    const point = layout.points.find(p => p.uid === entry.from);
+    if (point) entry.slot = correctionId(point);
+  }
 }
-function correctionX(layout, slot, fallback) {
-  const first = chosenSegments(layout, slot)[0];
-  return first ? (first.a.p[0] + first.b.p[0]) / 2 : fallback;
+function chosenSegments(layout, slot) {
+  const marks = layout.points.filter(p => correctionId(p) === slot);
+  const byId = new Map(marks.filter(p => p.uid).map(p => [p.uid,p]));
+  return (layout.correctionSegments || []).filter(s => s.slot === slot)
+    .map(entry => ({entry, a:byId.get(entry.from), b:byId.get(entry.to)}))
+    .filter(({a,b}) => a && b && a.p.some((n,i) => n !== b.p[i]));
+}
+function correctionPair(layout, id) {
+  const marks = layout.points.filter(p => correctionId(p) === id);
+  if (marks.length === 2) {
+    const [a,b] = marks;
+    return a.p.some((n,i) => n !== b.p[i]) ? {a,b} : null;
+  }
+  return chosenSegments(layout, id)[0];
+}
+function correctionX(layout, id) {
+  const pair = correctionPair(layout, id);
+  return pair ? (pair.a.p[0] + pair.b.p[0]) / 2 : undefined;
 }
 function correctionGeometry(layout) {
-  const groups = new Map();
-  for (const {
-    slot,
-    p
-  } of layout.points) {
-    if (!layout.corrected.has(slot)) continue;
-    if (!groups.has(slot)) groups.set(slot, []);
-    groups.get(slot).push(p);
+  const lines = [];
+  for (const slot of layout.corrected) {
+    const pair = correctionPair(layout, slot);
+    if (!pair) continue;
+    const line = [pair.a.p, pair.b.p];
+    lines.push({slot, marks: line, line});
   }
-  return [...groups].flatMap(([slot, marks]) => {
-    const chosen = chosenSegments(layout, slot);
-    if (chosen.length) return chosen.map(({a, b}) => ({slot, marks: [a.p,b.p], line: [a.p,b.p]}));
-    const sorted = marks.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    let a = sorted[0],
-      b = sorted.at(-1);
-    // Use the dominant axis to find the endpoints, including near-vertical seams.
-    let low = a,
-      high = a;
-    for (const p of marks) {
-      if (p[1] < low[1]) low = p;
-      if (p[1] > high[1]) high = p;
+  return lines;
+}
+function checkCorrections() {
+  layouts.forEach((layout, i) => {
+    for (const id of layout.mixed || []) throw Error('U' + (i+1) + ' · E' + id + ' ma różne ustawienia korekcji. Wybierz Tak lub Nie.');
+    for (const id of layout.corrected) {
+      if (!correctionPair(layout, id)) throw Error('U' + (i+1) + ' · E' + id + ' — wskaż dwa różne punkty korekcji lub wybierz Nie.');
     }
-    if (high[1] - low[1] > b[0] - a[0]) {
-      a = low;
-      b = high;
-    }
-    const dx = b[0] - a[0],
-      dy = b[1] - a[1],
-      length = Math.hypot(dx, dy);
-    const straight = length > 0 && marks.every(p => Math.abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) <= length * Math.max(1e-7, length * 1e-9));
-    return {
-      slot,
-      marks,
-      line: straight ? [a, b] : []
-    };
   });
 }
 function coords(p) {

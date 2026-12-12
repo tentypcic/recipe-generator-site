@@ -356,16 +356,17 @@ main.wj-weld .tack-picker:not([hidden]) {
   display: flex;
   align-items: center;
 }
-main.wj-weld .slot-picker .row,
-main.wj-weld .slot-picker .row label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
+main.wj-weld .slot-picker { min-height:50px; }
+.correction-buttons, #segmentTools:not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
 }
-main.wj-weld .slot-picker .row { flex-wrap: wrap; }
-main.wj-weld .slot-picker #slotId { width: 4.5rem; }
-main.wj-weld .slot-picker #segmentList:empty { display: none; }
+.correction-buttons button { min-width:50px; height:34px; }
+#segmentList { color:#284866; font-size:13px; font-weight:600; }
+#segmentTools:not([hidden]) { margin-inline-start:4px; }
+#rows button:first-child { white-space:nowrap; }
 main.wj-weld .layout > aside > .panel,
 main.wj-weld .drawing {
   background-color: white;

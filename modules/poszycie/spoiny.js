@@ -76,7 +76,7 @@ function selectWeldElement(id, seam) {
   $('wSeam').value = layout.selectedSeam;
   segmentPick = null;
   layout.slot = layout.points.find(p => (p.element ?? p.slot) === id)?.slot ?? id;
-  $('slotId').value = layout.slot;
+  startCorrectionPick();
   update();
 }
 function weldChoices(container, ids, current, prefix, onPick, onReorder) {

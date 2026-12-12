@@ -38,21 +38,18 @@ function drawLabel(text, x, y, color, below = false) {
 function drawCenters() {
   ctx.strokeStyle = ctx.fillStyle = '#155dc0';
   ctx.lineWidth = 2;
-  for (const {
-    slot,
-    centerX,
-    ymin,
-    ymax
-  } of summaries) {
-    if (centerX === undefined) continue;
-    const [x, y] = screen([correctedSlots.has(slot) ? correctionX(layouts[active], slot, centerX) : centerX, (ymin + ymax) / 2]);
+  for (const {slot} of summaries) {
+    if (!correctedSlots.has(slot)) continue;
+    const pair = correctionPair(layouts[active], slot);
+    if (!pair) continue;
+    const [x,y] = screen(pair.a.p.map((n,i) => (n + pair.b.p[i]) / 2));
     ctx.beginPath();
     ctx.moveTo(x - 6, y);
     ctx.lineTo(x + 6, y);
     ctx.moveTo(x, y - 6);
     ctx.lineTo(x, y + 6);
     ctx.stroke();
-    drawLabel('X S' + slot, x, y, '#124c99', true);
+    drawLabel('X korekcji E' + slot, x, y, '#124c99', true);
   }
 }
 function drawCorrectionLines() {
@@ -100,7 +97,7 @@ function drawSheetPoints() {
       ctx.stroke();
     }
     let label = 'P' + (index + 1);
-    if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';else if (!robot) label += ' [E' + (point.element ?? point.slot) + '/S' + point.slot + ']'; else label += ' [E' + (point.element ?? 1) + ']';
+    if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';else if (!robot) label += ' [E' + correctionId(point) + ']'; else label += ' [E' + (point.element ?? 1) + ']';
     if (showCoords) {
       try {
         const [cx, cy] = coords(point.p);
@@ -111,7 +108,7 @@ function drawSheetPoints() {
   }
   if (!welds) {
     points.forEach((p, i) => {
-      const corrected = !robot && correctedSlots.has(p.slot);
+      const corrected = !robot && correctedSlots.has(correctionId(p));
       paint(p, i, robot?.color || (corrected ? '#9032b4' : '#db3e54'), robot?.color || (corrected ? '#73258f' : '#951d36'), corrected ? 6 : 5);
     });
     return;
@@ -138,7 +135,7 @@ function draw() {
     ctx.textAlign = 'center';
     ctx.fillText('Wczytaj rysunek poszycia DXF', w / 2, h / 2 - 10);
     ctx.font = '13px system-ui';
-    ctx.fillText(sheetMode === 'points' ? 'Następnie wybierz numer szczeliny i dodaj punkty.' : 'Następnie dodaj punkty na rysunku.', w / 2, h / 2 + 18);
+    ctx.fillText(sheetMode === 'points' ? 'Wybierz element i dodaj punkty.' : 'Następnie dodaj punkty na rysunku.', w / 2, h / 2 + 18);
     ctx.textAlign = 'left';
     return;
   }
@@ -179,6 +176,7 @@ function draw() {
   let q = screen(base);
   drawLabel('BAZA', q[0], q[1], '#814600', true);
   drawSheetPoints();
+  if (segmentPick?.first) dot(segmentPick.first.p, '#175b9e', 8);
   drawCenters();
   const id = Number($('wElement').value);
   const marks = layouts[active].points.filter(p => (p.element ?? p.slot) === id);

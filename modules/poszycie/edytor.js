@@ -96,7 +96,7 @@ function changeSheetMode(mode) {
     button.classList.toggle('primary', selected);
     button.setAttribute('aria-pressed', String(selected));
   }
-  $('pointTitle').textContent = robot?.name || 'Punkty spoin';
+  $('pointTitle').textContent = robot?.name || 'Punkty elementów';
   $('robotKey').hidden = mode !== 'tacks';
   if (robot) {
     $('robotKey').textContent = robot.name;
@@ -119,7 +119,7 @@ function activate(index) {
   }
   points = layouts[index][sheetMode];
   correctedSlots = layouts[index].corrected;
-  $('slotId').value = layouts[index].slot;
+  startCorrectionPick();
   hover = null;
   down = null;
 }
@@ -127,8 +127,9 @@ function afterPointRemoval() {
   const layout = layouts[active];
   layout.pendingElement = undefined;
   reconcileElements(layout);
-  const slots = new Set(layout.points.map(p => p.slot));
+  const slots = new Set(layout.points.map(correctionId));
   for (const id of layout.corrected) if (!slots.has(id)) layout.corrected.delete(id);
+  for (const id of layout.mixed || []) if (!slots.has(id)) layout.mixed.delete(id);
   layout.correctionSegments = [...slots].flatMap(slot => chosenSegments(layout, slot).map(pair => pair.entry));
   activate(active);
   update();
@@ -155,85 +156,98 @@ layouts.forEach((layout, i) => {
 });
 let summaries = [];
 let segmentPick = null;
-$('pickSegment').onclick = () => {
-  segmentPick = segmentPick ? null : {};
+function activeElementId() {
+  return Number($('wElement').value);
+}
+function elementMarks(id) {
+  return layouts[active].points.filter(p => correctionId(p) === id);
+}
+function startCorrectionPick() {
+  const id = activeElementId();
+  segmentPick = sheetMode === 'points' && correctedSlots.has(id) && elementMarks(id).length > 2 &&
+    !correctionPair(layouts[active], id) ? {id} : null;
+}
+function beginSegment(id) {
+  pickBase = false;
+  $('basePick').textContent = 'Wskaż bazę na rysunku';
+  segmentPick = {id};
   syncCorrection();
+  draw();
+}
+$('pickSegment').onclick = () => {
+  if (!segmentPick) beginSegment(activeElementId());
+  else segmentPick = null;
+  update();
 };
-function renderSegments(slot) {
+function syncCorrection() {
+  showDrawingAction();
+  const id = activeElementId(), layout = layouts[active];
+  const enabled = correctedSlots.has(id);
+  const mixed = layout.mixed?.has(id);
+  $('correctionTitle').textContent = 'Korekcja E' + id;
+  for (const [name, value] of [['correctionYes',true], ['correctionNo',false]]) {
+    const button = $(name);
+    const pressed = !mixed && enabled === value;
+    button.classList.toggle('primary', pressed);
+    button.setAttribute('aria-pressed', String(pressed));
+    button.disabled = !D.paths.length;
+  }
+  $('segmentTools').hidden = !enabled && !mixed;
+  if (!enabled || sheetMode !== 'points' || segmentPick?.id !== id) segmentPick = null;
+  const marks = elementMarks(id), pair = correctionPair(layout,id);
+  const label = point => 'P' + (layout.points.indexOf(point) + 1);
+  $('pickSegment').hidden = !enabled || marks.length <= 2;
+  $('pickSegment').textContent = segmentPick ? 'Anuluj wybór' : pair ? 'Zmień odcinek' : 'Wybierz odcinek';
+  const info = $('segmentList');
+  if (mixed) info.textContent = 'Różne ustawienia w pliku. Wybierz Tak lub Nie.';
+  else if (segmentPick) {
+    info.textContent = segmentPick.first ? label(segmentPick.first) + ' → wybierz drugi punkt' : 'Wybierz pierwszy punkt';
+    $('drawingAction').textContent = 'E' + id + ' · ' + info.textContent + ' na rysunku lub w tabeli.';
+  } else if (pair) {
+    info.textContent = label(pair.a) + '–' + label(pair.b) + ' · X dla Magnesów ' + formatCenterX(correctionX(layout,id)) + ' mm';
+  } else info.textContent = marks.length <= 2 ? 'Potrzebne dwa różne punkty' : 'Brak odcinka';
+}
+function setCorrection(id, enabled) {
   const layout = layouts[active];
-  const visible = sheetMode === 'points' && correctedSlots.has(slot);
-  $('segmentTools').hidden = !visible;
-  if (!visible) segmentPick = null;
-  $('pickSegment').disabled = layout.points.filter(p => p.slot === slot).length < 2;
-  $('pickSegment').textContent = segmentPick ? 'Anuluj wskazywanie' : 'Wskaż odcinek korekcji';
-  const list = $('segmentList');
-  list.replaceChildren();
-  if (!visible) return;
-  chosenSegments(layout,slot).forEach(({entry,a,b}, i) => {
-    const row = document.createElement('div');
-    row.append('P' + (layout.points.indexOf(a)+1) + '–P' + (layout.points.indexOf(b)+1) + (i ? ' ' : ' · X dla Magnesów '));
-    if (i > 0) {
-      const use = document.createElement('button');
-      use.textContent = 'Użyj X dla Magnesów';
-      use.onclick = () => {
-        layout.correctionSegments = [entry, ...layout.correctionSegments.filter(s => s !== entry)];
-        update();
-      };
-      row.append(use);
-    }
-    const remove = document.createElement('button');
-    remove.textContent = 'Usuń odcinek';
-    remove.onclick = () => {
-      layout.correctionSegments = layout.correctionSegments.filter(s => s !== entry);
-      update();
-    };
-    row.append(remove);
-    list.append(row);
-  });
-  if (segmentPick) $('drawingAction').textContent = 'Wskaż ' + (segmentPick.first ? 'koniec' : 'początek') + ' odcinka S' + slot + '.';
+  layout.mixed?.delete(id);
+  if (enabled) correctedSlots.add(id);
+  else correctedSlots.delete(id);
+  segmentPick = null;
+  if (enabled && elementMarks(id).length > 2) beginSegment(id);
+  status('');
+  update();
+}
+$('correctionYes').onclick = () => setCorrection(activeElementId(), true);
+$('correctionNo').onclick = () => setCorrection(activeElementId(), false);
+function selectEndpoint(point) {
+  const layout = layouts[active], id = activeElementId();
+  if (!segmentPick || segmentPick.id !== id || !point || correctionId(point) !== id) {
+    return status('Wskaż istniejący punkt elementu E' + id + '.');
+  }
+  const first = segmentPick.first;
+  if (!first) {
+    segmentPick.first = point;
+    syncCorrection();
+    draw();
+    return;
+  }
+  if (first.p.every((n,i) => n === point.p[i])) return status('Wybierz dwa różne punkty.');
+  first.uid ??= crypto.randomUUID();
+  point.uid ??= crypto.randomUUID();
+  layout.correctionSegments = (layout.correctionSegments || []).filter(s => s.slot !== id);
+  layout.correctionSegments.push({slot:id, from:first.uid, to:point.uid});
+  segmentPick = null;
+  status('Ustawiono odcinek korekcji E' + id + '.');
+  update();
 }
 function pickEndpoint(x,y) {
-  const layout = layouts[active], slot = Number($('slotId').value);
   let nearest, distance = 15;
-  for (const point of layout.points.filter(p => p.slot === slot && (p.element ?? p.slot) === Number($('wElement').value))) {
+  for (const point of elementMarks(activeElementId())) {
     const [px,py] = screen(point.p), d = Math.hypot(x-px,y-py);
     if (d < distance) { nearest = point; distance = d; }
   }
-  if (!nearest) return status('Kliknij istniejący punkt wybranej szczeliny i elementu.');
-  if (!segmentPick.first) {
-    segmentPick.first = nearest;
-    syncCorrection();
-    return;
-  }
-  const first = segmentPick.first;
-  if (first.p.every((n,i) => n === nearest.p[i])) return status('Wybierz dwa różne punkty.');
-  if (!chosenSegments(layout,slot).some(({a,b}) => (a === first && b === nearest) || (b === first && a === nearest))) {
-    first.uid ??= crypto.randomUUID();
-    nearest.uid ??= crypto.randomUUID();
-    (layout.correctionSegments ??= []).push({slot, from:first.uid, to:nearest.uid});
-  }
-  segmentPick = null;
-  update();
+  selectEndpoint(nearest);
 }
-function syncCorrection() {
-  showDrawingAction();
-  const slot = Number($('slotId').value);
-  $('correction').disabled = !Number.isInteger(slot) || slot < 1;
-  $('correction').value = correctedSlots.has(slot) ? 'yes' : 'no';
-  renderSegments(slot);
-}
-function setCorrection(slot, enabled) {
-  if (enabled) correctedSlots.add(slot);else correctedSlots.delete(slot);
-  update();
-}
-$('slotId').oninput = () => {
-  segmentPick = null;
-  showDrawingAction();
-  const n = Number($('slotId').value);
-  if (Number.isSafeInteger(n) && n > 0) layouts[active].slot = n;
-  syncCorrection();
-};
-$('correction').onchange = () => setCorrection(Number($('slotId').value), $('correction').value === 'yes');
 function renderSlots() {
   summaries = sheetMode === 'points' ? summarizeSlots() : [];
   displayedCorrections = sheetMode === 'points' ? correctionGeometry(layouts[active]) : [];
@@ -242,32 +256,30 @@ function renderSlots() {
   body.replaceChildren();
   for (const {
     slot,
-    count,
-    centerX
+    count
   } of summaries) {
     const row = body.insertRow();
-    row.insertCell().textContent = 'S' + slot;
+    const choose = document.createElement('button');
+    choose.textContent = 'E' + slot;
+    choose.onclick = () => selectWeldElement(slot);
+    row.insertCell().append(choose);
     row.insertCell().textContent = count;
-    const select = $('correction').cloneNode(true);
-    select.removeAttribute('id');
-    select.disabled = false;
-    select.setAttribute('aria-label', 'Korekcja S' + slot);
-    select.value = correctedSlots.has(slot) ? 'yes' : 'no';
-    select.onchange = () => setCorrection(slot, select.value === 'yes');
-    row.insertCell().append(select);
-    row.insertCell().textContent = formatCenterX(correctedSlots.has(slot) ? correctionX(layouts[active],slot,centerX) : centerX, '—');
+    const mixed = layouts[active].mixed?.has(slot);
+    row.insertCell().textContent = mixed ? 'Wybierz Tak lub Nie' : correctedSlots.has(slot) ? 'Tak' : 'Nie';
+    row.insertCell().textContent = correctedSlots.has(slot) ? formatCenterX(correctionX(layouts[active],slot), 'Brak odcinka') : '—';
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = 'Usuń szczelinę';
-    remove.setAttribute('aria-label', 'Usuń szczelinę S' + slot + ' wraz z punktami');
+    remove.textContent = 'Usuń punkty E' + slot;
+    remove.setAttribute('aria-label', 'Usuń punkty elementu E' + slot);
     remove.onclick = () => {
       const layout = layouts[active];
+      if (!confirm('Usunąć punkty korekcji elementu E' + slot + '?')) return;
       for (let i = layout.points.length - 1; i >= 0; i--) {
-        if (layout.points[i].slot === slot) layout.points.splice(i, 1);
+        if (correctionId(layout.points[i]) === slot) layout.points.splice(i, 1);
       }
       layout.corrected.delete(slot);
       afterPointRemoval();
-      status('Usunięto szczelinę S' + slot + ' z ułożenia ' + (active + 1) + '. Liczba usuniętych punktów: ' + count + '.');
+      status('Usunięto punkty E' + slot + ' z ułożenia ' + (active + 1) + '. Liczba usuniętych punktów: ' + count + '.');
     };
     row.insertCell().append(remove);
   }
@@ -303,9 +315,10 @@ function weldOutline() {
       outlineGeometry = D.paths;
       outlineVersion++;
     }
+    checkCorrections();
     const correctionSlots = layouts.map(layout => summarizeSlots(layout.points).filter(slot => layout.corrected.has(slot.slot) && Number.isFinite(slot.centerX)).map(slot => ({
       number: slot.slot,
-      x: Number((x + (correctionX(layout,slot.slot,slot.centerX) - base[0]) * s).toFixed(6))
+      x: Number((x + (correctionX(layout,slot.slot) - base[0]) * s).toFixed(6))
     })));
     const toMM = ([px, py]) => [x + (px - base[0]) * s, y + (py - base[1]) * s];
     const seams = layouts.map(l => correctionGeometry(l).map(g => ({
@@ -383,24 +396,12 @@ function update() {
         let td = document.createElement('td');
         if (col === 1) {
           if (sheetMode !== 'points') return;
-          const input = document.createElement('input');
-          input.type = 'number';
-          input.min = '1';
-          input.value = p.slot;
-          input.style.width = '85px';
-          input.setAttribute('aria-label', 'Szczelina punktu ' + (i + 1));
-          input.onchange = () => {
-            const v = Number(input.value);
-            if (!Number.isInteger(v) || v < 1) {
-              input.value = p.slot;
-              status('Podaj dodatni całkowity numer szczeliny.');
-              return;
-            }
-            p.slot = v;
-            status('Punkt P' + (i + 1) + ' przypisano do szczeliny ' + v + '.');
-            update();
-          };
-          td.append(input);
+          td.textContent = 'E' + correctionId(p);
+        } else if (col === 0 && segmentPick && correctionId(p) === segmentPick.id) {
+          const pick = document.createElement('button');
+          pick.textContent = 'P' + (i + 1);
+          pick.onclick = () => selectEndpoint(p);
+          td.append(pick);
         } else td.textContent = t;
         tr.append(td);
       });
@@ -523,14 +524,17 @@ canvas.onpointerup = e => {
       update();
       return;
     }
-    const slot = Number($('slotId').value);
-    if (!Number.isInteger(slot) || slot < 1) throw Error('Numer szczeliny musi być dodatnią liczbą całkowitą.');
-    $('slotId').value = slot;
-    points.push({
-      p: [...hover.p],
-      slot, element: Number($('wElement').value)
-    });
-    status('Dodano punkt P' + points.length + ' na szczelinie ' + slot + '.');
+    const id = activeElementId();
+    const [x,y] = pos(e);
+    if (elementMarks(id).some(point => {
+      const [px,py] = screen(point.p);
+      return Math.hypot(x-px,y-py) <= 5 || point.p.every((n,i) => Math.abs(n - hover.p[i]) < 1e-8);
+    })) {
+      return status('Ten punkt już należy do E' + id + '.');
+    }
+    points.push({p: [...hover.p], slot:id, element:id});
+    startCorrectionPick();
+    status('Dodano punkt P' + points.length + ' do E' + id + '.');
     update();
   } catch (e) {
     status(e.message);
@@ -569,7 +573,9 @@ $('basePick').onclick = () => {
     status('Najpierw wczytaj DXF.');
     return;
   }
+  segmentPick = null;
   pickBase = !pickBase;
+  update();
   showDrawingAction();
   $('basePick').textContent = pickBase ? 'Anuluj wybór bazy' : 'Wskaż bazę na rysunku';
   status(pickBase ? 'Kliknij punkt bazowy. Przyciąganie do punktów charakterystycznych jest aktywne.' : 'Anulowano wybór bazy.');
@@ -640,6 +646,7 @@ $('importCsv').onchange = async e => {
       layout.tacks = layouts[i].tacks;
     });
     layouts = imported;
+    layouts.forEach(reconcileElements);
     activate(layouts[active].points.length ? active : layouts.findIndex(l => l.points.length));
     update();
     status('Wczytano ' + file.name + '. Wybrane ułożenie: ' + (active + 1) + '.');
@@ -675,7 +682,7 @@ $('hideOtherElements').onchange = event => {
 };
 function showDrawingAction() {
   $('cancelBase').hidden = !pickBase;
-  $('drawingAction').textContent = !D.paths.length ? 'Wczytaj rysunek DXF.' : pickBase ? 'Wskaż punkt bazowy na rysunku.' : sheetMode === 'welds' ? 'Dodajesz punkty do E' + $('wElement').value + ' / S' + $('wSeam').value + '.' : sheetMode === 'tacks' ? 'Wskaż kolejny punkt szczepu.' : 'Dodajesz punkt do szczeliny S' + $('slotId').value + '.';
+  $('drawingAction').textContent = !D.paths.length ? 'Wczytaj rysunek DXF.' : pickBase ? 'Wskaż punkt bazowy na rysunku.' : sheetMode === 'welds' ? 'Dodajesz punkty do E' + $('wElement').value + ' / S' + $('wSeam').value + '.' : sheetMode === 'tacks' ? 'Wskaż kolejny punkt szczepu.' : 'Dodajesz punkt do E' + activeElementId() + '.';
 }
 $('cancelBase').onclick = () => $('basePick').click();
 $('wElement').onchange = () => selectWeldElement(Number($('wElement').value));
@@ -744,6 +751,7 @@ $('robotExport').onclick = () => {
   }
 };
 function sheetCSV() {
+  checkCorrections();
   const config = cfg();
   const rows = [pointCsvHeader];
   layouts.forEach((layout, index) => {
@@ -762,7 +770,7 @@ function sheetCSV() {
     }, i) => {
       const id = element ?? slot;
       const {center, cell} = positions.get(id);
-      rows.push([index + 1, id, layout.corrected.has(slot) ? 'Tak' : 'Nie', fmt(center), fmt(cell), i + 1, ...coords(p).map(fmt)].join(';'));
+      rows.push([index + 1, id, layout.corrected.has(id) ? 'Tak' : 'Nie', fmt(center), fmt(cell), i + 1, ...coords(p).map(fmt)].join(';'));
     });
   });
   if (rows.length === 1) throw Error('Najpierw dodaj punkt.');
@@ -824,7 +832,7 @@ new ResizeObserver(resize).observe(canvas.parentElement);
 resize();
 fit();
 update();
-status('Wczytaj własny DXF. Ustaw bazę, wybierz numer szczeliny i klikaj punkty.');
+status('Wczytaj własny DXF. Ustaw bazę, wybierz element i klikaj punkty.');
 document.querySelectorAll('.picker input[type=file]').forEach(input => {
   const name = document.getElementById(input.getAttribute('aria-describedby'));
   input.addEventListener('change', () => {

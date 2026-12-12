@@ -19,6 +19,8 @@ function collect() {
       referenceSlots: l.referenceSlots,
       correctionSegments: l.correctionSegments,
       correctedSlots: [...l.corrected],
+      correctedElements: [...l.corrected],
+      mixedElements: [...(l.mixed || [])],
       slot: l.slot
     })),
     drawing: D.name,
@@ -48,6 +50,10 @@ function restoreSheet(o) {
   if (o.version >= 4 && (!Array.isArray(entries) || entries.length !== 10 || !validSlot(o.activeLayout) || o.activeLayout > 10)) throw Error('Nieprawidłowe ułożenia w projekcie.');
   entries.forEach((l, i) => {
     if (!l || !Array.isArray(l.points) || !l.points.every(p => p && pair(p.p) && validSlot(p.slot)) || !Array.isArray(l.correctedSlots) || !l.correctedSlots.every(validSlot) || !validSlot(l.slot)) throw Error('Nieprawidłowe dane ułożenia ' + (i + 1) + '.');
+    if (l.points.some(p => !validSlot(correctionId(p)))) throw Error('Nieprawidłowy element.');
+    for (const key of ['correctedElements', 'mixedElements']) {
+      if (l[key] !== undefined && (!Array.isArray(l[key]) || !l[key].every(validSlot))) throw Error('Błędna korekcja elementu.');
+    }
     for (const key of ['welds', 'tacks']) {
       if (key === 'welds' && l.welds?.some(pt => !validSlot(pt?.element ?? 1) || !validSlot(pt?.seam ?? 1))) throw Error('Nieprawidłowy numer elementu lub spoiny.');
       if (o.version === 5 && (!Array.isArray(l[key]) || !l[key].every(pt => pt && pair(pt.p)))) throw Error('Nieprawidłowe punkty robota w ułożeniu ' + (i + 1) + '.');
@@ -66,9 +72,11 @@ function restoreSheet(o) {
       welds: o.version === 5 ? l.welds : [],
       tacks: o.version === 5 ? l.tacks : [],
       points: l.points,
-      corrected: new Set(l.correctedSlots),
+      corrected: new Set(l.correctedElements ?? l.correctedSlots),
+      mixed: new Set(l.mixedElements || []),
       slot: l.slot
     };
+    if (!l.correctedElements) loadElementCorrections(restored[i]);
   });
   if (o.version >= 2) {
     const g = o.geometry;

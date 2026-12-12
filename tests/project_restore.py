@@ -72,12 +72,57 @@ def exercise(page):
         "buffer": b"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n100\n0\nENDSEC\n0\nEOF\n",
     })
     expect(sheet.locator("#drawingName")).to_contain_text("test.dxf")
+    sheet.locator("details:has(#bx) summary").first.click()
+    sheet.fill("#bx", "100")
+    sheet.fill("#by", "100")
     sheet.set_input_files("#importCsv", {
         "name": "pos.csv", "mimeType": "text/csv",
         "buffer": (b"NrUlozenia;NrElementu;Korekcja;SrodekElementu;PozycjaCeli;NrPunktu;X;Y\n"
                    b"1;1;Tak;5;8970;1;2;3\n1;1;Tak;5;8970;2;8;3\n"),
     })
     expect(sheet.locator("#csv")).to_be_enabled()
+    expect(sheet.locator("#slotId")).to_have_count(0)
+    expect(sheet.locator("#correctionYes")).to_have_attribute("aria-pressed", "true")
+    expect(sheet.locator("#segmentList")).to_contain_text("P1–P2")
+    assert sheet.evaluate("weldOutline().correctionSlots[0][0].x") == 5
+    sheet.set_input_files("#importCsv", {
+        "name": "elements.csv", "mimeType": "text/csv",
+        "buffer": (b"NrUlozenia;NrElementu;Korekcja;SrodekElementu;PozycjaCeli;NrPunktu;X;Y\n"
+                   b"1;1;Nie;50;8925;1;10;10\n1;1;Nie;50;8925;2;40;40\n1;1;Nie;50;8925;3;90;90\n"
+                   b"1;2;Nie;55;8920;4;20;60\n1;2;Nie;55;8920;5;90;60\n"),
+    })
+    expect(sheet.locator("#rows tr")).to_have_count(5)
+    sheet.click("#correctionYes")
+    expect(sheet.locator("#segmentList")).to_contain_text("pierwszy")
+    assert sheet.evaluate("Boolean(weldOutline().error)")
+
+    def click_point(i):
+        x, y = sheet.evaluate(f"screen(points[{i - 1}].p)")
+        sheet.locator("#view").click(position={"x": x, "y": y})
+
+    click_point(4)
+    click_point(1)
+    click_point(1)
+    expect(sheet.locator("#segmentList")).to_contain_text("drugi")
+    click_point(2)
+    expect(sheet.locator("#segmentList")).to_contain_text("P1–P2")
+    assert sheet.evaluate("weldOutline().correctionSlots[0]") == [{"number": 1, "x": 25}]
+    sheet.click("#pickSegment")
+    sheet.get_by_role("button", name="P2", exact=True).click()
+    sheet.get_by_role("button", name="P3", exact=True).click()
+    assert sheet.evaluate("weldOutline().correctionSlots[0][0].x") == 65
+    sheet.click('#elementButtons [data-id="2"]')
+    expect(sheet.locator("#correctionNo")).to_have_attribute("aria-pressed", "true")
+    sheet.click("#correctionYes")
+    expect(sheet.locator("#segmentList")).to_contain_text("P4–P5")
+    sheet.click("#correctionNo")
+    sheet.click('#elementButtons [data-id="1"]')
+    expect(sheet.locator("#segmentList")).to_contain_text("P2–P3")
+    expect(sheet.locator("#rows tr")).to_have_count(5)
+    for mode in ("welds", "tacks"):
+        sheet.click(f'[data-sheet="{mode}"]')
+        expect(sheet.locator("#correctionTitle")).to_be_hidden()
+    sheet.click('[data-sheet="points"]')
     magnets = tab("magnesy")
     magnets.locator("#grid button[data-magnet-point]").first.click()
     expect(magnets.locator("#export")).to_be_enabled()
@@ -124,7 +169,23 @@ def exercise(page):
     with page.expect_download() as download:
         page.keyboard.press("Control+s")
     assert download.value.path().read_bytes() == project
+    legacy = json.loads(project)
+    old = legacy["tabs"]["poszycie"]["content"]["layouts"][0]
+    del old["correctedElements"], old["mixedElements"]
+    old["points"][0]["slot"] = 9
+    page.set_input_files("#file", {
+        "name": "legacy.json", "mimeType": "application/json",
+        "buffer": json.dumps(legacy).encode(),
+    })
+    expect(page.locator("#notice")).to_contain_text("legacy.json")
+    restored = tab("poszycie")
+    expect(restored.locator("#segmentList")).to_contain_text("Różne ustawienia")
+    assert restored.evaluate("Boolean(weldOutline().error)")
+    restored.click("#correctionNo")
+    assert restored.evaluate("weldOutline().correctionSlots[0]") == []
+    expect(restored.locator("#rows tr")).to_have_count(5)
     page.set_input_files("#file", download.value.path())
+    expect(page.locator("#notice")).not_to_contain_text("legacy.json")
     expect(page.locator("#notice")).to_contain_text("Wczytano projekt")
 
     for reload_page in (False, True):
@@ -134,6 +195,9 @@ def exercise(page):
         for key, scale in (("piny", "v.s"), ("poszycie", "cam.z")):
             frame = tab(key)
             frame.wait_for_function("!fitPending")
+            if key == "poszycie":
+                expect(frame.locator("#segmentList")).to_contain_text("P2–P3")
+                assert frame.evaluate("weldOutline().correctionSlots[0][0].x") == 65
             initial = frame.evaluate(scale)
             assert initial > 0
             assert abs(initial - frame.evaluate("fit(); " + scale)) < 0.001

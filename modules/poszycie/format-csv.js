@@ -11,10 +11,8 @@ function summarizeSlots(source = points) {
     });
     return groups.get(slot);
   }
-  for (const {
-    slot,
-    p: [x, y]
-  } of source) {
+  for (const point of source) {
+    const slot = correctionId(point), [x, y] = point.p;
     const group = getSlot(slot);
     group.count++;
     group.xmin = Math.min(group.xmin, x);
@@ -81,24 +79,17 @@ function readPointCsv(text) {
   if (!groups.size) throw Error('CSV nie zawiera punktów.');
   for (const [n, byNumber] of groups) {
     const target = imported[n - 1];
-    // CSV carries a correction flag per point but the editor stores it per slot.
-    const reserved = new Set([...byNumber.values()].map(point => point.element));
-    const firstFlag = new Map(), alternateSlot = new Map();
-    let nextSlot = 1;
+    const flags = new Map();
+    target.mixed = new Set();
     for (let i = 1; i <= byNumber.size; i++) {
       if (!byNumber.has(i)) throw Error('Ułożenie ' + n + ': brak punktu P' + i + '.');
       const {element, corrected, p} = byNumber.get(i);
-      if (!firstFlag.has(element)) firstFlag.set(element, corrected);
-      let slot = element;
-      if (firstFlag.get(element) !== corrected) {
-        if (!alternateSlot.has(element)) {
-          while (reserved.has(nextSlot)) nextSlot++;
-          alternateSlot.set(element, nextSlot++);
-        }
-        slot = alternateSlot.get(element);
-      }
-      target.points.push({element, slot, p});
-      if (corrected) target.corrected.add(slot);
+      if (flags.has(element) && flags.get(element) !== corrected) target.mixed.add(element);
+      flags.set(element, corrected);
+      target.points.push({element, slot: element, p});
+    }
+    for (const [id, enabled] of flags) {
+      if (enabled && !target.mixed.has(id)) target.corrected.add(id);
     }
     target.slot = target.points[0].slot;
   }
