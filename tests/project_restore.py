@@ -119,10 +119,20 @@ def exercise(page):
     sheet.click('#elementButtons [data-id="1"]')
     expect(sheet.locator("#segmentList")).to_contain_text("P2–P3")
     expect(sheet.locator("#rows tr")).to_have_count(5)
-    for mode in ("welds", "tacks"):
+    page.set_viewport_size({"width": 1905, "height": 937})
+    for mode in ("welds", "tacks", "points"):
         sheet.click(f'[data-sheet="{mode}"]')
-        expect(sheet.locator("#correctionTitle")).to_be_hidden()
-    sheet.click('[data-sheet="points"]')
+        if mode != "points":
+            expect(sheet.locator("#correctionTitle")).to_be_hidden()
+        panels = sheet.locator(".layout-picker > div:visible")
+        expect(panels).to_have_count(2 if mode == "tacks" else 3)
+        boxes = panels.evaluate_all("""items => items.map(el => {
+            const rect = el.getBoundingClientRect(), css = getComputedStyle(el);
+            return [rect.top, rect.height, css.borderTopWidth, css.paddingTop];
+        })""")
+        assert all(box == boxes[0] for box in boxes), (mode, boxes)
+        assert boxes[0][1:] == [50, "1px", "5px"]
+    page.set_viewport_size({"width": 1280, "height": 720})
     magnets = tab("magnesy")
     magnets.locator("#grid button[data-magnet-point]").first.click()
     expect(magnets.locator("#export")).to_be_enabled()

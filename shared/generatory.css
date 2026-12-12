@@ -797,6 +797,8 @@ main[class^="wj-"] .panel.layout-picker {
   overflow: visible;
 }
 main[class^="wj-"] .layout-picker > :is(.layout-choice, .element-choice, .seam-picker, .slot-picker, .tack-picker) {
+  min-height: 50px;
+  align-items: center;
   box-sizing: border-box;
   max-width: 100%;
   min-width: 0;
@@ -809,11 +811,7 @@ main[class^="wj-"] .layout-picker > :is(.layout-choice, .element-choice, .seam-p
 }
 main[class^="wj-"] .layout-choice #layoutButtons { max-width: 100%; overflow-x: auto; }
 
-main .layout-picker .layout-choice {
-  display: flex;
-  align-items: center;
-  min-height: 50px;
-}
+main .layout-picker .layout-choice { display: flex; }
 main .layout-picker .layout-choice h2 {
   width: 96px;
   font: 600 16px/1.3 var(--wj-font);
@@ -933,8 +931,6 @@ html.wj-preview-open main .wj-max-preview > :is(#canvas, .viewport, #comparePlot
   height: auto; flex: 1 0 180px; min-height: 180px;
 }
 main.weld-editor .drawing .weld-target { padding: 0 0 4px; margin: 0 0 4px; }
-main.weld-editor .panel.layout-picker { display:flex; flex-wrap:wrap; }
-main.weld-editor .layout-picker .element-choice { padding-top:0; border:0; }
 @media (max-width: 740px) {
   main .preview-head .preview-tools { margin-left: 0; justify-content: flex-start; }
   main .preview-footer > :is(.coordinates, .preview-position, #info) { margin-inline-start: 0; }

@@ -215,22 +215,7 @@ main.weld-editor .weld-target {
   }
 }
 
-.layout-choice,.element-choice {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-width:0;
-}
-
-.weld-editor .panel.layout-picker {
-  display:grid;
-  gap:6px;
-}
-
-.element-choice {
-  border-top:1px solid #d7e1ed;
-  padding-top:6px;
-}
+.element-choice { display: flex; }
 
 .weld-choices {
   display:flex;
@@ -356,7 +341,6 @@ main.wj-weld .tack-picker:not([hidden]) {
   display: flex;
   align-items: center;
 }
-main.wj-weld .slot-picker { min-height:50px; }
 .correction-buttons, #segmentTools:not([hidden]) {
   display:inline-flex;
   align-items:center;
