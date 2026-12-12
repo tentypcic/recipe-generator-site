@@ -91,7 +91,13 @@ function emptyGrid() {
 window.addEventListener('message', event => {
   if (event.source === parent && event.data?.type === 'wj-resume') $('gridSettings').open = false;
 });
+$('editGrid').onclick = () => {
+  $('gridSettings').open = true;
+  $('columns').focus();
+  $('columns').select();
+};
 function update() {
+  $('gridStart').hidden = !emptyGrid();
   if (emptyGrid()) {
     originalPoints = []; xs = []; ys = []; records = [];
     valid = false;

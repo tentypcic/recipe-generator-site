@@ -743,32 +743,36 @@ $('robotExport').onclick = () => {
     status(error.message);
   }
 };
+function sheetCSV() {
+  const config = cfg();
+  const rows = [pointCsvHeader];
+  layouts.forEach((layout, index) => {
+    const elementXs = new Map();
+    for (const point of layout.points) {
+      const id = point.element ?? point.slot;
+      if (!elementXs.has(id)) elementXs.set(id, []);
+      elementXs.get(id).push(coords(point.p)[0]);
+    }
+    const positions = new Map();
+    for (const [id, xs] of elementXs) positions.set(id, cellPosition(xs, config.x));
+    layout.points.forEach(({
+      element,
+      slot,
+      p
+    }, i) => {
+      const id = element ?? slot;
+      const {center, cell} = positions.get(id);
+      rows.push([index + 1, id, layout.corrected.has(slot) ? 'Tak' : 'Nie', fmt(center), fmt(cell), i + 1, ...coords(p).map(fmt)].join(';'));
+    });
+  });
+  if (rows.length === 1) throw Error('Najpierw dodaj punkt.');
+  return {text: '\ufeff' + rows.join('\r\n'), count: rows.length - 1};
+}
 $('csv').onclick = () => {
   try {
-    const config = cfg();
-    const rows = [pointCsvHeader];
-    layouts.forEach((layout, index) => {
-      const elementXs = new Map();
-      for (const point of layout.points) {
-        const id = point.element ?? point.slot;
-        if (!elementXs.has(id)) elementXs.set(id, []);
-        elementXs.get(id).push(coords(point.p)[0]);
-      }
-      const positions = new Map();
-      for (const [id, xs] of elementXs) positions.set(id, cellPosition(xs, config.x));
-      layout.points.forEach(({
-        element,
-        slot,
-        p
-      }, i) => {
-        const id = element ?? slot;
-        const {center, cell} = positions.get(id);
-        rows.push([index + 1, id, layout.corrected.has(slot) ? 'Tak' : 'Nie', fmt(center), fmt(cell), i + 1, ...coords(p).map(fmt)].join(';'));
-      });
-    });
-    if (rows.length === 1) throw Error('Najpierw dodaj punkt.');
-    download(outputName('csv'), '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');
-    status('Zapisano CSV wszystkich ułożeń. Liczba punktów: ' + (rows.length - 1) + '.');
+    const {text, count} = sheetCSV();
+    download(outputName('csv'), text, 'text/csv;charset=utf-8');
+    status('Zapisano CSV wszystkich ułożeń. Liczba punktów: ' + count + '.');
   } catch (error) {
     status(error.message);
   }

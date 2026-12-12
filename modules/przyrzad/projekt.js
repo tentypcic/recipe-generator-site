@@ -50,6 +50,10 @@ function restore(v) {
   $('decimal').value = v.decimal;
 }
 connectProject({
+  exportFile() {
+    if (!valid) throw Error('Ustaw poprawną siatkę i sprawdź odstępy.');
+    return {text: exportCSV()};
+  },
   summary: () => valid ? 'Siatka ' + $('columns').value + ' × ' + $('rows').value :
     emptyGrid() ? '' : 'Sprawdź parametry',
   collect,

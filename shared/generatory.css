@@ -960,3 +960,32 @@ main .pin-display-options {
   }
   main[class^="wj-"] .panel.layout-picker #layoutButtons button { min-width: 0; }
 }
+
+main .bar.files button.primary:disabled,
+main .bar.files #download:disabled,
+main .bar.files #save.primary:disabled,
+main .bar.files #csv.primary:disabled,
+main .bar.files #export.primary:disabled {
+  color: #53687c;
+  background: #e6edf4;
+  border-color: #d3deea;
+  opacity: 1;
+  cursor: not-allowed;
+}
+main .plot:has(.preview-start), main #gridViewport:has(.preview-start) { position: relative; }
+main .preview-start:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 14px;
+  gap: 8px;
+  color: #465f77;
+  text-align: center;
+  font-size: 13px;
+}
+main .preview-start strong { font-size: 17px; color: #19334b; }
+main .preview-start button { margin-top: 6px; color: #175b9e; font-weight: 600; }
+main.wj-recipe :is(#clickStatus:empty, #status[hidden]) { display: none; }

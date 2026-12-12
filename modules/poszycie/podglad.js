@@ -136,7 +136,7 @@ function draw() {
     ctx.fillStyle = '#5c7183';
     ctx.font = '18px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText('Wczytaj własny plik DXF', w / 2, h / 2 - 10);
+    ctx.fillText('Wczytaj rysunek poszycia DXF', w / 2, h / 2 - 10);
     ctx.font = '13px system-ui';
     ctx.fillText(sheetMode === 'points' ? 'Następnie wybierz numer szczeliny i dodaj punkty.' : 'Następnie dodaj punkty na rysunku.', w / 2, h / 2 + 18);
     ctx.textAlign = 'left';

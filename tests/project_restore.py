@@ -1,5 +1,7 @@
 """Run with python tests/project_restore.py after installing Playwright and Chromium."""
+import json
 import os
+from zipfile import ZipFile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -18,12 +20,21 @@ def exercise(page):
         page.locator(f'nav a[href="#{key}"]').click()
         name = "wj-generator-" + key
         expect(page.locator(f'iframe[name="{name}"]')).to_be_visible()
+        expect(page.frame_locator(f'iframe[name="{name}"]').locator(".bar.files")).to_be_visible()
         frame = page.frame(name=name)
         expect(frame.locator(".bar.files")).to_be_visible()
         return frame
 
+    page.click("#review")
+    expect(page.locator("#packageRows [data-state=error]")).to_have_count(4)
+    expect(page.locator("#downloadPackage")).to_be_disabled()
+    page.click("#closePackage")
+    tab("magnesy").click("#openGrid")
+    expect(page.locator("nav [aria-current]")).to_have_text("Przyrząd")
+    page.fill("#train", "Łódź")
     grid = tab("przyrzad")
-    grid.click("#gridSettings summary")
+    grid.click("#editGrid")
+    expect(grid.locator("#columns")).to_be_focused()
     grid.fill("#columns", "24")
     expect(page.locator("#draftStatus")).to_contain_text("niezapisane")
     grid.fill("#rows", "12")
@@ -42,10 +53,58 @@ def exercise(page):
         "buffer": b"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n100\n0\nENDSEC\n0\nEOF\n",
     })
     expect(sheet.locator("#drawingName")).to_contain_text("test.dxf")
+    sheet.set_input_files("#importCsv", {
+        "name": "pos.csv", "mimeType": "text/csv",
+        "buffer": (b"NrUlozenia;NrElementu;Korekcja;SrodekElementu;PozycjaCeli;NrPunktu;X;Y\n"
+                   b"1;1;Tak;5;8970;1;2;3\n1;1;Tak;5;8970;2;8;3\n"),
+    })
+    expect(sheet.locator("#csv")).to_be_enabled()
     magnets = tab("magnesy")
+    magnets.locator("#grid button[data-magnet-point]").first.click()
+    expect(magnets.locator("#export")).to_be_enabled()
+    magnets.locator("#layoutButtons button").nth(1).click()
+    page.click("#review")
+    expect(page.locator("#packageRows")).to_contain_text("Różne widoki")
+    expect(page.locator("#downloadPackage")).to_be_enabled()
+    page.click("#closePackage")
+    magnets.locator("#layoutButtons button").first.click()
+    # Simulate a stale cached fixture and corrections without changing the source project.
+    for field, replacement, hint in (("gridText", "''", "Siatka różni się"),
+                                     ("outline.correctionSlots", "[]", "Zmieniono szczeliny")):
+        magnets.evaluate(f"window.oldValue = {field}; {field} = {replacement}")
+        page.click("#review")
+        expect(page.locator("#packageRows")).to_contain_text(hint)
+        expect(page.locator("#downloadPackage")).to_be_disabled()
+        page.click("#closePackage")
+        magnets.evaluate(f"{field} = window.oldValue")
+    magnets.fill("#name", "ŁÓDŹ-PINY")
+    page.click("#review")
+    expect(page.locator("#packageRows")).to_contain_text("Powtórzona nazwa")
+    expect(page.locator("#downloadPackage")).to_be_disabled()
+    page.click("#closePackage")
+    magnets.fill("#name", "Łódź-magnesy")
+    exports = {}
+    for key, button in (("przyrzad", "#download"), ("piny", "#save"),
+                        ("poszycie", "#csv"), ("magnesy", "#export")):
+        frame = tab(key)
+        with page.expect_download() as file:
+            frame.click(button)
+        exports[file.value.suggested_filename] = file.value.path().read_bytes()
+    page.click("#review")
+    expect(page.locator("#downloadPackage")).to_be_enabled()
+    with page.expect_download() as package:
+        page.click("#downloadPackage")
+    with ZipFile(package.value.path()) as archive:
+        assert archive.testzip() is None
+        assert len(archive.namelist()) == 5
+        for name, data in exports.items():
+            assert archive.read(name) == data
+        project = archive.read("Łódź-projekt.json")
+        assert len(json.loads(project)["tabs"]) == 4
     magnets.focus("#name")
     with page.expect_download() as download:
         page.keyboard.press("Control+s")
+    assert download.value.path().read_bytes() == project
     page.set_input_files("#file", download.value.path())
     expect(page.locator("#notice")).to_contain_text("Wczytano projekt")
 

@@ -105,6 +105,10 @@ for (const id of ['train', 'skin']) $(id).oninput = () => Object.values(frames).
 window.addEventListener('message', e => {
   const source = Object.keys(frames).find(k => frames[k].contentWindow === e.source);
   if (!source) return;
+  if (source === 'magnesy' && current() === source && e.data?.type === 'wj-open-fixture') {
+    location.hash = 'przyrzad';
+    return;
+  }
   if (e.data?.type === 'wj-save-project' && source === current()) saveShortcut();
   if (e.data?.type === 'wj-max-preview' && source === current()) {
     if (e.data.open) $('workspace').dataset.preview = source;else delete $('workspace').dataset.preview;

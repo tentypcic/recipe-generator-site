@@ -25,6 +25,7 @@ window.addEventListener('keydown', event => {
   }
 });
 function connectProject({
+  exportFile,
   summary,
   collect,
   restore,
@@ -73,7 +74,10 @@ function connectProject({
     try {
       let value = null;
       if (action === 'summary') value = summary();
-      else if (Object.hasOwn(actions, action)) {
+      else if (action === 'package') {
+        const file = exportFile();
+        value = {file, name: generatorNaming.stem() + '.csv', tab: window.snapshotProjectTab()};
+      } else if (Object.hasOwn(actions, action)) {
         value = actions[action](data);
         if (action === 'applyFixture') changed();
       } else {

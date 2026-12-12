@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="app/intro.css?v=train-logo-1">
     <script defer src="app/panel.js?v=preview-frame"></script>
     <script defer src="app/projekt.js"></script>
+    <script defer src="app/zip.js"></script>
+    <script defer src="app/pakiet.js"></script>
   </head>
   <body>
     <template id="introTemplate">
@@ -48,6 +50,7 @@
         <button type="button" id="newProject">Nowy projekt</button>
         <button id="save" aria-keyshortcuts="Control+S Meta+S" title="Zapisz cały projekt (Ctrl+S)">Zapisz JSON</button>
         <button id="load" title="Wczytaj cały projekt">Wczytaj JSON</button>
+        <button id="review" aria-haspopup="dialog">Eksport ZIP</button>
         <input type="file" hidden accept=".json" id="file">
       </div>
       <div class="names">
@@ -57,6 +60,16 @@
         </label>
       </div>
     </div>
+    <dialog id="packageDialog" aria-labelledby="packageTitle">
+      <h2 id="packageTitle">Kontrola przed eksportem</h2>
+      <p>Pakiet zawiera projekt JSON i cztery główne pliki CSV. Programy LS i dane punktów robota pobierzesz osobno w Poszyciu.</p>
+      <div id="packageRows"></div>
+      <p id="packageResult" role="status"></p>
+      <div class="dialog-actions">
+        <button id="closePackage" autofocus>Wróć do projektu</button>
+        <button id="downloadPackage" disabled>Pobierz ZIP</button>
+      </div>
+    </dialog>
     <dialog id="newProjectDialog" aria-labelledby="newProjectTitle" aria-describedby="newProjectDescription">
       <form method="dialog">
         <h2 id="newProjectTitle">Rozpocząć nowy projekt?</h2>
@@ -104,7 +117,8 @@
           <p>Na siatce z Przyrządu przypisz magnesy ręcznie lub wczytaj Magnesy DXF. Sprawdź granicę stron A/B oraz ułożenia. W „Porównaniu” obejrzyj poszycie, magnesy i aktywne piny we wspólnym układzie współrzędnych. Po sprawdzeniu korekcji i blaszek pobierz CSV.</p>
         </li>
         <li>
-          <h3>Zapis i powrót do pracy</h3>
+          <h3>Eksport i powrót do pracy</h3>
+          <p>„Eksport ZIP” sprawdza komplet czterech CSV i dołącza projekt JSON. Kliknij wiersz z uwagą, aby przejść do odpowiedniej zakładki. Projekt w trakcie pracy możesz zapisać osobno.</p>
           <p>Przycisk „Zapisz JSON” (Ctrl+S) na górnym pasku pobiera jeden plik z danymi wszystkich czterech zakładek. Aby wznowić pracę, otwórz index.html i wybierz „Wczytaj JSON”. Do tej instrukcji wrócisz, klikając logo WJATECH.</p>
         </li>
       </ol>

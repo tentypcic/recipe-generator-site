@@ -16,7 +16,9 @@ function draw() {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Wczytaj DXF z pełną pulą pinów.', w / 2, h / 2);
+    ctx.fillText('Wczytaj pulę pinów', w / 2, h / 2 - 12);
+    ctx.font = '13px system-ui';
+    ctx.fillText('Wybierz pełny DXF lub gotowy CSV.', w / 2, h / 2 + 14);
     ctx.restore();
     return;
   }

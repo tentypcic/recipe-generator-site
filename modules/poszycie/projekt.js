@@ -110,6 +110,13 @@ function restore(o) {
   restoreSheet(o);
 }
 connectProject({
+  exportFile() {
+    if (!D.paths.length) throw Error('Wczytaj rysunek DXF.');
+    if (!layouts.some(l => l.points.length)) throw Error('Dodaj punkty w trybie Korekcje.');
+    const drawing = weldOutline();
+    if (drawing.error) throw Error(drawing.error);
+    return {text: sheetCSV().text, slots: drawing.correctionSlots, layout: active + 1};
+  },
   summary: () => D.paths.length ? 'U' + (active + 1) + ' · Suma punktów ' +
     layouts.reduce((n, l) => n + l.points.length + l.welds.length + l.tacks.length, 0) : '',
   collect,

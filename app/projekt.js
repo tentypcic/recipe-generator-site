@@ -44,24 +44,23 @@ $('save').onclick = () => perform(async () => {
     frames[k] ??= create(k);
     tabs[k] = await exchange(frames[k], 'save', null, train, skin);
   }
-  const project = {
-    format: 'WJATECH',
-    version: 1,
-    train,
-    skin,
-    page: current(),
-    tabs
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], {
-    type: 'application/json'
-  }));
+  const file = projectFile(train, skin, tabs);
+  downloadFile(file.name, new Blob([file.text], {type: 'application/json'}));
+});
+function projectFile(train, skin, tabs) {
+  const project = {format: 'WJATECH', version: 1, train, skin, page: current(), tabs};
+  const name = [train, skin, 'projekt'].filter(Boolean).join('-').replace(/[<>:"/\\|?*]/g, '_') + '.json';
+  return {name, text: JSON.stringify(project, null, 2)};
+}
+function downloadFile(name, blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = [train, skin, 'projekt'].filter(Boolean).join('-').replace(/[<>:"/\\|?*]/g, '_') + '.json';
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
-  notify('Przygotowano ' + a.download);
-});
+  notify('Przygotowano ' + name);
+}
 $('load').onclick = () => $('file').click();
 $('file').onchange = () => perform(async () => {
   const file = $('file').files[0];

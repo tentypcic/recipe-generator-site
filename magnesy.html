@@ -107,7 +107,7 @@
           <section class="panel left-panel">
             <div id="status" class="status" role="status"></div>
             <div id="slotSummary" class="status" role="status"></div>
-            <div id="clickStatus" class="status" role="status">Ustaw siatkę w zakładce Przyrząd.</div>
+            <div id="clickStatus" class="status" role="status"></div>
           </section>
         </aside>
         <div>
@@ -161,6 +161,11 @@
               </div>
             </div>
             <div class="scroll" id="gridViewport">
+              <div id="gridStart" class="preview-start">
+                <strong>Brak siatki przyrządu</strong>
+                <span>Wymiary i wykluczenia zostaną pobrane automatycznie.</span>
+                <button type="button" id="openGrid">Przejdź do Przyrządu</button>
+              </div>
               <div id="gridStage">
                 <table class="grid" id="grid"></table>
               </div>

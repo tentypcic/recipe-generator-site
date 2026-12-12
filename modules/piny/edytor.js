@@ -58,7 +58,7 @@ $('selectedDXF').onchange = async e => {
   try {
     selectedDXFPoints = readCircles(await f.text());
     $('error').textContent = '';
-    $('matchStatus').textContent = 'Wybór DXF: ' + selectedDXFPoints.length + ' pinów. Kliknij „Zaznacz piny z DXF”.';
+    $('matchStatus').textContent = 'Wybór DXF: ' + selectedDXFPoints.length + ' pinów. Kliknij „Zastosuj wybór z DXF”.';
     readyDXF();
   } catch (err) {
     selectedDXFPoints = [];

@@ -748,7 +748,10 @@ function togglePlate(c, r) {
   lay.plateOff = [...off];
   render();
 }
+$('openGrid').onclick = () => parent.postMessage({type: 'wj-open-fixture'}, '*');
 function updateGridSource() {
+  $('gridStart').hidden = points.size > 0;
+  $('status').hidden = !points.size;
   const dxf = $('magnetDXF');
   dxf.disabled = points.size === 0;
   dxf.closest('.picker').title = dxf.disabled ? 'Najpierw wczytaj siatkę przyrządu.' : '';

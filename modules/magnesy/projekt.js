@@ -48,6 +48,14 @@ window.addEventListener('message', event => {
   if (event.source === parent && event.data?.type === 'wj-resume') requestOutline();
 });
 connectProject({
+  exportFile() {
+    const issues = errors();
+    if (issues.length) throw Error(issues[0]);
+    return {
+      text: exportText(), slots: outline.correctionSlots, layout: Number($('layout').value) + 1,
+      warning: recipes.some(l => allAssigned(l).size) ? '' : 'Brak przypisanych magnesów.'
+    };
+  },
   summary: () => {
     const total = recipes.reduce((n, l) => n + allAssigned(l).size, 0);
     return total ? 'U' + (+$('layout').value + 1) + ' · Suma przypisań ' + total : '';
