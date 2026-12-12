@@ -82,6 +82,7 @@ $('file').onchange = () => perform(async () => {
   }
   Object.values(frames).forEach(f => f.remove());
   frames = next;
+  restoreIssues.clear();
   $('train').value = p.train;
   $('skin').value = p.skin;
   location.hash = Object.hasOwn(pages, p.page) ? p.page : 'instrukcja';
@@ -114,6 +115,8 @@ async function resetProject() {
       });
     }
     changedTabs.clear();
+    restoreIssues.clear();
+    if (draftDB) draftStatus('Nowy projekt');
     const previous = frames;
     frames = {};
     for (const frame of Object.values(previous)) frame.remove();
@@ -128,8 +131,28 @@ async function resetProject() {
   }
 }
 const changedTabs = new Set();
+const restoreIssues = new Set();
+let pendingWrites = 0;
+function draftStatus(message, warning = false, hint = '') {
+  if (location.protocol === 'file:' && !warning) {
+    message = 'Plik lokalny · użyj JSON';
+    warning = true;
+    hint = 'Przeglądarka może ograniczać lokalny zapis zakładek. Zapisz cały projekt jako JSON.';
+  }
+  const status = $('draftStatus');
+  status.textContent = message;
+  status.dataset.warning = String(warning);
+  status.title = hint;
+}
 function draftError(error) {
-  notify('Problem z lokalną kopią projektu. ' + error.message + ' Możesz zapisać projekt jako JSON.');
+  draftStatus('Brak zapisu lokalnego · użyj JSON', true, error.message);
+}
+function reportDraft() {
+  if (restoreIssues.size) {
+    draftStatus('Nie odtworzono · ' + [...restoreIssues].join(', '), true);
+  } else if (!pendingWrites && !changedTabs.size && draftDB) {
+    draftStatus('Zapisano lokalnie', false, 'Kopia w tej przeglądarce. Pobierz JSON, aby przenieść projekt.');
+  }
 }
 function markDraft(key) {
   if (!draftDB || clearingDraft) return;
@@ -145,18 +168,33 @@ function flushDraft() {
         ? {train: $('train').value, skin: $('skin').value}
         : frames[key].contentWindow.snapshotProjectTab();
       records.push([key, value]);
-    } catch (error) { draftError(error); }
+    } catch (error) {
+      if (error.name === 'SecurityError') draftError(error);
+      else draftStatus((pages[key]?.[0] || 'Projekt') + ' · niezapisane zmiany', true, error.message);
+    }
   }
+  if (!records.length) return;
+  let tx;
   try {
-    const tx = draftDB.transaction('project', 'readwrite');
+    tx = draftDB.transaction('project', 'readwrite');
+    pendingWrites++;
+    tx.oncomplete = () => {
+      pendingWrites--;
+      if (!clearingDraft) reportDraft();
+    };
     tx.onabort = () => {
+      pendingWrites--;
       for (const [key] of records) changedTabs.add(key);
       draftError(tx.error || Error('Zapis przerwany.'));
     };
     for (const [key, value] of records) tx.objectStore('project').put(value, key);
     tx.commit?.();
     for (const [key] of records) changedTabs.delete(key);
-  } catch (error) { draftError(error); }
+    if (!changedTabs.size && !restoreIssues.size) draftStatus('Zapisywanie…');
+  } catch (error) {
+    if (tx && error.name !== 'TransactionInactiveError') tx.abort();
+    draftError(error);
+  }
 }
 function openDraft() {
   return new Promise((resolve, reject) => {
@@ -195,12 +233,25 @@ perform(async () => {
         frames[key] = frame;
       } catch (error) {
         frame.remove();
-        draftError(error);
+        restoreIssues.add(pages[key][0]);
+        notify(pages[key][0] + ' — ' + error.message);
       }
     }
+    if (Object.keys(records).length) reportDraft();
+    else draftStatus('Nowy projekt');
   } catch (error) { draftError(error); }
   finally {
     window.addEventListener('hashchange', show);
     show();
+  }
+});
+
+function saveShortcut() {
+  if (!busy && !document.querySelector('dialog[open]')) $('save').click();
+}
+window.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 's') {
+    event.preventDefault();
+    if (!event.repeat) saveShortcut();
   }
 });

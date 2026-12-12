@@ -201,7 +201,11 @@ function draw() {
     ctx.stroke();
   }
 }
+// Ukryta zakładka nie ma jeszcze wymiarów do dopasowania.
+let fitPending = false;
 function fit() {
+  fitPending = w <= 90 || h <= 70;
+  if (fitPending) return;
   if (!D.paths.length) {
     cam = {
       x: 0,
@@ -225,7 +229,8 @@ function resize() {
   canvas.width = w * devicePixelRatio;
   canvas.height = h * devicePixelRatio;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  draw();
+  if (fitPending) fit();
+  else draw();
 }
 function pos(e) {
   const r = canvas.getBoundingClientRect();

@@ -50,6 +50,8 @@ function restore(v) {
   $('decimal').value = v.decimal;
 }
 connectProject({
+  summary: () => valid ? 'Siatka ' + $('columns').value + ' × ' + $('rows').value :
+    emptyGrid() ? '' : 'Sprawdź parametry',
   collect,
   restore,
   actions: {

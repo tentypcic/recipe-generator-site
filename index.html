@@ -33,6 +33,7 @@
         <h1 id="title">Generatory WJATECH</h1>
         <p id="subtitle">Przygotowanie projektu przyrządu i poszycia</p>
       </div>
+      <span id="draftStatus" role="status"></span>
       <a class="credit" href="https://wjatech.pl/" target="_blank" rel="noopener noreferrer">Stworzone przez <strong>WJATECH sp. z o.o.</strong>
       </a>
     </header>
@@ -45,8 +46,8 @@
       </nav>
       <div class="project">
         <button type="button" id="newProject">Nowy projekt</button>
-        <button id="save">Zapisz cały projekt JSON</button>
-        <button id="load">Wczytaj cały projekt JSON</button>
+        <button id="save" aria-keyshortcuts="Control+S Meta+S" title="Zapisz cały projekt (Ctrl+S)">Zapisz JSON</button>
+        <button id="load" title="Wczytaj cały projekt">Wczytaj JSON</button>
         <input type="file" hidden accept=".json" id="file">
       </div>
       <div class="names">
@@ -68,6 +69,13 @@
     </dialog>
     <p id="notice" role="status" hidden></p>
     <main id="guide">
+      <h2>Stan projektu</h2>
+      <div class="overview">
+        <a href="#przyrzad">Przyrząd<span id="summary-przyrzad">Ustaw siatkę</span></a>
+        <a href="#piny">Piny<span id="summary-piny">Wczytaj DXF lub CSV</span></a>
+        <a href="#poszycie">Poszycie<span id="summary-poszycie">Wczytaj DXF</span></a>
+        <a href="#magnesy">Magnesy<span id="summary-magnesy">Brak przypisań</span></a>
+      </div>
       <h2>Instrukcja krok po kroku</h2>
       <p>W zakładkach Przyrząd, Piny (pełna pula) i Poszycie środek krzyża DXF 100 × 100 mm wyznacza bazę X = 12855,5 mm, Y = 1787 mm. W nowym projekcie wpisz u góry typ pociągu i typ poszycia. Generatory wykorzystają te pola do proponowania nazw plików CSV.</p>
       <ol>
@@ -97,7 +105,7 @@
         </li>
         <li>
           <h3>Zapis i powrót do pracy</h3>
-          <p>Przycisk „Zapisz cały projekt JSON” na górnym pasku pobiera jeden plik z danymi wszystkich czterech zakładek. Aby wznowić pracę, otwórz index.html i wybierz „Wczytaj cały projekt JSON”. Do tej instrukcji wrócisz, klikając logo WJATECH.</p>
+          <p>Przycisk „Zapisz JSON” (Ctrl+S) na górnym pasku pobiera jeden plik z danymi wszystkich czterech zakładek. Aby wznowić pracę, otwórz index.html i wybierz „Wczytaj JSON”. Do tej instrukcji wrócisz, klikając logo WJATECH.</p>
         </li>
       </ol>
     </main>

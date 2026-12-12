@@ -26,11 +26,14 @@ function restore(v) {
   if (!validBase()) throw Error('Błędna baza.');
   baseUI();
   readyDXF();
+  if (pins.length) $('matchStatus').textContent = 'Piny z projektu · ' + pins.length +
+    (selectedDXFPoints.length ? ' · Wybór DXF dostępny' : '');
   $('all').disabled = $('none').disabled = !pins.length;
   table();
   fit();
 }
 connectProject({
+  summary: () => pins.length ? 'Aktywne ' + pins.filter(p => p.on).length + ' z ' + pins.length : '',
   collect,
   restore,
   layers: {

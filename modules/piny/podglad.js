@@ -161,7 +161,11 @@ function drawGrid(w, h) {
   }
   ctx.restore();
 }
+// Ukryta zakładka nie ma jeszcze wymiarów do dopasowania.
+let fitPending = false;
 function fit() {
+  fitPending = c.clientWidth <= 70 || c.clientHeight <= 70;
+  if (fitPending) return;
   if (!pins.length) return draw();
   let xmin = Infinity,
     xmax = -Infinity,

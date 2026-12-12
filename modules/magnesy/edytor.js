@@ -286,10 +286,10 @@ function renderBase() {
     };
     $('layoutButtons').append(bt);
   });
-  $('export').disabled = errors().length > 0;
-  $('gridName').textContent = gridLabel ? `${gridLabel} (${maxC} × ${maxR})` : '— brak siatki';
   const err = errors();
-  $('status').textContent = err.length ? err.slice(0, 12).join('\n') + (err.length > 12 ? `\n… ${err.length} problemów` : '') : 'Dane poprawne';
+  $('export').disabled = err.length > 0;
+  $('gridName').textContent = gridLabel ? `${gridLabel} (${maxC} × ${maxR})` : '— brak siatki';
+  $('status').textContent = err.length ? err.slice(0, 12).join('\n') + (err.length > 12 ? `\n… ${err.length} problemów` : '') : 'Bieżąca recepta bez błędów';
   $('status').className = 'status' + (err.length ? ' bad' : '');
   let total = 0,
     excludedCount = 0;

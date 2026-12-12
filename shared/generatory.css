@@ -925,3 +925,38 @@ main .pin-display-options {
   border-top: 1px solid var(--wj-line);
   gap: 5px 14px;
 }
+
+@media (max-width: 980px) {
+  main[class^="wj-"] > .bar.files,
+  main[class^="wj-"] .bar.files :is(.inputs, .outputs) {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 6px;
+  }
+  main[class^="wj-"] .bar.files :is(label.picker, .outputs label) {
+    flex: 1 1 145px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  main[class^="wj-"] .bar.files .outputs label input { width: 100%; }
+  main[class^="wj-"] .bar.files .file-count { white-space: normal; }
+}
+
+@media (max-width: 580px) {
+  main.wj-recipe .panel.layout-picker,
+  main.wj-weld .panel.layout-picker .layout-choice {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+    box-sizing: border-box;
+  }
+  main[class^="wj-"] .panel.layout-picker #layoutButtons {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    flex: 0 0 100%;
+  }
+  main[class^="wj-"] .panel.layout-picker #layoutButtons button { min-width: 0; }
+}

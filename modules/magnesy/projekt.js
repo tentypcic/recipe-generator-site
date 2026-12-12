@@ -48,6 +48,10 @@ window.addEventListener('message', event => {
   if (event.source === parent && event.data?.type === 'wj-resume') requestOutline();
 });
 connectProject({
+  summary: () => {
+    const total = recipes.reduce((n, l) => n + allAssigned(l).size, 0);
+    return total ? 'U' + (+$('layout').value + 1) + ' · Suma przypisań ' + total : '';
+  },
   collect,
   restore,
   actions: {

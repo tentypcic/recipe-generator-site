@@ -110,6 +110,8 @@ function restore(o) {
   restoreSheet(o);
 }
 connectProject({
+  summary: () => D.paths.length ? 'U' + (active + 1) + ' · Suma punktów ' +
+    layouts.reduce((n, l) => n + l.points.length + l.welds.length + l.tacks.length, 0) : '',
   collect,
   restore,
   layers: {

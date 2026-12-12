@@ -18,7 +18,14 @@
     type: 'wj-types-ready'
   }, '*');
 })();
+window.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 's') {
+    event.preventDefault();
+    if (!event.repeat) parent.postMessage({type: 'wj-save-project'}, '*');
+  }
+});
 function connectProject({
+  summary,
   collect,
   restore,
   actions = {},
@@ -65,7 +72,8 @@ function connectProject({
     if (type !== 'wj-project') return;
     try {
       let value = null;
-      if (Object.hasOwn(actions, action)) {
+      if (action === 'summary') value = summary();
+      else if (Object.hasOwn(actions, action)) {
         value = actions[action](data);
         if (action === 'applyFixture') changed();
       } else {

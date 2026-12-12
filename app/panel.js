@@ -32,6 +32,7 @@ function create(key) {
         f.contentWindow.addEventListener('wj-project-change', () => {
           if (frames[key] === f) {
             markDraft(key);
+            if (!$('guide').hidden) updateSummary(key);
             if (key === 'przyrzad') shareFixture();
           }
         });
@@ -57,6 +58,18 @@ async function shareFixture() {
     if (current() === 'magnesy') notify(err.message);
   }
 }
+const prompts = Object.fromEntries(Object.keys(pages).map(key => [key, $('summary-' + key).textContent]));
+async function updateSummary(key) {
+  const frame = frames[key];
+  const label = $('summary-' + key);
+  let value = '';
+  try {
+    if (frame) value = await exchange(frame, 'summary');
+  } catch {
+    value = 'Błąd odczytu';
+  }
+  if (frame === frames[key]) label.textContent = value || prompts[key];
+}
 function show() {
   const k = current();
   const maximized = $('workspace').dataset.preview;
@@ -67,6 +80,7 @@ function show() {
     }, '*');
   }
   $('guide').hidden = k !== 'instrukcja';
+  if (!$('guide').hidden) Object.keys(pages).forEach(updateSummary);
   for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + k) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
   $('title').textContent = k === 'instrukcja' ? 'Generatory WJATECH' : 'Generator ' + pages[k][0];
   $('subtitle').textContent = pages[k]?.[1] || 'Przygotowanie projektu przyrządu i poszycia';
@@ -91,6 +105,7 @@ for (const id of ['train', 'skin']) $(id).oninput = () => Object.values(frames).
 window.addEventListener('message', e => {
   const source = Object.keys(frames).find(k => frames[k].contentWindow === e.source);
   if (!source) return;
+  if (e.data?.type === 'wj-save-project' && source === current()) saveShortcut();
   if (e.data?.type === 'wj-max-preview' && source === current()) {
     if (e.data.open) $('workspace').dataset.preview = source;else delete $('workspace').dataset.preview;
     return;
