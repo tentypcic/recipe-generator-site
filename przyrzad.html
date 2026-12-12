@@ -6,10 +6,10 @@
     <title>Generator CSV Przyrząd</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <meta name="description" content="Wygeneruj współrzędne X/Y na podstawie punktu początkowego i odstępów. Pobierz CSV do TIA Portal.">
-    <link rel="stylesheet" href="modules/przyrzad/przyrzad.css">
+    <link rel="stylesheet" href="modules/przyrzad/przyrzad.css?v=point-editor">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/przyrzad/panel.css">
+    <link rel="stylesheet" href="modules/przyrzad/panel.css?v=point-editor">
   </head>
   <body data-module="przyrzad">
     <input type="hidden" id="trainType">
@@ -150,20 +150,16 @@
               <button type="button" data-coordinates>Ukryj współrzędne</button>
             </div>
             </div>
-            <details class="exclusion-controls"><summary>Wykluczenia <span id="excludedCount" aria-live="polite"></span></summary>
-              <p>Kliknij punkt na siatce lub wpisz kolumnę i wiersz.</p>
-              <div class="exclusion-row">
-                <label>Kolumna<input id="excludeColumn" value="1" inputmode="numeric">
-                </label>
-                <label>Wiersz<input id="excludeRow" value="1" inputmode="numeric">
-                </label>
-                <button type="button" id="togglePoint">Wyklucz / przywróć</button>
-              </div>
-              <div class="exclusion-summary">
-                
+            <details class="exclusion-controls" id="exclusions">
+              <summary>Wykluczenia <span id="excludedCount" aria-live="polite"></span></summary>
+              <div class="point-tools">
+                <label>Kolumna<input id="excludeColumn" type="number" min="1" value="1" inputmode="numeric" aria-describedby="excludeFeedback"></label>
+                <label>Wiersz<input id="excludeRow" type="number" min="1" value="1" inputmode="numeric" aria-describedby="excludeFeedback"></label>
+                <button type="button" class="primary" id="togglePoint">Wyklucz punkt</button>
+                <span id="excludeFeedback" role="status"></span>
                 <button type="button" id="restorePoints">Przywróć wszystkie</button>
               </div>
-              <p id="excludeFeedback" role="status"></p>
+              <p>Kliknij punkt na siatce lub wpisz jego położenie i naciśnij Enter.</p>
             </details>
             <div class="plot">
               <div id="gridStart" class="preview-start">
@@ -198,11 +194,11 @@
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/siatka-csv.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
-    <script src="modules/przyrzad/geometria.js"></script>
+    <script src="modules/przyrzad/geometria.js?v=point-editor"></script>
     <script src="modules/przyrzad/podglad.js"></script>
     <script src="modules/przyrzad/import-dxf.js"></script>
-    <script src="modules/przyrzad/format-csv.js"></script>
-    <script src="modules/przyrzad/edytor.js?v=empty-grid"></script>
+    <script src="modules/przyrzad/format-csv.js?v=point-editor"></script>
+    <script src="modules/przyrzad/edytor.js?v=point-editor"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/przyrzad/projekt.js?v=live-grid"></script>
   </body>

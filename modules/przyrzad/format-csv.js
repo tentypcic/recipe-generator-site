@@ -23,7 +23,6 @@ function loadCSV(text, name) {
   }
   if (name) generatorNaming.imported(name);
   update();
-  $('excludeFeedback').textContent = '';
   $('importStatus').dataset.error = 'false';
   $('importStatus').textContent = `Wczytano ${result.count} rekordów. Wykluczenia: ${excluded.size}.`;
 }

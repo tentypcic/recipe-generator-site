@@ -41,6 +41,25 @@ def exercise(page):
     expect(page.locator("#draftStatus")).to_have_text("Zapisano lokalnie")
     expect(page.locator("#notice")).to_be_hidden()
 
+    grid.click("#exclusions summary")
+    grid.click('[data-point="4,4"]')
+    expect(grid.locator("#excludeColumn")).to_have_value("4")
+    expect(grid.locator("#excludeRow")).to_have_value("4")
+    expect(grid.locator("#togglePoint")).to_have_text("Przywróć punkt")
+    expect(grid.locator("#excludedCount")).to_have_text("1 z 288")
+    grid.press("#excludeRow", "Enter")
+    expect(grid.locator("#excludeFeedback")).to_contain_text("aktywny")
+    expect(grid.locator("#restorePoints")).to_be_disabled()
+    grid.fill("#excludeRow", "13")
+    expect(grid.locator("#togglePoint")).to_be_disabled()
+    grid.fill("#excludeRow", "12")
+    grid.click("#togglePoint")
+    assert "WYKLUCZENIE;1;4;12" in grid.evaluate("exportCSV()")
+    grid.click("#restorePoints")
+    expect(grid.locator("#excludedCount")).to_have_text("0 z 288")
+    assert "WYKLUCZENIE" not in grid.evaluate("exportCSV()")
+    grid.click("#exclusions summary")
+
     pins = tab("piny")
     pins.set_input_files("#pinCSV", {
         "name": "piny.csv", "mimeType": "text/csv",
@@ -128,6 +147,9 @@ def exercise(page):
         page.click("header a")
         expect(page.locator("#guide")).to_be_visible()
         assert page.locator("#guide").evaluate("el => el.scrollHeight <= el.clientHeight")
+        steps = page.locator("#guide li").all()
+        assert len(steps) == 5
+        assert all(a.bounding_box()["y"] < b.bounding_box()["y"] for a, b in zip(steps, steps[1:]))
         sizes = {}
         for key in ("przyrzad", "piny", "poszycie", "magnesy"):
             frame = tab(key)
@@ -139,6 +161,11 @@ def exercise(page):
                     "el => { const r = el.getBoundingClientRect(); return [r.x,r.y,r.width,r.height].map(Math.round); }"
                 )
                 assert bounds == sizes.setdefault(selector, bounds), (width, key, selector, bounds, sizes)
+            if key == "poszycie":
+                points_table, slots_table = frame.locator(".output .table").all()
+                top, bottom = points_table.bounding_box(), slots_table.bounding_box()
+                assert bottom["y"] >= top["y"] + top["height"]
+                assert top["width"] == bottom["width"] > width * 0.9
             if key in ("poszycie", "piny"):
                 for table in frame.locator(".table").all():
                     head = table.locator("th").first

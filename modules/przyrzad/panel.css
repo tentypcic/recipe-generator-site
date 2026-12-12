@@ -68,9 +68,49 @@ main {
   font: inherit; cursor: pointer;
 }
 .plot-panel .preview-tools button:hover { background: #edf4fa; }
-.plot-panel .exclusion-controls { padding: 4px 12px 8px; }
-.exclusion-controls summary { cursor: pointer; font-weight: 600; }
-.exclusion-controls summary span { margin-left: 8px; font-size: 12px; font-weight: 400; }
+#exclusions {
+  margin: 4px 10px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--wj-line);
+  border-radius: 8px;
+  background: #f3f7fb;
+  font-size: 13px;
+}
+#exclusions summary { cursor: pointer; font-weight: 650; }
+#excludedCount {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 12px;
+  color: #175b9e;
+  background: #dceaf8;
+  font-variant-numeric: tabular-nums;
+}
+#exclusions p { margin: 8px 0 0; color: #465f77; }
+.point-tools { display:flex; flex-wrap:wrap; align-items:end; gap:8px 12px; margin-top:10px; }
+.point-tools label { display:grid; gap:4px; width:90px; margin:0; font-size:13px; font-weight:600; }
+.point-tools input, .point-tools button {
+  box-sizing:border-box;
+  width: auto;
+  height:36px;
+  margin:0;
+  padding:6px 10px;
+  border-radius:5px;
+  font-size:14px;
+}
+.point-tools input { width:100%; min-width:0; background:white; }
+#togglePoint { min-width:146px; }
+#restorePoints { margin-left:auto; background:white; border:1px solid #b7c9da; color:#284866; }
+#restorePoints:enabled:hover { background:#e4edf7; }
+.point-tools :disabled { opacity:.55; cursor:not-allowed; }
+#excludeFeedback { line-height:36px; font-weight:600; font-variant-numeric:tabular-nums; color:#97501a; }
+#excludeFeedback[data-state="active"] { color:#006853; }
+#excludeFeedback[data-state="off"] { color:#a03c29; }
+@media (max-width:760px) {
+  .point-tools label { flex:1 1 36%; }
+  #togglePoint, #restorePoints { flex:1 1 100%; }
+  #excludeFeedback { line-height:1.5; }
+}
 .plot-panel .plot { margin: 0 10px; height: clamp(18rem, 70dvh, 70rem); }
 .plot-panel .coordinates { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .plot-panel .coordinates > div { display: flex; align-items: baseline; gap: 6px; }

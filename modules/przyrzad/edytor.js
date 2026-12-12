@@ -78,11 +78,7 @@ function refresh() {
   }
   $('download').disabled = !valid;
   $('feedback').textContent = '';
-  $('excludedCount').textContent = `Wykluczone: ${[...excluded].filter(k => {
-    const [c, r] = k.split(':').map(Number);
-    return c < xs.length && r < ys.length;
-  }).length} z ${xs.length * ys.length}`;
-  $('restorePoints').disabled = !excluded.size;
+  syncExclusions();
   plot();
 }
 function emptyGrid() {
@@ -107,7 +103,7 @@ function update() {
     $('dimensions').textContent = '0 × 0';
     $('total').textContent = '0';
     $('first').textContent = $('last').textContent = '—';
-    $('excludedCount').textContent = 'Wykluczone: 0 z 0';
+    syncExclusions();
     $('feedback').textContent = '';
     plot();
     return;
@@ -136,22 +132,51 @@ function update() {
     $('dimensions').textContent = 'Sprawdź dane';
     $('first').textContent = '—';
     $('last').textContent = '—';
+    syncExclusions();
     plot();
   }
 }
+function syncExclusions() {
+  const count = records.filter(row => row[0] === 'WYKLUCZENIE').length;
+  $('excludedCount').textContent = valid ? count + ' z ' + xs.length * ys.length : 'Brak siatki';
+  $('restorePoints').disabled = !valid || !count;
+  $('restorePoints').textContent = count ? 'Przywróć wszystkie (' + count + ')' : 'Przywróć wszystkie';
+  updatePointControls();
+}
+function updatePointControls() {
+  const column = $('excludeColumn'), row = $('excludeRow');
+  const feedback = $('excludeFeedback'), button = $('togglePoint');
+  column.max = xs.length;
+  row.max = ys.length;
+  column.disabled = row.disabled = !valid;
+  const c = column.valueAsNumber, r = row.valueAsNumber;
+  const inRange = valid && Number.isInteger(c) && Number.isInteger(r) &&
+    c >= 1 && c <= xs.length && r >= 1 && r <= ys.length;
+  const off = inRange && excluded.has((c - 1) + ':' + (r - 1));
+  button.disabled = !inRange;
+  button.textContent = off ? 'Przywróć punkt' : 'Wyklucz punkt';
+  feedback.dataset.state = !inRange ? 'invalid' : off ? 'off' : 'active';
+  feedback.textContent = !valid ? 'Najpierw ustaw siatkę.' :
+    !inRange ? 'Kolumna 1–' + xs.length + ' · Wiersz 1–' + ys.length :
+    'Punkt [' + c + ', ' + r + '] · ' + (off ? 'wykluczony' : 'aktywny');
+}
 $('restorePoints').onclick = () => {
+  if (!confirm('Przywrócić wszystkie wykluczone punkty siatki?')) return;
   excluded.clear();
   refresh();
 };
 $('togglePoint').onclick = () => {
-  const c = Number($('excludeColumn').value),
-    r = Number($('excludeRow').value);
-  if (!Number.isInteger(c) || !Number.isInteger(r) || c < 1 || c > xs.length || r < 1 || r > ys.length) {
-    $('excludeFeedback').textContent = 'Podaj kolumnę i wiersz istniejącego pola.';
-    return;
-  }
-  flipPoint(c - 1, r - 1);
+  updatePointControls();
+  if (!$('togglePoint').disabled) flipPoint($('excludeColumn').valueAsNumber - 1, $('excludeRow').valueAsNumber - 1);
 };
+for (const input of [$('excludeColumn'), $('excludeRow')]) {
+  input.oninput = updatePointControls;
+  input.onkeydown = event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    if (!event.repeat) $('togglePoint').click();
+  };
+}
 for (const k of keys) $(k).addEventListener('input', () => {
   if (['columns', 'rows', 'base'].includes(k)) {
     renderGaps('X');

@@ -60,7 +60,8 @@ function buildRecords() {
 function flipPoint(c, r) {
   const key = `${c}:${r}`;
   if (excluded.has(key)) excluded.delete(key);else excluded.add(key);
-  $('excludeFeedback').textContent = `Pole [${c + 1}, ${r + 1}]: ${excluded.has(key) ? 'wykluczone' : 'aktywne'}.`;
+  $('excludeColumn').value = c + 1;
+  $('excludeRow').value = r + 1;
   refresh();
 }
 function configFromAxes(x, y) {

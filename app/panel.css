@@ -154,9 +154,9 @@ h2 {
 #guide h3 a:hover { text-decoration:underline; }
 #guide p { margin:5px 0 0; }
 @media (min-width:1050px) {
-  #guide ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #guide li:last-child { grid-column:1 / -1; }
-  #guide li:last-child p { display:inline; }
+  #guide li { display:grid; grid-template-columns:9rem minmax(0,1fr); column-gap:18px; }
+  #guide li p { grid-column:2; margin-top:2px; }
+  #guide li::before { left:0; top:12px; }
 }
 @media (min-width:1450px) and (min-height:860px) {
   #guide { font-size:15px; line-height:1.55; }
@@ -166,6 +166,7 @@ h2 {
   #guide { padding-block:14px; }
   #guide ol { row-gap:8px; }
   #guide li { padding-top:6px; }
+  #guide li::before { top:6px; }
   #guide .overview { margin:6px 0 12px; }
 }
 
