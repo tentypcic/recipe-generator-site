@@ -190,6 +190,13 @@ def exercise(page):
       catch { return true; }
       return false;
     }""")
+    magnets.click("#editBeam1")
+    magnets.click("#stampUse")
+    magnets.select_option("#cylinderA1", "1")
+    magnets.select_option("#cylinderB1", index=1)
+    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool.stamp")
+    assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 34
+    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool.rows[0]") == 1
     magnets.click("#tabMagnets")
     layouts.nth(1).click()
     page.click("#review")

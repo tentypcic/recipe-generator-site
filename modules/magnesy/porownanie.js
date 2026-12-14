@@ -31,7 +31,7 @@ function requestActivePins() {
   }));
 }
 function requestOutline() {
-  if (comparing) requestActivePins();
+  if (comparing || editorMode === 'clamps') requestActivePins();
   $('export').disabled = true;
   outlinePending = true;
   const revision = ++drawingRevision;
@@ -187,7 +187,7 @@ function gridPitch(values) {
   return axis.slice(1).reduce((m, v, i) => Math.min(m, v - axis[i]), Infinity);
 }
 function renderComparison() {
-  if (!comparing) return;
+  if (!comparing && editorMode !== 'clamps') return;
   $('tabMagnets').className = '';
   $('tabMagnets').setAttribute('aria-pressed', 'false');
   $('outlineStatus').textContent = [outline.error || outline.name || 'Otwórz poszycie DXF w zakładce „Poszycie”.', points.size ? gridLabel : 'Ustaw siatkę w zakładce Przyrząd.', pinOverlay.error || (pinOverlay.pins.length ? 'Aktywne piny: ' + pinOverlay.pins.length : '')].filter(Boolean).join(' · ');
@@ -376,6 +376,7 @@ function renderComparison() {
     pinsLayer.append(pin);
   }
   svg.append(pinsLayer, axisLabels);
+  if (editorMode === 'clamps' || comparing) drawCylinders(minY, maxY, pitch);
 }
 function localPoint(event) {
   const p = svg.createSVGPoint();

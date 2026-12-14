@@ -256,6 +256,10 @@ svg.onpointerup = e => {
     moved
   } = drag;
   drag = null;
+  if (editorMode === 'clamps') {
+    if (!moved) pickCylinderPoint(localPoint(e));
+    return;
+  }
   if (cell && !moved) assign(...cell.split(',').map(Number));
 };
 svg.onpointercancel = () => {
@@ -304,7 +308,7 @@ function renderBase() {
   draw();
 }
 function draw() {
-  if (editorMode === 'clamps') return;
+  if (editorMode === 'clamps') return renderComparison();
   if (comparing) {
     renderComparison();
     return;
@@ -678,7 +682,7 @@ function setEditorMode(mode) {
   beamSelection = null;
   editorMode = mode;
   render();
-  if (mode === 'corrections') requestOutline();
+  if (mode === 'corrections' || mode === 'clamps') requestOutline();
 }
 function allAssigned(lay) {
   return new Set([...assignedKeys(lay, 'A'), ...assignedKeys(lay, 'B')]);
@@ -785,7 +789,13 @@ function render() {
   }
   $('magnetWorkspace').hidden = $('magnetHint').hidden = editorMode === 'clamps';
   $('clampPanel').hidden = editorMode !== 'clamps';
-  if (editorMode === 'clamps') renderClamps(u);
+  const inClamps = editorMode === 'clamps';
+  const plot = $('comparison');
+  if (inClamps && plot.parentNode !== $('clampPlot')) $('clampPlot').append(plot);
+  if (!inClamps && plot.parentNode === $('clampPlot')) document.querySelector('.matrix-panel').prepend(plot);
+  plot.hidden = !inClamps && !comparing;
+  plot.querySelector('h2').textContent = inClamps ? 'Belki na poszyciu' : 'Magnesy i piny na poszyciu';
+  if (inClamps) renderClamps(u);
   const sourceSlots = slotsForLayout(u);
   $('correctionSource').textContent = (outline.correctionSlots ? 'Poszycie · Korekcja = Tak' : 'Szczeliny z recepty') + ' · Ułożenie ' + (u + 1) + ' · ' + (sourceSlots.map(s => 'S' + s.number + ' (X ' + csvReal(s.x) + ' mm' + (s.after < 1 ? ' — poza siatką' : '') + ')').join(', ') || 'brak szczelin');
   $('correctionTools').hidden = editorMode !== 'corrections';
@@ -836,7 +846,10 @@ $('clearLayout').onclick = () => {
   if (confirm('Wyzerować obie strony i dociski wybranego ułożenia? Zmiana docisków obejmie też kolejne ułożenia dziedziczące te wartości.')) {
     const u = Number($('layout').value);
     recipes[u] = empty()[0];
-    if (u >= 2) recipes[u].clamps.forEach(c => c.overrides = ownPosition | ownPressure);
+    if (u >= 2) recipes[u].clamps.forEach((c,i) => {
+      c.overrides = ownPosition | ownPressure;
+      if (recipes[u-1].clamps[i].tool) c.tool = {...blankTool(),mask:511};
+    });
     syncClamps(recipes);
     render();
   }

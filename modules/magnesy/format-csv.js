@@ -154,15 +154,17 @@ function readProjectRecipe(text) {
   return data;
 }
 const clampColumns = ';NrBelkiDociskowej;PozycjaXDocisku;DociskAktywny';
+const toolColumns = ';Stempel;WierszA1;WierszA2;WierszA3;WierszA4;WierszB1;WierszB2;WierszB3;WierszB4';
 function parseRecipeInput(text) {
   const [header, ...rows] = lines(text);
-  const extended = header?.join(';') === magnetsCsvHeader + clampColumns;
-  if (!extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22 kolumn lub 25 z dociskami.');
+  const tools = header?.join(';') === magnetsCsvHeader + clampColumns + toolColumns;
+  const extended = tools || header?.join(';') === magnetsCsvHeader + clampColumns;
+  if (!extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22, 25 lub 34 kolumn.');
   if (rows.length !== 200) throw Error('Recepta musi zawierać 200 rekordów (10 ułożeń × 2 strony × 10 belek).');
   const data = empty(),
     seen = new Set();
   for (const row of rows) {
-    if (row.length !== (extended ? 25 : 22)) throw Error('Liczba pól nie odpowiada nagłówkowi Magnesy CSV.');
+    if (row.length !== (tools ? 34 : extended ? 25 : 22)) throw Error('Liczba pól nie odpowiada nagłówkowi Magnesy CSV.');
     const u = integer(row[0], 1, 10) - 1,
       side = row[1],
       beam = integer(row[2], 1, 10),
@@ -173,9 +175,12 @@ function parseRecipeInput(text) {
     seen.add(id);
     if (extended) {
       const nr = integer(row[22], 0, 5), x = parseNumber(row[23]), enabled = integer(row[24], 0, 1) === 1;
+      const tool = tools ? {stamp:!!integer(row[25],0,1), rows:row.slice(26).map(v => integer(v,0,30)), mask:0} : null;
+      if (!nr && tool && hasTool({tool})) throw Error('Brak numeru belki dla siłowników.');
       if (nr) {
         if (!u || side !== 'A' || beam !== nr || clampIssue({enabled, x: row[23]})) throw Error('Błędny docisk w rekordzie ' + id);
-        data[u].clamps[nr - 1] = {enabled, x: csvReal(x)};
+        const c = data[u].clamps[nr - 1] = {enabled, x: csvReal(x)};
+        if (tool && hasTool({tool})) c.tool = tool;
       } else if (x || enabled) throw Error('Brak numeru belki dociskowej w rekordzie ' + id);
     }
     const magnets = row.slice(4, 8).map(v => integer(v, 0, 30));
@@ -217,11 +222,12 @@ function parseRecipe(text) {
   return normalizeRecipeMagnets(parseRecipeInput(text));
 }
 function exportText(data = recipes) {
+  const tools = data.some(l => l.clamps.some(hasTool));
   const extended = data.some(hasClamps);
   const issues = clampErrors(data);
   if (issues.length) throw Error(issues[0]);
   const rows = lines(exportBase(data));
-  rows[0] = (magnetsCsvHeader + (extended ? clampColumns : '')).split(';');
+  rows[0] = (magnetsCsvHeader + (extended ? clampColumns : '') + (tools ? toolColumns : '')).split(';');
   for (const r of rows.slice(1)) {
     const u = Number(r[0]) - 1,
       n = Number(r[16]),
@@ -233,6 +239,10 @@ function exportText(data = recipes) {
       const beam = Number(r[2]), clamp = u && r[1] === 'A' ? data[u].clamps[beam - 1] : null;
       if (clamp && clamp.x !== '') r.push(beam, csvReal(parseNumber(clamp.x)), Number(clamp.enabled));
       else r.push(0, 0, 0);
+      if (tools) {
+        const t = clamp?.tool || blankTool();
+        r.push(Number(t.stamp), ...t.rows);
+      }
     }
   }
   return rows.map(row => row.join(';')).join('\r\n') + '\r\n';

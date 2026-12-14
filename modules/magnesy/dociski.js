@@ -4,7 +4,7 @@ function emptyClamps() {
   return Array.from({length: 5}, () => ({enabled: false, x: ''}));
 }
 function hasClamps(layout) {
-  return layout.clamps.some(c => c.enabled || c.x !== '');
+  return layout.clamps.some(c => c.enabled || c.x !== '' || hasTool(c));
 }
 function clampIssue(clamp) {
   if (!clamp.x) return clamp.enabled ? 'Wpisz pozycję X.' : '';
@@ -19,7 +19,7 @@ function clampIssue(clamp) {
 function clampErrors(data) {
   const issues = [];
   data.forEach((layout, u) => layout.clamps.forEach((clamp, i) => {
-    const issue = clampIssue(clamp);
+    const issue = clampIssue(clamp) || toolIssue(clamp);
     if (issue) issues.push('U' + (u+1) + ' · Docisk ' + (i+1) + ' · ' + issue);
   }));
   return issues;
@@ -36,6 +36,7 @@ function syncClamps(data, importing = false) {
           (c.enabled !== prev.enabled ? ownPressure : 0);
         if (differences) c.overrides = (c.overrides || 0) | differences;
       }
+      inheritTool(c, prev, importing);
       if (!(c.overrides & ownPosition)) c.x = prev.x;
       if (!(c.overrides & ownPressure)) c.enabled = prev.enabled;
     });
@@ -54,6 +55,10 @@ function restoreClamps(data, saved) {
         if (u < 2 || ![1, 2, 3].includes(c.overrides)) throw Error('Błędne ustawienia dziedziczenia docisków.');
         copy.overrides = c.overrides;
       }
+      if (c.tool !== undefined) {
+        if (!u || !validTool(c.tool)) throw Error('Błędne dane siłowników.');
+        copy.tool = {stamp:c.tool.stamp, rows:c.tool.rows.slice(), mask:c.tool.mask};
+      }
       return copy;
     });
   });
@@ -65,7 +70,7 @@ function renderClamps(u) {
     for (let i = 0; i < 5; i++) {
       const card = document.createElement('div');
       card.className = 'clamp-card';
-      card.innerHTML = `<strong>Belka ${i+1}</strong>
+      card.innerHTML = `<button class="clamp-edit" type="button" id="editBeam${i+1}">Belka ${i+1} · Siłowniki</button>
         <label>Pozycja X [mm]<input id="clampX${i+1}" inputmode="decimal" maxlength="32"
           aria-label="Pozycja X belki ${i+1} w mm" aria-describedby="clampError${i+1}" placeholder="—"></label>
         <button type="button" id="clampToggle${i+1}" aria-label="Docisk belki ${i+1}"></button>
@@ -73,11 +78,20 @@ function renderClamps(u) {
         <button type="button" class="clamp-reset" id="clampReset${i+1}">Przejmij z poprzedniego</button>
         <small id="clampError${i+1}"></small>`;
       controls.append(card);
-      const input = card.querySelector('input'), toggle = card.querySelector('button');
+      const input = card.querySelector('input'), toggle = card.querySelector('#clampToggle'+(i+1));
+      function selectBeam() {
+        stampBeam = i;
+        picking = null;
+        renderClamps(Number($('layout').value));
+      }
+      card.querySelector('.clamp-edit').onclick = selectBeam;
+      input.onfocus = selectBeam;
       const reset = card.querySelector('.clamp-reset');
       function change() {
         const index = Number($('layout').value);
         if (!index) return;
+        stampBeam = i;
+        picking = null;
         const clamp = recipes[index].clamps[i];
         if (this === reset) delete clamp.overrides;
         else {
@@ -97,7 +111,10 @@ function renderClamps(u) {
   $('clampHelp').textContent = u ? 'Kolejne ułożenia przejmują X i stan docisku. Zmiana każdego pola obowiązuje od tego ułożenia do następnej ręcznej zmiany tego pola.' :
     'Pierwsze ułożenie nie korzysta z docisków. Wybierz ułożenie od 2 do 10.';
   row.forEach((clamp, i) => {
-    const card = controls.children[i], input = card.querySelector('input'), toggle = card.querySelector('button');
+    const card = controls.children[i], input = card.querySelector('input'), toggle = $('clampToggle'+(i+1));
+    const edit = card.querySelector('.clamp-edit');
+    edit.disabled = !u;
+    edit.setAttribute('aria-pressed',String(!!u && stampBeam === i));
     if (input.value.trim() !== clamp.x) input.value = clamp.x;
     input.disabled = toggle.disabled = u === 0;
     toggle.textContent = clamp.enabled ? 'Docisk włączony' : 'Docisk wyłączony';
@@ -108,12 +125,14 @@ function renderClamps(u) {
     card.querySelector('.clamp-source').textContent = u < 2 ? '' :
       'X ' + (clamp.overrides & ownPosition ? 'własne' : 'z U' + u) +
       ' · Docisk ' + (clamp.overrides & ownPressure ? 'własny' : 'z U' + u);
-    const issue = clampIssue(clamp);
+    const issue = clampIssue(clamp) || toolIssue(clamp);
     input.setAttribute('aria-invalid', String(Boolean(issue)));
     card.querySelector('small').textContent = issue;
   });
+  renderTool(u);
   const errors = clampErrors(recipes);
-  $('clampStorage').textContent = errors[0] || (recipes.some(hasClamps) ?
+  $('clampStorage').textContent = errors[0] || (recipes.some(l => l.clamps.some(hasTool)) ?
+    'Magnesy CSV · 34 kolumny ze stemplem i wierszami siłowników. Sprawdź zgodność z HMI.' : recipes.some(hasClamps) ?
     'Magnesy CSV · 25 kolumn. Dociski zajmują trzy ostatnie kolumny w wierszach A1–A5 ułożeń 2–10. Przed importem sprawdź zgodność z HMI.' :
     'Magnesy CSV · 22 kolumny. Po ustawieniu docisków eksport będzie zawierał 25 kolumn.');
 }

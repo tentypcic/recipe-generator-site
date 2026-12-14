@@ -331,3 +331,17 @@ main .files .picker-control:has(#magnetDXF:disabled) {
   #clampControls { grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); }
   main.wj-recipe .mode-strip .editor-tabs button { width:auto; flex:1 1 124px; }
 }
+#stampWorkspace:not([hidden]) { display:grid; grid-template-columns: 280px minmax(0,1fr); gap:18px; margin-top:14px; }
+#stampEditor { display:grid; align-content:start; gap:12px; padding:14px; border:1px solid var(--wj-line); border-radius:8px; }
+#stampEditor h3 { margin:0; }
+#stampEditor [aria-pressed=true], .clamp-edit[aria-pressed=true] { background:#185998; color:white; }
+.clamp-card:has(.clamp-edit[aria-pressed=true]) { box-shadow:inset 0 0 0 2px #185998; }
+.stampRows { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.stampRows label { display:flex; align-items:center; gap:6px; margin-top:8px; }
+.stampRows select { flex:1; min-width:0; }
+#stampEditor small { color:#40566c; }
+#stampEditor button { white-space:normal; }
+#stampEditor [hidden] { display:none; }
+#clampPlot { min-width:0; }
+#clampPlot #comparePlot { height:clamp(410px,50vh,720px); }
+@media(max-width:850px) { #stampWorkspace:not([hidden]) { grid-template-columns:1fr; } }
