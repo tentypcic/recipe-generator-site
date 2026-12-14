@@ -54,7 +54,22 @@ function renderTool(u) {
   if (!u) return;
   const c = recipes[u].clamps[stampBeam], t = c.tool || blankTool();
   if (!box.children.length) {
-    box.innerHTML = '<h3></h3><div class="tool-actions"><button id="pickX" type="button"></button><button type="button" id="stampUse"></button></div><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button>';
+    box.innerHTML = '<h3></h3><div class="tool-actions"><button id="pickX" type="button"></button><button type="button" id="stampUse"></button></div><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><button type="button" id="removeClamp">Usuń belkę</button>';
+    $('removeClamp').onclick = () => {
+      const u = stampLayout, i = stampBeam;
+      if (!u || !confirm('Usunąć belkę ' + (i+1) + ' z U' + (u+1) + '? Wyczyszczę X, docisk, stempel i pozycje siłowników. Zmiana obejmie też kolejne ułożenia w zakresie dziedziczonych pól.')) return;
+      picking = null;
+      const cleared = {x:'', enabled:false};
+      // An explicit empty setting must not inherit the previous beam again.
+      if (u > 1) {
+        cleared.overrides = ownPosition | ownPressure;
+        cleared.tool = {...blankTool(), mask:511};
+      }
+      recipes[u].clamps[i] = cleared;
+      syncClamps(recipes);
+      renderClamps(u);
+      renderBase();
+    };
     $('pickX').onclick = () => {
       picking = picking === null ? stampBeam : null;
       renderTool(stampLayout);
@@ -97,6 +112,8 @@ function renderTool(u) {
     }
   }
   box.querySelector('h3').textContent = 'Belka '+(stampBeam+1)+(c.x ? ' · X '+c.x+' mm' : '');
+  $('removeClamp').hidden = !(c.x || c.enabled || hasTool(c));
+  $('removeClamp').textContent = 'Usuń belkę ' + (stampBeam+1) + ' z U' + (u+1);
   $('pickX').textContent = picking === null ? 'Wskaż X na rysunku' : 'Anuluj wybór X';
   $('pickX').setAttribute('aria-pressed',String(picking !== null));
   $('stampUse').textContent = 'Stempel · '+(t.stamp?'Tak':'Nie');

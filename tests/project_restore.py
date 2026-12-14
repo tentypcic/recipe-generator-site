@@ -273,6 +273,19 @@ def exercise(page):
     expect(magnets.locator("#cylinderA1")).to_be_enabled()
     expect(magnets.locator("#cylinderA1")).to_have_value("0")
     magnets.click("#stampUse")
+    magnets.click("#removeClamp")
+    expect(magnets.locator("#clampX1")).to_have_value("")
+    expect(magnets.locator("#stampUse")).to_have_attribute("aria-pressed", "false")
+    expect(magnets.locator("#removeClamp")).to_be_hidden()
+    expect(magnets.locator("#comparePlot [data-beam='1']")).to_have_count(0)
+    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].x") == ""
+    assert magnets.evaluate("recipes[1].clamps[0].x") == "123,5"
+    assert magnets.evaluate("recipes[9].clamps[2].x") == "678.25"
+    layouts.nth(1).click()
+    magnets.click("#editBeam2")
+    magnets.select_option("#cylinderA1", "1")
+    magnets.click("#removeClamp")
+    assert magnets.evaluate("recipes.every(l=>!l.clamps[1].x && !hasTool(l.clamps[1]))")
     magnets.click("#tabMagnets")
     layouts.nth(1).click()
     page.click("#review")

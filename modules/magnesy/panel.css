@@ -371,3 +371,10 @@ html:not(.wj-preview-open) main.wj-recipe #clampPlot #comparePlot { height:clamp
   .clamp-sidebar { grid-template-columns:minmax(0,1fr); }
   #stampEditor .tool-actions { grid-template-columns:1fr; }
 }
+
+main.wj-recipe #clampPanel #stampEditor #removeClamp {
+  color:#a32e20; border-color:#e4bfb9; background:#fff8f6;
+}
+main.wj-recipe #clampPanel #stampEditor #removeClamp:hover {
+  background:#fce6e2; border-color:#b83222; box-shadow:none;
+}
