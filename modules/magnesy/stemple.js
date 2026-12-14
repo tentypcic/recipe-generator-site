@@ -48,13 +48,13 @@ function pickCylinderPoint(p) {
 }
 function renderTool(u) {
   const box = $('stampEditor');
-  $('stampWorkspace').hidden = !u;
+  box.hidden = !u;
   if (stampLayout !== u) picking = null;
   stampLayout = u;
   if (!u) return;
   const c = recipes[u].clamps[stampBeam], t = c.tool || blankTool();
   if (!box.children.length) {
-    box.innerHTML = '<h3></h3><button id="pickX" type="button"></button><button type="button" id="stampUse"></button><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><small>Po wskazaniu X przeciągnij suwak pod belką. Strzałki zmieniają X o 1 mm, z Shift o 10 mm. Linia przerywana oznacza wyłączony docisk.</small>';
+    box.innerHTML = '<h3></h3><div class="tool-actions"><button id="pickX" type="button"></button><button type="button" id="stampUse"></button></div><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button>';
     $('pickX').onclick = () => {
       picking = picking === null ? stampBeam : null;
       renderTool(stampLayout);
@@ -96,8 +96,8 @@ function renderTool(u) {
       box.querySelector('.stampRows').append(group);
     }
   }
-  box.querySelector('h3').textContent = 'Belka '+(stampBeam+1)+' · U'+(u+1)+(c.x ? ' · X '+c.x+' mm' : '');
-  $('pickX').textContent = picking === null ? 'Wskaż X na rysunku' : 'Kliknij na rysunku · Anuluj';
+  box.querySelector('h3').textContent = 'Belka '+(stampBeam+1)+(c.x ? ' · X '+c.x+' mm' : '');
+  $('pickX').textContent = picking === null ? 'Wskaż X na rysunku' : 'Anuluj wybór X';
   $('pickX').setAttribute('aria-pressed',String(picking !== null));
   $('stampUse').textContent = 'Stempel · '+(t.stamp?'Tak':'Nie');
   $('stampUse').setAttribute('aria-pressed',String(t.stamp));

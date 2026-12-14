@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css?v=suwak-1">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=belki-lista">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -59,16 +59,21 @@
       <input id="layout" type="hidden" value="0">
       <input id="side" type="hidden" value="A">
       <input id="beam" type="hidden" value="0">
-      <section id="clampPanel" class="panel" aria-labelledby="clampTitle" hidden>
-        <div class="clamp-heading">
-          <h2 id="clampTitle">Górne belki dociskowe</h2>
-          <span id="clampSummary" role="status"></span>
-        </div>
-        <p id="clampHelp"></p>
-        <div id="clampControls" role="group" aria-labelledby="clampTitle"></div>
-        <div id="stampWorkspace" hidden>
-          <div id="stampEditor"></div>
-          <div id="clampPlot"></div>
+      <section id="clampPanel" aria-labelledby="clampTitle" hidden>
+        <div id="stampWorkspace">
+          <aside class="clamp-sidebar">
+            <section class="panel clamp-list">
+              <div class="clamp-heading">
+                <h2 id="clampTitle">Belki dociskowe</h2>
+                <span id="clampSummary" role="status"></span>
+              </div>
+              <div class="clamp-columns" aria-hidden="true"><span>Belka</span><span>Pozycja X [mm]</span><span>Docisk</span></div>
+              <div id="clampControls" role="group" aria-labelledby="clampTitle"></div>
+              <p id="clampHelp"></p>
+            </section>
+            <section class="panel" id="stampEditor" hidden></section>
+          </aside>
+          <div class="panel" id="clampPlot"></div>
         </div>
         <p id="clampStorage"></p>
       </section>
@@ -160,7 +165,7 @@
               </div>
               <div id="compareHelp" class="preview-help" popover aria-label="Pomoc podglądu">
                 <strong>Obsługa podglądu</strong>
-                <p>W Porównaniu kliknij punkt, aby przełączyć magnes. Przeciągaj rysunek lub powiększaj go kółkiem. Blokada widoku wyłącza przesuwanie rysunku. Suwak belki nadal działa. „Dopasuj widok” centruje siatkę magnesów. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
+                <p>W Dociskach wybierz belkę i wskaż X. Suwak pod belką przesuwa ją w poziomie. Strzałki zmieniają X o 1 mm, z Shift o 10 mm. Linia przerywana oznacza wyłączony docisk. Kolejne ułożenia przejmują ustawienia do ich ręcznej zmiany.</p><p>W Porównaniu kliknij punkt, aby przełączyć magnes. Przeciągaj rysunek lub powiększaj go kółkiem. Blokada widoku wyłącza przesuwanie rysunku. Suwak belki nadal działa. „Dopasuj widok” centruje siatkę magnesów. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
                 <button type="button" popovertarget="compareHelp" popovertargetaction="hide">Zamknij</button>
               </div>
             </section>
@@ -230,8 +235,8 @@
     <script src="modules/magnesy/korekcje.js?v=piny-1"></script>
     <script src="modules/magnesy/format-csv.js?v=uklady-1"></script>
     <script src="modules/magnesy/projekt-dane.js?v=stamps1"></script>
-    <script src="modules/magnesy/dociski.js?v=suwak-1"></script>
-    <script src="modules/magnesy/stemple.js?v=centrum-1"></script>
+    <script src="modules/magnesy/dociski.js?v=belki-lista"></script>
+    <script src="modules/magnesy/stemple.js?v=belki-lista"></script>
     <script src="modules/magnesy/edytor.js?v=centrum-1"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/magnesy/projekt.js?v=live-grid"></script>

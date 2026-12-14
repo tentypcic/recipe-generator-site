@@ -92,10 +92,10 @@ function renderClamps(u) {
     for (let i = 0; i < 5; i++) {
       const card = document.createElement('div');
       card.className = 'clamp-card';
-      card.innerHTML = `<button class="clamp-edit" type="button" id="editBeam${i+1}">Belka ${i+1} · Siłowniki</button>
-        <label>Pozycja X [mm]<input id="clampX${i+1}" inputmode="decimal" maxlength="32"
-          aria-label="Pozycja X belki ${i+1} w mm" aria-describedby="clampError${i+1}" placeholder="X w mm"></label>
-        <button type="button" id="clampToggle${i+1}" aria-label="Docisk belki ${i+1}"></button>
+      card.innerHTML = `<button class="clamp-edit" type="button" id="editBeam${i+1}">${i+1}</button>
+        <label><input id="clampX${i+1}" inputmode="decimal" maxlength="32"
+          aria-label="Pozycja X belki ${i+1} w mm" aria-describedby="clampError${i+1}" placeholder="Brak"></label>
+        <button type="button" class="clamp-toggle" id="clampToggle${i+1}" aria-label="Docisk belki ${i+1}"></button>
         <span class="clamp-source"></span>
         <button type="button" class="clamp-reset" id="clampReset${i+1}">Przejmij z poprzedniego</button>
         <small id="clampError${i+1}"></small>`;
@@ -131,22 +131,23 @@ function renderClamps(u) {
   }
   const source = previousClampLayout(recipes,u);
   const row = recipes[u].clamps;
-  $('clampSummary').textContent = 'U' + (u+1) + ' · ' + (u ? 'Wybrano ' + row.filter(c => c.enabled).length + ' z 5' : 'Bez docisku');
-  $('clampHelp').textContent = u ? 'Kolejne ułożenia przejmują X i stan docisku. Zmiana każdego pola obowiązuje od tego ułożenia do następnej ręcznej zmiany tego pola.' :
+  $('clampSummary').textContent = 'U' + (u+1) + ' · ' + (u ? row.filter(c => c.enabled).length + ' z 5' : 'Bez docisku');
+  $('clampHelp').textContent = u ? '' :
     'U1 nie korzysta z docisków. Aby dodać kolejne ułożenie, ustaw w nim belki w zakładce Magnesy.';
   row.forEach((clamp, i) => {
     const card = controls.children[i], input = card.querySelector('input'), toggle = $('clampToggle'+(i+1));
     const edit = card.querySelector('.clamp-edit');
+    edit.setAttribute('aria-label','Wybierz belkę '+(i+1));
     edit.disabled = !u;
     edit.setAttribute('aria-pressed',String(!!u && stampBeam === i));
     if (input.value.trim() !== clamp.x) input.value = clamp.x;
     input.disabled = toggle.disabled = u === 0;
-    toggle.textContent = clamp.enabled ? 'Docisk włączony' : 'Docisk wyłączony';
+    toggle.textContent = clamp.enabled ? 'Tak' : 'Nie';
     toggle.setAttribute('aria-pressed', String(clamp.enabled));
     const reset = card.querySelector('.clamp-reset');
-    reset.hidden = !clamp.overrides;
-    reset.textContent = source ? 'Przejmij oba z U' + (source+1) : 'Wyczyść X i docisk';
-    card.querySelector('.clamp-source').textContent = !source ? '' :
+    reset.hidden = !clamp.overrides || stampBeam !== i;
+    reset.textContent = source ? 'Przejmij z U' + (source+1) : 'Wyczyść X i docisk';
+    card.querySelector('.clamp-source').textContent = !source || stampBeam !== i ? '' :
       'X ' + (clamp.overrides & ownPosition ? 'własne' : 'z U' + (source+1)) +
       ' · Docisk ' + (clamp.overrides & ownPressure ? 'własny' : 'z U' + (source+1));
     const issue = clampIssue(clamp) || toolIssue(clamp);
