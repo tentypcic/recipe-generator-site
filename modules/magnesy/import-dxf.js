@@ -370,12 +370,12 @@ function importMagnetDXF(text, name) {
   const split = keepGrid ? zones.split : halfSplit(grid.mr);
   const fullFixture = !ranges.length && cells.length === grid.mc * grid.mr && (grid.mc > 10 || split > 4 || grid.mr - split > 4);
   const result = fullFixture ? null : makeDxfRecipe(drawing, keepGrid ? points : grid.map, split);
-  const existing = recipes.some(l => ['A', 'B'].some(s => l[s].some(b => b.c) || Object.keys(l.slotPoints[s]).length));
+  const existing = recipes.some(hasClamps) || recipes.some(l => ['A', 'B'].some(s => l[s].some(b => b.c) || Object.keys(l.slotPoints[s]).length));
   const resetRecipe = Boolean(result) || !keepGrid;
   if (points.size && !keepGrid || existing && resetRecipe) {
     const changes = [];
     if (points.size && !keepGrid) changes.push('siatkę i podział A/B');
-    if (existing && resetRecipe) changes.push('wszystkie ułożenia wraz z korekcjami i blaszkami');
+    if (existing && resetRecipe) changes.push('wszystkie ułożenia wraz z korekcjami, blaszkami i dociskami');
     if (!confirm('Wczytać „' + name + '” i zastąpić ' + changes.join(' oraz ') + '?')) return false;
   }
   if (keepGrid && drawing.cross && points.get(key(1, 1)).some((v, i) => Math.abs(v - grid.map.get(key(1, 1))[i]) > 0.001)) {

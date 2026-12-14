@@ -7,6 +7,7 @@ function projectDataBase() {
     zoneSplit: zones.split,
     recipe: exportText(recipes.map(l => ({
       ...l,
+      clamps: emptyClamps(),
       slotPoints: {
         A: {},
         B: {}
@@ -61,6 +62,7 @@ function projectData() {
     ...project,
     version: 13,
     correctionOff: recipes.map(l => l.correctionOff || []),
+    upperClamps: recipes.map(l => l.clamps),
     plateOff: recipes.map(l => l.plateOff || [])
   };
 }
@@ -91,5 +93,6 @@ function parseProject(text) {
     if (!Array.isArray(p.plateOff) || p.plateOff.length !== 10) throw Error('Nieprawidłowe wyłączenia blaszek ułożeń.');
     p.plateOff.forEach((off, u) => result.data[u].plateOff = validateOff(off, result.data[u]));
   }
+  restoreClamps(result.data, p.upperClamps);
   return result;
 }

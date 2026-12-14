@@ -146,7 +146,36 @@ def exercise(page):
     magnets = tab("magnesy")
     magnets.locator("#grid button[data-magnet-point]").first.click()
     expect(magnets.locator("#export")).to_be_enabled()
-    magnets.locator("#layoutButtons button").nth(1).click()
+    assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 22
+    magnets.click("#tabClamps")
+    expect(magnets.locator("#magnetWorkspace")).to_be_hidden()
+    expect(magnets.locator("#clampToggle1")).to_be_disabled()
+    layouts = magnets.locator("#layoutButtons button")
+    layouts.nth(1).click()
+    magnets.click("#clampToggle1")
+    expect(magnets.locator("#export")).to_be_disabled()
+    assert magnets.evaluate("parseProject(JSON.stringify(collect())).data[1].clamps[0].enabled")
+    magnets.fill("#clampX1", "123,5")
+    magnets.fill("#clampX2", "50")
+    assert magnets.evaluate("parseRecipe(exportText())[1].clamps[1]") == {"x": "50", "enabled": False}
+    magnets.fill("#clampX5", "0")
+    magnets.click("#clampToggle5")
+    layouts.nth(9).click()
+    expect(magnets.locator("#clampX1")).to_have_value("")
+    magnets.fill("#clampX3", "678.25")
+    magnets.click("#clampToggle3")
+    csv = magnets.evaluate("exportText()").splitlines()
+    assert len(csv) == 201 and all(len(row.split(";")) == 25 for row in csv)
+    assert csv[21].endswith(";1;123,5;1") and csv[25].endswith(";5;0;1")
+    assert all(row.endswith(";0;0;0") for row in csv[1:21])
+    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[2]") == {"x": "678,25", "enabled": True}
+    assert magnets.evaluate("""() => {
+      try { parseRecipe(exportText().replace(';1;123,5;1', ';2;123,5;1')); }
+      catch { return true; }
+      return false;
+    }""")
+    magnets.click("#tabMagnets")
+    layouts.nth(1).click()
     page.click("#review")
     expect(page.locator("#packageRows")).to_contain_text("Różne widoki")
     expect(page.locator("#downloadPackage")).to_be_enabled()
@@ -190,6 +219,8 @@ def exercise(page):
         page.keyboard.press("Control+s")
     assert download.value.path().read_bytes() == project
     legacy = json.loads(project)
+    clamps = legacy["tabs"]["magnesy"]["content"].pop("upperClamps")
+    assert clamps[1][0] == {"enabled": True, "x": "123,5"}
     old = legacy["tabs"]["poszycie"]["content"]["layouts"][0]
     del old["correctedElements"], old["mixedElements"]
     old["points"][0]["slot"] = 9
@@ -198,6 +229,7 @@ def exercise(page):
         "buffer": json.dumps(legacy).encode(),
     })
     expect(page.locator("#notice")).to_contain_text("legacy.json")
+    assert not tab("magnesy").evaluate("recipes.some(hasClamps)")
     restored = tab("poszycie")
     expect(restored.locator("#segmentList")).to_contain_text("Różne ustawienia")
     assert restored.evaluate("Boolean(weldOutline().error)")
@@ -212,6 +244,7 @@ def exercise(page):
         if reload_page:
             page.reload()
             expect(page.locator("#save")).to_be_enabled()
+        assert tab("magnesy").evaluate("recipes.map(l => l.clamps)") == clamps
         for key, scale in (("piny", "v.s"), ("poszycie", "cam.z")):
             frame = tab(key)
             frame.wait_for_function("!fitPending")

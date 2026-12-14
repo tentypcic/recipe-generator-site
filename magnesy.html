@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=clamps">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -45,6 +45,7 @@
           <button id="tabMagnets" type="button" onclick="setEditorMode('magnets')">Magnesy</button>
           <button id="tabCorrections" type="button" onclick="setEditorMode('corrections')">Korekcje</button>
           <button id="tabPlates" type="button" onclick="setEditorMode('plates')">Blaszki</button>
+          <button type="button" id="tabClamps" onclick="setEditorMode('clamps')" aria-controls="clampPanel" aria-pressed="false">Dociski górne</button>
           <button type="button" id="tabCompare" aria-pressed="false">Porównanie</button>
         </nav>
         <section class="panel layout-picker">
@@ -57,7 +58,16 @@
       <input id="layout" type="hidden" value="0">
       <input id="side" type="hidden" value="A">
       <input id="beam" type="hidden" value="0">
-      <div class="layout">
+      <section id="clampPanel" class="panel" aria-labelledby="clampTitle" hidden>
+        <div class="clamp-heading">
+          <h2 id="clampTitle">Górne belki dociskowe</h2>
+          <span id="clampSummary" role="status"></span>
+        </div>
+        <p id="clampHelp"></p>
+        <div id="clampControls" role="group" aria-labelledby="clampTitle"></div>
+        <p id="clampStorage"></p>
+      </section>
+      <div class="layout" id="magnetWorkspace">
         <aside>
           <details class="panel side-settings">
             <summary>Strefy matrycy</summary>
@@ -186,7 +196,7 @@
           </section>
         </div>
       </div>
-      <p class="hint">Szczeliny należą do wybranego ułożenia i strony A/B. CSV zapisuje: NrSzczeliny, WartoscSzczeliny [mm] i PozycjaSzczeliny (numer wiersza). Maksymalnie 10 szczelin na stronę i ułożenie.</p>
+      <p class="hint" id="magnetHint">Szczeliny należą do wybranego ułożenia i strony A/B. CSV zapisuje: NrSzczeliny, WartoscSzczeliny [mm] i PozycjaSzczeliny (numer wiersza). Maksymalnie 10 szczelin na stronę i ułożenie.</p>
     </main>
     <dialog id="slotDialog" aria-labelledby="slotDialogTitle" style="width:min(420px,90vw);box-sizing:border-box;border:2px solid #d87500;border-radius:12px;padding:22px">
       <form onsubmit="saveSlotValue(event)">
@@ -208,13 +218,14 @@
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/siatka-csv.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
-    <script src="modules/magnesy/import-dxf.js"></script>
+    <script src="modules/magnesy/import-dxf.js?v=clamps"></script>
     <script src="modules/magnesy/porownanie.js"></script>
-    <script src="modules/magnesy/matryca.js?v=live-grid"></script>
+    <script src="modules/magnesy/matryca.js?v=clamps"></script>
     <script src="modules/magnesy/korekcje.js"></script>
-    <script src="modules/magnesy/format-csv.js"></script>
-    <script src="modules/magnesy/projekt-dane.js?v=live-grid"></script>
-    <script src="modules/magnesy/edytor.js?v=grid-center"></script>
+    <script src="modules/magnesy/format-csv.js?v=clamps"></script>
+    <script src="modules/magnesy/projekt-dane.js?v=clamps"></script>
+    <script src="modules/magnesy/dociski.js"></script>
+    <script src="modules/magnesy/edytor.js?v=clamps"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/magnesy/projekt.js?v=live-grid"></script>
   </body>

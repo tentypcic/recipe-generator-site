@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id),
 const empty = () => Array.from({
   length: 10
 }, () => ({
+  clamps: emptyClamps(),
   correctionOff: [],
   plateOff: [],
   slotPoints: {
@@ -275,9 +276,9 @@ function renderBase() {
       count = ['A', 'B'].reduce((sum, side) => sum + lay[side].reduce((n, b) => n + b.m.filter(Boolean).length, 0), 0);
     bt.textContent = String(i + 1);
     bt.type = 'button';
-    bt.className = i === +$('layout').value ? 'primary' : count || Object.keys(lay.slotPoints.A).length || Object.keys(lay.slotPoints.B).length ? 'has-data' : '';
+    bt.className = i === +$('layout').value ? 'primary' : hasClamps(lay) || count || Object.keys(lay.slotPoints.A).length || Object.keys(lay.slotPoints.B).length ? 'has-data' : '';
     bt.setAttribute('aria-pressed', String(i === +$('layout').value));
-    bt.title = 'Ułożenie ' + (i + 1) + ' · ' + count + ' punktów';
+    bt.title = 'Ułożenie ' + (i + 1) + ' · ' + count + ' punktów · dociski: ' + lay.clamps.filter(c => c.enabled).length;
     bt.onclick = () => {
       $('layout').value = i;
       render();
@@ -303,6 +304,7 @@ function renderBase() {
   draw();
 }
 function draw() {
+  if (editorMode === 'clamps') return;
   if (comparing) {
     renderComparison();
     return;
@@ -775,12 +777,15 @@ function render() {
       p
     })));
   if (!activeCorrection()) correctionSelection = null;
-  $('tabMagnets').className = editorMode === 'magnets' ? 'primary' : '';
-  $('tabCorrections').className = editorMode === 'corrections' ? 'primary' : '';
-  $('tabPlates').className = editorMode === 'plates' ? 'primary' : '';
-  $('tabMagnets').setAttribute('aria-pressed', String(editorMode === 'magnets'));
-  $('tabCorrections').setAttribute('aria-pressed', String(editorMode === 'corrections'));
-  $('tabPlates').setAttribute('aria-pressed', String(editorMode === 'plates'));
+  for (const [tab, mode] of [['tabMagnets','magnets'], ['tabCorrections','corrections'],
+    ['tabPlates','plates'], ['tabClamps','clamps']]) {
+    const selected = !comparing && editorMode === mode;
+    $(tab).classList.toggle('primary', selected);
+    $(tab).setAttribute('aria-pressed', String(selected));
+  }
+  $('magnetWorkspace').hidden = $('magnetHint').hidden = editorMode === 'clamps';
+  $('clampPanel').hidden = editorMode !== 'clamps';
+  if (editorMode === 'clamps') renderClamps(u);
   const sourceSlots = slotsForLayout(u);
   $('correctionSource').textContent = (outline.correctionSlots ? 'Poszycie · Korekcja = Tak' : 'Szczeliny z recepty') + ' · Ułożenie ' + (u + 1) + ' · ' + (sourceSlots.map(s => 'S' + s.number + ' (X ' + csvReal(s.x) + ' mm' + (s.after < 1 ? ' — poza siatką' : '') + ')').join(', ') || 'brak szczelin');
   $('correctionTools').hidden = editorMode !== 'corrections';
@@ -828,7 +833,7 @@ $('sortMagnets').onclick = () => {
   $('clickStatus').className = 'status';
 };
 $('clearLayout').onclick = () => {
-  if (confirm('Wyzerować obie strony wybranego ułożenia?')) {
+  if (confirm('Wyzerować obie strony i dociski wybranego ułożenia?')) {
     recipes[+$('layout').value] = empty()[0];
     render();
   }
@@ -836,7 +841,7 @@ $('clearLayout').onclick = () => {
 $('magnetDXF').onchange = () => openFile($('magnetDXF'), importMagnetDXF);
 $('recipeFile').onchange = () => openFile($('recipeFile'), (t, n) => {
   const data = parseRecipe(t);
-  if (!confirm('Zastąpić wszystkie ułożenia receptą z pliku?')) return false;
+  if (!confirm('Zastąpić wszystkie ułożenia wraz z dociskami receptą z pliku?')) return false;
   recipes = data;
   generatorNaming.imported(n.replace(/\.csv$/i, ''));
   render();
@@ -852,7 +857,7 @@ $('halfZones').onclick = () => {
   applyZones(halfSplit(maxR));
 };
 window.addEventListener('beforeunload', e => {
-  if (recipes.some(l => ['A', 'B'].some(s => l[s].some(b => b.c) || Object.keys(l.slotPoints[s]).length))) {
+  if (recipes.some(hasClamps) || recipes.some(l => ['A', 'B'].some(s => l[s].some(b => b.c) || Object.keys(l.slotPoints[s]).length))) {
     e.preventDefault();
     e.returnValue = '';
   }

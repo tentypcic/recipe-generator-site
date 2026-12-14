@@ -125,6 +125,7 @@ function correctionBeamColumns(lay, correction) {
 }
 function errors(data = recipes) {
   const e = zoneErrors(zones);
+  e.push(...clampErrors(data));
   if (outlinePending) e.push('Trwa pobieranie szczelin z zakładki „Poszycie”.');
   if (outline.error) e.push(outline.error);
   if (!points.size) e.push('Ustaw siatkę w zakładce Przyrząd, aby sprawdzić przypisania i wyeksportować receptę.');
