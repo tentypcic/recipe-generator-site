@@ -83,12 +83,12 @@ function renderComparison() {
   const paths = [];
   for (const path of outline.paths) {
     paths.push(path.map((p, i) => {
-      bound(p);
+      if (!points.size) bound(p);
       return (i ? 'L' : 'M') + p[0] + ' ' + -p[1];
     }).join(' '));
   }
   for (const p of points.values()) bound(p);
-  for (const pin of pinOverlay.pins) bound([pin.x, pin.y]);
+  if (!points.size) for (const pin of pinOverlay.pins) bound([pin.x, pin.y]);
   svg.replaceChildren();
   if (!Number.isFinite(minX)) {
     view = null;
@@ -105,6 +105,14 @@ function renderComparison() {
   }
   let pitch = Math.min(gridPitch(columns.values()), gridPitch(rows.values()));
   if (!Number.isFinite(pitch)) pitch = Math.max(width, height) / 12;
+  const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+  // Include nearby sheet edges for labels, but keep remote DXF references out of the fit.
+  if (points.size) {
+    const limitX = width/2 + 3*pitch, limitY = height/2 + 3*pitch;
+    for (const path of outline.paths) for (const p of path) {
+      if (Math.abs(p[0]-centerX) <= limitX && Math.abs(-p[1]-centerY) <= limitY) bound(p);
+    }
+  }
   const size = pitch * 0.40;
   // All dimensions below are in drawing units so labels follow the same SVG transform as the sheet.
   const columnDigits = String(columns.size).length;
@@ -114,7 +122,9 @@ function renderComparison() {
     labelRight = maxX + labelGap;
   if (!view) {
     const margin = Math.max(size, labelSize) * 1.3;
-    view = [minX - margin, labelTop - margin, width + labelGap + 2 * margin, height + labelGap + 2 * margin + pitch*3.1];
+    const halfWidth = Math.max(centerX-minX, labelRight-centerX) + margin;
+    const halfHeight = Math.max(centerY-labelTop + margin, maxY-centerY + 3.85*pitch);
+    view = [centerX-halfWidth, centerY-halfHeight, 2*halfWidth, 2*halfHeight];
   }
   svg.setAttribute('viewBox', view.join(' '));
   const axisLabels = svgNode('g', {
@@ -255,4 +265,5 @@ function zoomComparison(factor, anchor) {
   };
   view = [p.x + (view[0] - p.x) * factor, p.y + (view[1] - p.y) * factor, view[2] * factor, view[3] * factor];
   svg.setAttribute('viewBox', view.join(' '));
+  positionSlider();
 }

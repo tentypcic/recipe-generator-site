@@ -123,8 +123,9 @@ function beamSlider(group, x, y, pitch, left, right, i) {
   const unit = Math.max(pitch, 20 / (svg.getScreenCTM()?.a || 1));
   const track = svgNode('line',{x1:min,x2:max,y1:y,y2:y,stroke:'#9baec5',
     'stroke-width':3,'vector-effect':'non-scaling-stroke','stroke-linecap':'round'});
+  track.id = 'beamTrack';
   group.before(track);
-  const handle = svgNode('g',{id:'beamSlider',role:'slider',tabindex:0,
+  const handle = svgNode('g',{id:'beamSlider','data-home-y':y,'data-x':x,role:'slider',tabindex:0,
     'aria-label':'Pozycja X belki '+(i+1)+' w mm','aria-valuemin':min,'aria-valuemax':max,
     'aria-valuenow':x,'pointer-events':'all',transform:'translate('+x+' '+y+') scale('+unit+')'});
   handle.style.cursor = 'ew-resize';
@@ -217,4 +218,18 @@ function drawCylinders(top,bottom,pitch,left,right) {
     });
   });
   svg.append(layer);
+  positionSlider();
+}
+
+// Keep the grip usable when zooming crops the bottom of the fixture.
+function positionSlider() {
+  const grip = $('beamSlider'), track = $('beamTrack');
+  if (!grip || !track || !view || !svg.clientHeight) return;
+  const scale = svg.getScreenCTM()?.a;
+  if (!scale) return;
+  const bottom = view[1] + view[3]/2 + (svg.clientHeight/2 - 18)/scale;
+  const y = Math.min(Number(grip.dataset.homeY),bottom);
+  grip.setAttribute('transform','translate('+grip.dataset.x+' '+y+') scale('+(22/scale)+')');
+  track.setAttribute('y1',y);
+  track.setAttribute('y2',y);
 }

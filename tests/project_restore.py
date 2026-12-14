@@ -219,6 +219,26 @@ def exercise(page):
     magnets.click("#editBeam1")
     slider = magnets.locator("#beamSlider")
     expect(slider).to_be_visible()
+    magnets.click("#compareFit")
+    assert magnets.evaluate("""() => {
+        const pts = Array.from(points.values());
+        const x = pts.map(p=>p[0]), y = pts.map(p=>-p[1]);
+        return Math.abs(2*view[0]+view[2]-Math.min(...x)-Math.max(...x)) < 1e-6 &&
+          Math.abs(2*view[1]+view[3]-Math.min(...y)-Math.max(...y)) < 1e-6;
+    }""")
+    plot = magnets.locator("#comparePlot")
+    plot.scroll_into_view_if_needed()
+    for locked in (True, False):
+        magnets.click("#compareLock")
+        expect(magnets.locator("#compareLock")).to_have_attribute("aria-pressed", str(locked).lower())
+        box = plot.bounding_box()
+        before = magnets.evaluate("view.slice()")
+        page.mouse.move(box["x"]+40, box["y"]+40)
+        page.mouse.down()
+        page.mouse.move(box["x"]+100, box["y"]+70, steps=4)
+        page.mouse.up()
+        assert (magnets.evaluate("view.slice()") == before) == locked
+    magnets.click("#compareFit")
     original_x = magnets.evaluate("parseNumber(recipes[9].clamps[0].x)")
     slider.press("ArrowLeft")
     assert magnets.evaluate("parseNumber(recipes[9].clamps[0].x)") == original_x - 1

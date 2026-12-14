@@ -135,6 +135,7 @@
                 <div class="compare-tools preview-tools" role="group" aria-label="Narzędzia podglądu">
                   <button type="button" class="preview-help-button" popovertarget="compareHelp">Pomoc</button>
                   <button type="button" id="compareFit">Dopasuj widok</button>
+                  <button type="button" id="compareLock" aria-pressed="false" aria-controls="comparePlot">Zablokuj widok</button>
                   <button type="button" id="compareZoomIn" aria-label="Powiększ widok">+</button>
                   <button type="button" id="compareZoomOut" aria-label="Pomniejsz widok">−</button>
                   <button type="button" data-coordinates>Ukryj współrzędne</button>
@@ -159,7 +160,7 @@
               </div>
               <div id="compareHelp" class="preview-help" popover aria-label="Pomoc podglądu">
                 <strong>Obsługa podglądu</strong>
-                <p>Kliknij punkt, aby przełączyć magnes. Przeciągnij, aby przesunąć widok. Powiększaj kółkiem. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
+                <p>W Porównaniu kliknij punkt, aby przełączyć magnes. Przeciągaj rysunek lub powiększaj go kółkiem. Blokada widoku wyłącza przesuwanie rysunku. Suwak belki nadal działa. „Dopasuj widok” centruje siatkę magnesów. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
                 <button type="button" popovertarget="compareHelp" popovertargetaction="hide">Zamknij</button>
               </div>
             </section>
@@ -224,14 +225,14 @@
     <script src="shared/siatka-csv.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/magnesy/import-dxf.js?v=stamps1"></script>
-    <script src="modules/magnesy/porownanie.js?v=suwak-1"></script>
+    <script src="modules/magnesy/porownanie.js?v=centrum-1"></script>
     <script src="modules/magnesy/matryca.js?v=piny-1"></script>
     <script src="modules/magnesy/korekcje.js?v=piny-1"></script>
     <script src="modules/magnesy/format-csv.js?v=uklady-1"></script>
     <script src="modules/magnesy/projekt-dane.js?v=stamps1"></script>
     <script src="modules/magnesy/dociski.js?v=suwak-1"></script>
-    <script src="modules/magnesy/stemple.js?v=suwak-1"></script>
-    <script src="modules/magnesy/edytor.js?v=piny-1"></script>
+    <script src="modules/magnesy/stemple.js?v=centrum-1"></script>
+    <script src="modules/magnesy/edytor.js?v=centrum-1"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/magnesy/projekt.js?v=live-grid"></script>
   </body>

@@ -224,10 +224,17 @@ $('compareZoomOut').onclick = () => zoomComparison(1.25);
 svg.addEventListener('wheel', event => {
   if (!view) return;
   event.preventDefault();
-  zoomComparison(event.deltaY < 0 ? 0.8 : 1.25, localPoint(event));
+  zoomComparison(event.deltaY < 0 ? 0.8 : 1.25, viewLocked ? null : localPoint(event));
 }, {
   passive: false
 });
+let viewLocked = false;
+$('compareLock').onclick = () => {
+  viewLocked = !viewLocked;
+  $('compareLock').setAttribute('aria-pressed',String(viewLocked));
+  $('compareLock').textContent = viewLocked ? 'Odblokuj widok' : 'Zablokuj widok';
+  $('compareLock').classList.toggle('primary',viewLocked);
+};
 svg.onpointerdown = e => {
   if (!view || e.button !== 0) return;
   drag = {
@@ -243,11 +250,12 @@ svg.onpointerdown = e => {
 svg.onpointermove = e => {
   if (!drag || drag.id !== e.pointerId) return;
   if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 3) drag.moved = true;
-  if (!drag.moved) return;
+  if (!drag.moved || viewLocked) return;
   const p = localPoint(e);
   view[0] += drag.start.x - p.x;
   view[1] += drag.start.y - p.y;
   svg.setAttribute('viewBox', view.join(' '));
+  positionSlider();
 };
 svg.onpointerup = e => {
   if (!drag || drag.id !== e.pointerId) return;
