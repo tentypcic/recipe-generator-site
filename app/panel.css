@@ -339,7 +339,7 @@ body.busy #workspace {
 
 #review { color:#175b9e; font-weight:600; background:#edf5fd; }
 #packageDialog {
-  width:min(600px, calc(100vw - 24px));
+  width:min(680px, calc(100vw - 24px));
   border:1px solid #c9d6e2;
   color:inherit;
   border-radius:12px;
@@ -347,7 +347,14 @@ body.busy #workspace {
   box-shadow:0 12px 44px #19334b40;
 }
 #packageDialog::backdrop { background:#102a4366; }
-#packageDialog p { color:#465f77; margin:10px 0 16px; }
+#packageTitle { margin:0 0 8px; font-size:20px; }
+.package-file { display:flex; flex-wrap:wrap; gap:4px 16px; justify-content:space-between; color:#465f77; }
+#packageName { overflow-wrap:anywhere; color:#175b9e; }
+#packageResult { margin:14px 0 8px; padding:9px 12px; border-radius:6px; font-weight:600; }
+#packageResult[data-state="ok"], #packageRows b { background:#e5f6ef; color:#08604a; }
+#packageResult[data-state="error"], #packageRows [data-state="error"] b { background:#fff0ee; color:#972c28; }
+#packageResult[data-state="warning"], #packageRows [data-state="warning"] b { background:#fff4db; color:#785000; }
+.package-note { color:#465f77; font-size:13px; margin:0 0 16px; padding-top:10px; border-top:1px solid #dce5ef; }
 #packageRows a {
   display:grid;
   grid-template-columns:6em minmax(0, 1fr) auto;
@@ -360,9 +367,13 @@ body.busy #workspace {
 }
 #packageRows a:hover { background:#f3f8fd; }
 #packageRows span { overflow-wrap:anywhere; font-size:13px; }
-#packageRows b { color:#00745b; font-size:13px; }
-#packageRows [data-state="error"] b { color:#aa302c; }
-#packageRows [data-state="warning"] b { color:#865000; }
+#packageRows b { padding:4px 8px; border-radius:5px; font-size:13px; text-align:center; min-width:90px; }
+#packageRows small { display:block; font-size:13px; white-space:pre-line; }
+#packageCompare { color:#465f77; margin:10px 0; font-size:13px; overflow-wrap:anywhere; }
+#packageRows .changed { color:#175b9e; font-weight:600; }
+#packageRows .unchanged { color:#526579; }
+#packageRows .error { color:#972c28; }
+#packageRows .warning { color:#785000; }
 #packageDialog .dialog-actions { justify-content:space-between; }
 #downloadPackage { background:#175b9e; color:white; border-color:#175b9e; }
 #downloadPackage:disabled { background:#e4ebf2; color:#526579; border-color:#dbe4ed; cursor:not-allowed; }

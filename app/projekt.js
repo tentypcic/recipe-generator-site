@@ -47,9 +47,12 @@ $('save').onclick = () => perform(async () => {
   const file = projectFile(train, skin, tabs);
   downloadFile(file.name, new Blob([file.text], {type: 'application/json'}));
 });
+function projectName(train, skin) {
+  return [train, skin, 'projekt'].filter(Boolean).join('-').replace(/[<>:"/\\|?*]/g, '_') + '.json';
+}
 function projectFile(train, skin, tabs) {
   const project = {format: 'WJATECH', version: 1, train, skin, page: current(), tabs};
-  const name = [train, skin, 'projekt'].filter(Boolean).join('-').replace(/[<>:"/\\|?*]/g, '_') + '.json';
+  const name = projectName(train, skin);
   return {name, text: JSON.stringify(project, null, 2)};
 }
 function downloadFile(name, blob) {
@@ -81,6 +84,7 @@ $('file').onchange = () => perform(async () => {
   }
   Object.values(frames).forEach(f => f.remove());
   frames = next;
+  window.dispatchEvent(new Event('wj-project-replaced'));
   restoreIssues.clear();
   $('train').value = p.train;
   $('skin').value = p.skin;
@@ -118,6 +122,7 @@ async function resetProject() {
     if (draftDB) draftStatus('Nowy projekt');
     const previous = frames;
     frames = {};
+    window.dispatchEvent(new Event('wj-project-replaced'));
     for (const frame of Object.values(previous)) frame.remove();
     delete $('workspace').dataset.preview;
     $('train').value = '';

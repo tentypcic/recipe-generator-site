@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Generator Receptur | WJATECH</title>
     <link rel="icon" href="shared/logo.png">
-    <link rel="stylesheet" href="app/panel.css?v=ux2-4">
+    <link rel="stylesheet" href="app/panel.css?v=ux2-5">
     <link rel="stylesheet" href="app/intro.css?v=train-logo-1">
-    <script defer src="app/panel.js?v=ux2-4"></script>
-    <script defer src="app/projekt.js?v=ux2-4"></script>
+    <script defer src="app/panel.js?v=ux2-5"></script>
+    <script defer src="app/projekt.js?v=ux2-5"></script>
     <script defer src="app/zip.js"></script>
-    <script defer src="app/pakiet.js?v=ux2-4"></script>
+    <script defer src="app/pakiet.js?v=ux2-5"></script>
   </head>
   <body>
     <template id="introTemplate">
@@ -62,9 +62,14 @@
     </div>
     <dialog id="packageDialog" aria-labelledby="packageTitle">
       <h2 id="packageTitle">Kontrola przed eksportem</h2>
-      <p>Pakiet zawiera projekt JSON i cztery główne pliki CSV. Programy LS i dane punktów robota pobierzesz osobno w Poszyciu.</p>
-      <div id="packageRows"></div>
+      <div class="package-file">
+        <strong id="packageName"></strong>
+        <span>4 pliki CSV + projekt JSON</span>
+      </div>
       <p id="packageResult" role="status"></p>
+      <p id="packageCompare" hidden></p>
+      <div id="packageRows"></div>
+      <p class="package-note">Programy LS i punkty robota pobierz osobno w zakładce „Poszycie”.</p>
       <div class="dialog-actions">
         <button id="closePackage" autofocus>Wróć do projektu</button>
         <button id="downloadPackage" disabled>Pobierz ZIP</button>

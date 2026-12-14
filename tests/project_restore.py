@@ -50,6 +50,7 @@ def exercise(page):
     expect(page.locator("#title")).to_have_text("Generator Receptur")
     page.click("#review")
     expect(page.locator("#packageRows [data-state=error]")).to_have_count(4)
+    expect(page.locator("#packageResult")).to_contain_text("4 pliki do poprawy")
     expect(page.locator("#downloadPackage")).to_be_disabled()
     page.click("#closePackage")
     tab("magnesy").click("#openGrid")
@@ -372,6 +373,7 @@ def exercise(page):
     layouts.nth(1).click()
     page.click("#review")
     expect(page.locator("#packageRows")).to_contain_text("Różne widoki")
+    expect(page.locator("#packageResult")).to_contain_text("Uwagi nie blokują pobrania")
     expect(page.locator("#downloadPackage")).to_be_enabled()
     page.click("#closePackage")
     magnets.locator("#layoutButtons button").first.click()
@@ -384,9 +386,17 @@ def exercise(page):
         expect(page.locator("#downloadPackage")).to_be_disabled()
         page.click("#closePackage")
         magnets.evaluate(f"{field} = window.oldValue")
+    magnets.evaluate("window.originalPair=[gridText,outline.correctionSlots];gridText='';outline.correctionSlots=[]")
+    page.click("#review")
+    for hint in ("Siatka różni się", "Zmieniono szczeliny"):
+        expect(page.locator("#packageRows")).to_contain_text(hint)
+    expect(page.locator("#downloadPackage")).to_be_disabled()
+    page.click("#closePackage")
+    magnets.evaluate("[gridText,outline.correctionSlots]=window.originalPair")
     magnets.fill("#name", "ŁÓDŹ-PINY")
     page.click("#review")
     expect(page.locator("#packageRows")).to_contain_text("Powtórzona nazwa")
+    expect(page.locator("#packageRows [data-state=error]")).to_have_count(2)
     expect(page.locator("#downloadPackage")).to_be_disabled()
     page.click("#closePackage")
     magnets.fill("#name", "Łódź-magnesy")
@@ -399,8 +409,10 @@ def exercise(page):
         exports[file.value.suggested_filename] = file.value.path().read_bytes()
     page.click("#review")
     expect(page.locator("#downloadPackage")).to_be_enabled()
+    expect(page.locator("#packageName")).to_have_text("Łódź-projekt.zip")
     with page.expect_download() as package:
         page.click("#downloadPackage")
+    assert package.value.suggested_filename == "Łódź-projekt.zip"
     with ZipFile(package.value.path()) as archive:
         assert archive.testzip() is None
         assert len(archive.namelist()) == 5
@@ -412,6 +424,16 @@ def exercise(page):
     with page.expect_download() as download:
         page.keyboard.press("Control+s")
     assert download.value.path().read_bytes() == project
+    page.click("#review")
+    expect(page.locator("#packageRows .unchanged")).to_have_count(4)
+    page.click("#closePackage")
+    magnets.fill("#name", "Łódź-magnesy-v2")
+    tab("piny").click("#all")
+    page.click("#review")
+    expect(page.locator("#packageCompare")).to_contain_text("Łódź-projekt.zip")
+    expect(page.locator("#packageRows .changed")).to_have_text(["Zmieniono dane", "Zmieniono nazwę"])
+    expect(page.locator("#packageRows .unchanged")).to_have_count(2)
+    page.click("#closePackage")
     legacy = json.loads(project)
     clamps = legacy["tabs"]["magnesy"]["content"].pop("upperClamps")
     assert clamps[1][0] == {"enabled": True, "x": "123,5"}
@@ -434,6 +456,10 @@ def exercise(page):
     expect(page.locator("#notice")).not_to_contain_text("legacy.json")
     expect(page.locator("#notice")).to_contain_text("Wczytano projekt")
 
+    page.click("#review")
+    expect(page.locator("#packageCompare")).to_be_hidden()
+    expect(page.locator("#packageRows .changed")).to_have_count(0)
+    page.click("#closePackage")
     for reload_page in (False, True):
         if reload_page:
             page.reload()
