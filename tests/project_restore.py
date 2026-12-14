@@ -24,6 +24,14 @@ def exercise(page):
         header = page.locator("header").bounding_box()
         assert logo["height"] == expected and header["height"] == expected + 14, (width, logo, header)
         assert abs(logo["width"] / logo["height"] - 0.75) < 0.01
+        bar = page.locator(".bar").bounding_box()
+        assert bar["height"] == (50 if width >= 1920 else 46)
+        for link in page.locator("nav a").all():
+            assert link.bounding_box()["height"] == bar["height"] - 1
+        for control in page.locator(".project button, .names input").all():
+            rect = control.bounding_box()
+            assert rect["height"] == 35
+            assert abs(rect["y"] + rect["height"]/2 - bar["y"] - (bar["height"]-1)/2) < 1
     page.set_viewport_size(original_viewport)
 
     def tab(key):
