@@ -3,7 +3,15 @@
 function emptyClamps() {
   return Array.from({length: 5}, () => ({enabled: false, x: ''}));
 }
+function hasMagnetBeams(layout) {
+  return ['A','B'].some(side => layout[side].some(b => b.c > 0));
+}
+function previousClampLayout(data, u) {
+  for (let i = u - 1; i > 0; i--) if (hasMagnetBeams(data[i])) return i;
+  return 0;
+}
 function hasClamps(layout) {
+  if (!hasMagnetBeams(layout)) return false;
   return layout.clamps.some(c => c.enabled || c.x !== '' || hasTool(c));
 }
 function clampIssue(clamp) {
@@ -18,7 +26,7 @@ function clampIssue(clamp) {
 }
 function clampErrors(data) {
   const issues = [];
-  data.forEach((layout, u) => layout.clamps.forEach((clamp, i) => {
+  data.forEach((layout, u) => hasMagnetBeams(layout) && layout.clamps.forEach((clamp, i) => {
     const issue = clampIssue(clamp) || toolIssue(clamp);
     if (issue) issues.push('U' + (u+1) + ' · Docisk ' + (i+1) + ' · ' + issue);
   }));
@@ -27,9 +35,21 @@ function clampErrors(data) {
 // Only overridden fields stop propagation. Keep concrete values for CSV and older readers.
 const ownPosition = 1, ownPressure = 2;
 function syncClamps(data, importing = false) {
-  for (let u = 2; u < data.length; u++) {
+  for (let u = 1; u < data.length; u++) {
+    if (!hasMagnetBeams(data[u])) {
+      // Keep manually edited fields in JSON, but drop stale inherited snapshots.
+      if (u > 1) data[u].clamps.forEach(c => {
+        if (!(c.overrides & ownPosition)) c.x = '';
+        if (!(c.overrides & ownPressure)) c.enabled = false;
+        if (!c.tool?.mask) delete c.tool;
+        else inheritTool(c, {}, false);
+      });
+      continue;
+    }
+    if (u === 1) continue;
+    const source = previousClampLayout(data, u);
     data[u].clamps.forEach((c, i) => {
-      const prev = data[u-1].clamps[i];
+      const prev = data[source].clamps[i];
       if (importing) {
         // CSV and older JSON contain snapshots. Never change their stored values.
         const differences = (c.x !== prev.x ? ownPosition : 0) |
@@ -106,10 +126,11 @@ function renderClamps(u) {
       input.oninput = reset.onclick = toggle.onclick = change;
     }
   }
+  const source = previousClampLayout(recipes,u);
   const row = recipes[u].clamps;
   $('clampSummary').textContent = 'U' + (u+1) + ' · ' + (u ? 'Wybrano ' + row.filter(c => c.enabled).length + ' z 5' : 'Bez docisku');
   $('clampHelp').textContent = u ? 'Kolejne ułożenia przejmują X i stan docisku. Zmiana każdego pola obowiązuje od tego ułożenia do następnej ręcznej zmiany tego pola.' :
-    'Pierwsze ułożenie nie korzysta z docisków. Wybierz ułożenie od 2 do 10.';
+    'U1 nie korzysta z docisków. Aby dodać kolejne ułożenie, ustaw w nim belki w zakładce Magnesy.';
   row.forEach((clamp, i) => {
     const card = controls.children[i], input = card.querySelector('input'), toggle = $('clampToggle'+(i+1));
     const edit = card.querySelector('.clamp-edit');
@@ -121,17 +142,17 @@ function renderClamps(u) {
     toggle.setAttribute('aria-pressed', String(clamp.enabled));
     const reset = card.querySelector('.clamp-reset');
     reset.hidden = !clamp.overrides;
-    reset.textContent = 'Przejmij oba z U' + u;
-    card.querySelector('.clamp-source').textContent = u < 2 ? '' :
-      'X ' + (clamp.overrides & ownPosition ? 'własne' : 'z U' + u) +
-      ' · Docisk ' + (clamp.overrides & ownPressure ? 'własny' : 'z U' + u);
+    reset.textContent = source ? 'Przejmij oba z U' + (source+1) : 'Wyczyść X i docisk';
+    card.querySelector('.clamp-source').textContent = !source ? '' :
+      'X ' + (clamp.overrides & ownPosition ? 'własne' : 'z U' + (source+1)) +
+      ' · Docisk ' + (clamp.overrides & ownPressure ? 'własny' : 'z U' + (source+1));
     const issue = clampIssue(clamp) || toolIssue(clamp);
     input.setAttribute('aria-invalid', String(Boolean(issue)));
     card.querySelector('small').textContent = issue;
   });
   renderTool(u);
   const errors = clampErrors(recipes);
-  $('clampStorage').textContent = errors[0] || (recipes.some(l => l.clamps.some(hasTool)) ?
+  $('clampStorage').textContent = errors[0] || (recipes.some(l => hasMagnetBeams(l) && l.clamps.some(hasTool)) ?
     'Magnesy CSV · 34 kolumny ze stemplem i wierszami siłowników. Sprawdź zgodność z HMI.' : recipes.some(hasClamps) ?
     'Magnesy CSV · 25 kolumn. Dociski zajmują trzy ostatnie kolumny w wierszach A1–A5 ułożeń 2–10. Przed importem sprawdź zgodność z HMI.' :
     'Magnesy CSV · 22 kolumny. Po ustawieniu docisków eksport będzie zawierał 25 kolumn.');

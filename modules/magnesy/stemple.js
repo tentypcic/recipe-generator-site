@@ -91,6 +91,8 @@ function renderTool(u) {
   $('pickX').setAttribute('aria-pressed',String(picking !== null));
   $('stampUse').textContent = 'Stempel · '+(t.stamp?'Tak':'Nie');
   $('stampUse').setAttribute('aria-pressed',String(t.stamp));
+  const source = previousClampLayout(recipes,u);
+  $("toolReset").textContent = source ? "Przejmij stempel i wiersze z U"+(source+1) : "Wyczyść stempel i wiersze";
   $('toolReset').hidden = !t.mask || u < 2;
   stampNames.forEach((name,i) => {
     const select = $('cylinder'+name);
@@ -105,7 +107,7 @@ function renderTool(u) {
 }
 function drawCylinders(top,bottom,pitch) {
   const u = Number($('layout').value);
-  if (!u) return;
+  if (!u || !hasMagnetBeams(recipes[u])) return;
   const g = svgNode('g', {'pointer-events':'none','data-clamps':u+1});
   recipes[u].clamps.forEach((c,i) => {
     if (!c.x || clampIssue(c)) return;
@@ -126,7 +128,6 @@ function drawCylinders(top,bottom,pitch) {
       const y = -points.get(key(1,s))[1];
       g.append(svgNode('circle',{cx:x,cy:y,r:pitch*.28,fill:c.enabled?'#007460':'white',
         stroke:color,'stroke-width':pitch*.08,'data-stamp':stampNames[j]}));
-      label(stampNames[j],y+pitch*.2,(j<4?-1:1)*pitch*.85);
     });
   });
   svg.append(g);

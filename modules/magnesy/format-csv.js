@@ -222,7 +222,7 @@ function parseRecipe(text) {
   return normalizeRecipeMagnets(parseRecipeInput(text));
 }
 function exportText(data = recipes) {
-  const tools = data.some(l => l.clamps.some(hasTool));
+  const tools = data.some(l => hasMagnetBeams(l) && l.clamps.some(hasTool));
   const extended = data.some(hasClamps);
   const issues = clampErrors(data);
   if (issues.length) throw Error(issues[0]);
@@ -236,7 +236,7 @@ function exportText(data = recipes) {
     r.push(csvReal(x));
     if (extended) {
       // A1–A5 are storage slots only. Upper clamps belong to the whole layout.
-      const beam = Number(r[2]), clamp = u && r[1] === 'A' ? data[u].clamps[beam - 1] : null;
+      const beam = Number(r[2]), clamp = u && hasMagnetBeams(data[u]) && r[1] === 'A' ? data[u].clamps[beam - 1] : null;
       if (clamp && clamp.x !== '') r.push(beam, csvReal(parseNumber(clamp.x)), Number(clamp.enabled));
       else r.push(0, 0, 0);
       if (tools) {

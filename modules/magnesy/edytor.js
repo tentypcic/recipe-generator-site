@@ -276,13 +276,14 @@ function renderBase() {
   $('editTitle').textContent = 'Ułożenie ' + (+$('layout').value + 1);
   $('layoutButtons').replaceChildren();
   recipes.forEach((lay, i) => {
+    if (editorMode === 'clamps' && i && !hasMagnetBeams(lay)) return;
     const bt = document.createElement('button'),
       count = ['A', 'B'].reduce((sum, side) => sum + lay[side].reduce((n, b) => n + b.m.filter(Boolean).length, 0), 0);
     bt.textContent = String(i + 1);
     bt.type = 'button';
     bt.className = i === +$('layout').value ? 'primary' : hasClamps(lay) || count || Object.keys(lay.slotPoints.A).length || Object.keys(lay.slotPoints.B).length ? 'has-data' : '';
     bt.setAttribute('aria-pressed', String(i === +$('layout').value));
-    bt.title = 'Ułożenie ' + (i + 1) + ' · ' + count + ' punktów · dociski: ' + lay.clamps.filter(c => c.enabled).length;
+    bt.title = 'Ułożenie ' + (i + 1) + ' · ' + count + ' punktów · dociski: ' + (hasMagnetBeams(lay) ? lay.clamps.filter(c => c.enabled).length : 0);
     bt.onclick = () => {
       $('layout').value = i;
       render();
@@ -764,6 +765,11 @@ function updateGridSource() {
 }
 function render() {
   updateGridSource();
+  syncClamps(recipes);
+  const selectedLayout = Number($('layout').value);
+  if (editorMode === 'clamps' && selectedLayout && !hasMagnetBeams(recipes[selectedLayout])) {
+    $('layout').value = previousClampLayout(recipes, selectedLayout);
+  }
   if (beamSelection && (editorMode !== 'magnets' || beamSelection.u !== +$('layout').value || !recipes[beamSelection.u][beamSelection.side].includes(beamSelection.beam) || !beamSelection.beam.c)) beamSelection = null;
   recipes.forEach(l => {
     const assigned = allAssigned(l);
@@ -846,10 +852,7 @@ $('clearLayout').onclick = () => {
   if (confirm('Wyzerować obie strony i dociski wybranego ułożenia? Zmiana docisków obejmie też kolejne ułożenia dziedziczące te wartości.')) {
     const u = Number($('layout').value);
     recipes[u] = empty()[0];
-    if (u >= 2) recipes[u].clamps.forEach((c,i) => {
-      c.overrides = ownPosition | ownPressure;
-      if (recipes[u-1].clamps[i].tool) c.tool = {...blankTool(),mask:511};
-    });
+
     syncClamps(recipes);
     render();
   }
