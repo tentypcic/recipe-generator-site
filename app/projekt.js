@@ -9,7 +9,7 @@ async function exchange(f, action, data, train, skin) {
     ch.port1.onmessage = e => {
       clearTimeout(timer);
       ch.port1.close();
-      e.data.ok ? resolve(e.data.value) : reject(Error(f.title + ' — ' + e.data.error));
+      e.data.ok ? resolve(e.data.value) : reject(Error(f.title + ' · ' + e.data.error));
     };
     f.contentWindow.postMessage({
       type: 'wj-project',
@@ -233,7 +233,7 @@ perform(async () => {
       } catch (error) {
         frame.remove();
         restoreIssues.add(pages[key][0]);
-        notify(pages[key][0] + ' — ' + error.message);
+        notify(pages[key][0] + ' · ' + error.message);
       }
     }
     if (Object.keys(records).length) reportDraft();

@@ -11,14 +11,14 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
   axisHits = [];
   if (!pins.length) {
-    ctx.fillStyle = '#65788b';
-    ctx.font = '16px system-ui';
+    ctx.fillStyle = '#243e56';
+    ctx.font = '600 16px system-ui';
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Wczytaj pulę pinów', w / 2, h / 2 - 12);
+    ctx.fillText('Wczytaj piny', w / 2, h / 2 - 12);
     ctx.font = '13px system-ui';
-    ctx.fillText('Wybierz pełny DXF lub gotowy CSV.', w / 2, h / 2 + 14);
+    ctx.fillText('Wybierz pełną pulę DXF lub plik CSV.', w / 2, h / 2 + 14);
     ctx.restore();
     return;
   }
@@ -192,6 +192,7 @@ function setHighlight(a) {
     key: a.key,
     n: a.n
   } : null;
+  $('clearHighlight').disabled = !highlight;
   $('highlightInfo').textContent = highlight ? 'Podświetlenie: ' + (highlight.key === 'col' ? 'kolumna ' : 'wiersz ') + highlight.n + ' • ' + pins.filter(p => p[highlight.key] === highlight.n).length + ' pinów' : '';
   draw();
 }

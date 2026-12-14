@@ -7,7 +7,7 @@ function axisDistance(c1, r1, c2, r2, axis, geometry = points) {
   return a && b ? Math.round(Math.abs(a[axis] - b[axis]) * 1e6) / 1e6 : NaN;
 }
 function spacingMessage(kind, distance, minimum) {
-  return 'Kolizja: ' + kind + ' — odległość ' + String(distance).replace('.', ',') + ' mm; minimum ' + String(minimum).replace('.', ',') + ' mm.';
+  return 'Kolizja: ' + kind + ', odległość ' + String(distance).replace('.', ',') + ' mm; minimum ' + String(minimum).replace('.', ',') + ' mm.';
 }
 function placementCollision(beams, index, c, r) {
   for (let i = 0; i < beams.length; i++) {

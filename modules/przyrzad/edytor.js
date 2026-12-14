@@ -32,7 +32,7 @@ function renderGaps(axis) {
   if (count === 1) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = 'Jeden punkt na osi — nie potrzeba odstępów.';
+    p.textContent = 'Dla jednego punktu odstęp nie jest potrzebny.';
     container.append(p);
   }
   for (let i = 0; i < count - 1; i++) {
@@ -102,7 +102,7 @@ function update() {
     $('error').hidden = true;
     $('dimensions').textContent = '0 × 0';
     $('total').textContent = '0';
-    $('first').textContent = $('last').textContent = '—';
+    $('first').textContent = $('last').textContent = '-';
     syncExclusions();
     $('feedback').textContent = '';
     plot();
@@ -128,10 +128,10 @@ function update() {
     $('download').disabled = true;
     $('error').hidden = false;
     $('error').textContent = e.message;
-    $('total').textContent = '—';
+    $('total').textContent = '-';
     $('dimensions').textContent = 'Sprawdź dane';
-    $('first').textContent = '—';
-    $('last').textContent = '—';
+    $('first').textContent = '-';
+    $('last').textContent = '-';
     syncExclusions();
     plot();
   }
@@ -215,7 +215,7 @@ $('settings').addEventListener('submit', e => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  $('feedback').textContent = `Przygotowano ${name} — ${records.length} rekordów.`;
+  $('feedback').textContent = `Przygotowano ${name} · ${records.length} rekordów.`;
 });
 let fixtureFile = '';
 function fixtureLoaded(name) {

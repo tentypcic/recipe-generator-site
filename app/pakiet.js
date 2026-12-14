@@ -16,7 +16,7 @@
       const {file, name, tab} = result;
       return {file, name, tab, warning: file.warning};
     } catch (e) {
-      return {error: e.message.replace(pages[key][0] + ' — ', '')};
+      return {error: e.message.replace(pages[key][0] + ' · ', '')};
     }
   }
 
@@ -47,7 +47,7 @@
         magnesy.error = 'Zmieniono szczeliny. Otwórz Magnesy i sprawdź korekcje.';
       }
       if (poszycie.file.layout !== magnesy.file.layout) {
-        magnesy.warning = [magnesy.warning, 'Różne widoki – Poszycie U' + poszycie.file.layout +
+        magnesy.warning = [magnesy.warning, 'Różne widoki · Poszycie U' + poszycie.file.layout +
           ', Magnesy U' + magnesy.file.layout + '. Eksport obejmuje wszystkie ułożenia.'].filter(Boolean).join(' ');
       }
     }

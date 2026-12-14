@@ -106,7 +106,7 @@ function slotSummary() {
     return side + ': ' + (entries.length ? entries.map(([n, p]) => {
       const slot = slotsForLayout(+$('layout').value).find(x => x.number === Number(n)),
         point = points.get(key(1, p.r));
-      return 'S' + n + ' / pozycja ' + p.r + ' / wartość ' + p.v + ' mm · belki N/P ' + (p.fixed || '—') + '/' + (p.moving || '—') + (slot && point ? ' · X=' + slot.x + ', Y=' + point[1] + ' mm' : ' · poza siatką');
+      return 'S' + n + ' / pozycja ' + p.r + ' / wartość ' + p.v + ' mm · belki N/P ' + (p.fixed || '-') + '/' + (p.moving || '-') + (slot && point ? ' · X=' + slot.x + ', Y=' + point[1] + ' mm' : ' · poza siatką');
     }).join('\n   ') : 'brak punktów');
   }).join('\n');
 }
@@ -177,7 +177,7 @@ function toggleCorrectionMagnet(c, r) {
     k = key(c, r);
   if (!allAssigned(lay).has(k)) return;
   if (excludedPoint(c, r)) {
-    $('clickStatus').textContent = 'Magnes w punkcie [' + c + ',' + r + '] jest na wykluczeniu — nie może uczestniczyć w korekcjach.';
+    $('clickStatus').textContent = 'Magnes w punkcie [' + c + ',' + r + '] jest wykluczony. Nie może uczestniczyć w korekcjach.';
     $('clickStatus').className = 'status bad';
     return;
   }

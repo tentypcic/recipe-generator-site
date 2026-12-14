@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Generator CSV Piny</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
-    <link rel="stylesheet" href="modules/piny/piny.css">
+    <link rel="stylesheet" href="modules/piny/piny.css?v=piny-1">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
   </head>
@@ -25,7 +25,7 @@
             </span>
           </label>
           <label class="picker">
-            <span id="selectedDXFLabel">Wybrane piny DXF</span>
+            <span id="selectedDXFLabel">Wybrane piny DXF (opcja)</span>
             <span class="picker-control">
               <span class="picker-button" aria-hidden="true">Wybierz plik</span>
               <span class="picked-name" id="selectedDXFName" aria-live="polite">Nie wybrano pliku</span>
@@ -49,23 +49,26 @@
         </div>
       </div>
       <div class="pin-settings-row">
-        <div class="bar">
+        <section class="panel pin-selection" aria-labelledby="pinSelectionTitle">
+          <div class="pin-base-heading">
+            <strong id="pinSelectionTitle">Wybór pinów</strong>
+            <span id="matchStatus" aria-live="polite">Zaznacz piny na rysunku lub wczytaj drugi DXF.</span>
+          </div>
           <button id="applyDXF" disabled>Zastosuj wybór z DXF</button>
-          <span id="matchStatus" aria-live="polite">Drugi DXF jest opcjonalny. Piny możesz też zaznaczyć ręcznie.</span>
-        </div>
+        </section>
         <section class="panel pin-base-panel" aria-labelledby="pinBaseTitle">
           <div class="pin-base-heading"><strong id="pinBaseTitle">Punkt bazowy</strong>
-          <span id="baseInfo">Baza nieustawiona — współrzędne oryginalne DXF.</span>
+          <span id="baseInfo">Bez przeliczenia współrzędnych</span>
           </div>
           <div class="pin-base-tools">
             <button id="chooseBase" disabled>Wybierz pin bazowy</button>
-            <label>X z DXF <input id="baseRawX" readonly style="width:130px">
+            <label>X źródła [mm] <input id="baseRawX" readonly placeholder="Brak">
             </label>
-            <label>Y z DXF <input id="baseRawY" readonly style="width:130px">
+            <label>Y źródła [mm] <input id="baseRawY" readonly placeholder="Brak">
             </label>
-            <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" style="width:120px" disabled>
+            <label>X bazy [mm] <input id="baseX" type="number" step="any" value="0" disabled>
             </label>
-            <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" style="width:120px" disabled>
+            <label>Y bazy [mm] <input id="baseY" type="number" step="any" value="0" disabled>
             </label>
             <button id="resetBase" disabled>Usuń bazę</button>
             <button type="button" id="defaultBase" disabled>Domyślna baza</button>
@@ -79,7 +82,7 @@
           <div class="pin-edit-tools" role="group" aria-label="Edycja pinów">
             <button id="all" disabled>Włącz wszystkie</button>
             <button id="none" disabled>Wyłącz wszystkie</button>
-            <button id="clearHighlight">Usuń podświetlenie</button>
+            <button id="clearHighlight" disabled>Usuń podświetlenie</button>
             <span id="highlightInfo" aria-live="polite"></span>
           </div>
           <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
@@ -113,7 +116,7 @@
         </div>
         <div id="pinHelp" class="preview-help" popover aria-label="Pomoc podglądu">
           <strong>Obsługa podglądu</strong>
-          <p>Kliknij pin, aby zmienić jego aktywność. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie. Kliknij K (kolumnę) lub W (wiersz), aby podświetlić piny. Nowa pula rozpoczyna z wyłączonymi pinami.</p>
+          <p>Kliknij pin, aby zmienić jego aktywność. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie. Kliknij K (kolumnę) lub W (wiersz), aby podświetlić piny. Po wczytaniu pełnej puli wszystkie piny są wyłączone.</p>
           <button type="button" popovertarget="pinHelp" popovertargetaction="hide">Zamknij</button>
         </div>
       </section>
@@ -132,16 +135,16 @@
           <tbody id="body"></tbody>
         </table>
       </div>
-      <p class="note">Eksport zawiera wszystkie piny i kolumnę Aktywny (1/0). Współrzędne w eksporcie są przeliczone względem wybranej bazy. Plik działa lokalnie bez internetu.</p>
+      <p class="note">CSV zawiera wszystkie piny. W kolumnie „Aktywny” 1 oznacza pin włączony, a 0 wyłączony. Współrzędne uwzględniają wybraną bazę.</p>
     </main>
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/piny/import-dxf.js"></script>
-    <script src="modules/piny/podglad.js?v=preview-frame"></script>
+    <script src="modules/piny/podglad.js?v=piny-1"></script>
     <script src="modules/piny/format-csv.js"></script>
-    <script src="modules/piny/baza.js"></script>
+    <script src="modules/piny/baza.js?v=piny-1"></script>
     <script src="modules/piny/edytor.js"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/piny/projekt.js"></script>
+    <script src="modules/piny/projekt.js?v=piny-1"></script>
   </body>
 </html>

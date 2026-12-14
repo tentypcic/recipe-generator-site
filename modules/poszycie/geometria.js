@@ -47,7 +47,7 @@ function checkCorrections() {
   layouts.forEach((layout, i) => {
     for (const id of layout.mixed || []) throw Error('U' + (i+1) + ' · E' + id + ' ma różne ustawienia korekcji. Wybierz Tak lub Nie.');
     for (const id of layout.corrected) {
-      if (!correctionPair(layout, id)) throw Error('U' + (i+1) + ' · E' + id + ' — wskaż dwa różne punkty korekcji lub wybierz Nie.');
+      if (!correctionPair(layout, id)) throw Error('U' + (i+1) + ' · E' + id + ' · Wskaż dwa różne punkty korekcji lub wybierz Nie.');
     }
   });
 }

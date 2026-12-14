@@ -26,6 +26,8 @@ function restore(v) {
   if (!validBase()) throw Error('Błędna baza.');
   baseUI();
   readyDXF();
+  setHighlight(null);
+  if (!pins.length) $('matchStatus').textContent = 'Zaznacz piny na rysunku lub wczytaj drugi DXF.';
   if (pins.length) $('matchStatus').textContent = 'Piny z projektu · ' + pins.length +
     (selectedDXFPoints.length ? ' · Wybór DXF dostępny' : '');
   $('all').disabled = $('none').disabled = !pins.length;

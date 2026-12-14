@@ -94,7 +94,7 @@ function renderClamps(u) {
       card.className = 'clamp-card';
       card.innerHTML = `<button class="clamp-edit" type="button" id="editBeam${i+1}">Belka ${i+1} · Siłowniki</button>
         <label>Pozycja X [mm]<input id="clampX${i+1}" inputmode="decimal" maxlength="32"
-          aria-label="Pozycja X belki ${i+1} w mm" aria-describedby="clampError${i+1}" placeholder="—"></label>
+          aria-label="Pozycja X belki ${i+1} w mm" aria-describedby="clampError${i+1}" placeholder="X w mm"></label>
         <button type="button" id="clampToggle${i+1}" aria-label="Docisk belki ${i+1}"></button>
         <span class="clamp-source"></span>
         <button type="button" class="clamp-reset" id="clampReset${i+1}">Przejmij z poprzedniego</button>

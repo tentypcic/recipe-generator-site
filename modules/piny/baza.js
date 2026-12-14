@@ -45,6 +45,6 @@ function baseUI() {
   $('chooseBase').disabled = !pins.length;
   $('resetBase').disabled = !b && !baseMode;
   $('chooseBase').textContent = baseMode ? 'Anuluj wybór bazy' : 'Wybierz pin bazowy';
-  $('baseInfo').textContent = baseMode ? 'Kliknij pin na podglądzie — nie zmieni to jego aktywności.' : crossBase ? 'Baza: krzyż DXF 100 × 100 mm' : b ? 'Baza: pin ' + b.id : 'Baza nieustawiona — współrzędne oryginalne DXF.';
+  $('baseInfo').textContent = baseMode ? 'Wskaż pin. Jego aktywność się nie zmieni.' : crossBase ? 'Krzyż DXF 100 × 100 mm' : b ? 'Pin ' + b.id : 'Bez przeliczenia współrzędnych';
   $('save').disabled = !pins.length || !validBase();
 }

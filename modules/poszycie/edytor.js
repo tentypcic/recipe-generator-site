@@ -50,7 +50,7 @@ function refreshMagnets() {
     channel.port1.close();
     if (request !== magnetRequest || !showMagnets) return;
     markers = e.data;
-    $('magnetInfo').textContent = markers.length ? 'Czerwony — użyty magnes · Zielony — dostępny · Szary — wykluczenie' : 'Brak siatki magnesów. Wczytaj ją w zakładce Magnesy.';
+    $('magnetInfo').textContent = markers.length ? 'Użyte (czerwone) · Dostępne (zielone) · Wykluczone (szare)' : 'Brak siatki magnesów. Wczytaj ją w zakładce Magnesy.';
     draw();
   };
   parent.postMessage({
@@ -266,7 +266,7 @@ function renderSlots() {
     row.insertCell().textContent = count;
     const mixed = layouts[active].mixed?.has(slot);
     row.insertCell().textContent = mixed ? 'Wybierz Tak lub Nie' : correctedSlots.has(slot) ? 'Tak' : 'Nie';
-    row.insertCell().textContent = correctedSlots.has(slot) ? formatCenterX(correctionX(layouts[active],slot), 'Brak odcinka') : '—';
+    row.insertCell().textContent = correctedSlots.has(slot) ? formatCenterX(correctionX(layouts[active],slot), 'Brak odcinka') : '-';
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Usuń punkty E' + slot;

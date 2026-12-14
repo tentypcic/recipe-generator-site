@@ -54,7 +54,7 @@ function renderTool(u) {
   if (!u) return;
   const c = recipes[u].clamps[stampBeam], t = c.tool || blankTool();
   if (!box.children.length) {
-    box.innerHTML = '<h3></h3><button id="pickX" type="button"></button><button type="button" id="stampUse"></button><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><small>Kliknięcie ustawia przybliżone X. Sprawdź wartość w polu belki. — brak przypisania. Linia przerywana oznacza wyłączony docisk.</small>';
+    box.innerHTML = '<h3></h3><button id="pickX" type="button"></button><button type="button" id="stampUse"></button><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><small>Kliknięcie ustawia przybliżone X. Sprawdź wartość w polu belki. „Brak” oznacza brak przypisania. Linia przerywana oznacza wyłączony docisk.</small>';
     $('pickX').onclick = () => {
       picking = picking === null ? stampBeam : null;
       renderTool(stampLayout);
@@ -109,7 +109,7 @@ function renderTool(u) {
   stampNames.forEach((name,i) => {
     const select = $('cylinder'+name);
     select.disabled = t.stamp;
-    const opts = [new Option('—','0')];
+    const opts = [new Option('Brak','0')];
     for (let r=1;r<=maxR;r++) {
       if (inZone(name[0],r) && points.has(key(1,r))) opts.push(new Option(String(r),String(r)));
     }
