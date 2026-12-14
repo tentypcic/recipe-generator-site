@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js?v=odczyt-1"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css?v=warstwy-1">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=warstwy-2">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -152,13 +152,15 @@
                   <button type="button" id="compareZoomOut" aria-label="Pomniejsz widok">−</button>
                 </div>
               </div>
-              <div id="compareLayers" role="group" aria-label="Widoczność warstw">
-                <label><input id="layerPins" type="checkbox" checked aria-controls="comparePlot"> Piny</label>
-                <label><input id="layerMagnets" type="checkbox" checked aria-controls="comparePlot"> Magnesy</label>
-                <label><input id="layerCorrections" type="checkbox" checked aria-controls="comparePlot"> Korekcje</label>
-                <label><input id="layerClamps" type="checkbox" checked aria-controls="comparePlot"> Belki dociskowe</label>
+              <div class="compare-details">
+                <p id="outlineStatus" role="status"></p>
+                <div id="compareLayers" role="group" aria-label="Widoczność warstw">
+                  <label><input id="layerPins" type="checkbox" checked aria-controls="comparePlot"> Piny</label>
+                  <label><input id="layerMagnets" type="checkbox" checked aria-controls="comparePlot"> Magnesy</label>
+                  <label><input id="layerCorrections" type="checkbox" checked aria-controls="comparePlot"> Korekcje</label>
+                  <label><input id="layerClamps" type="checkbox" checked aria-controls="comparePlot"> Belki dociskowe</label>
+                </div>
               </div>
-              <p id="outlineStatus" role="status"></p>
               <svg id="comparePlot" aria-label="Poszycie, magnesy i aktywne piny w milimetrach" preserveaspectratio="xMidYMid meet"></svg>
               <div class="preview-footer">
                 <div class="wj-swatches" aria-label="Legenda">

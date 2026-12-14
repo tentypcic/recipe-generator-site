@@ -393,16 +393,33 @@ main.wj-recipe #clampPanel #stampEditor #removeClamp:hover {
   gap:6px; flex-wrap:wrap; padding:5px 9px; border:1px solid var(--wj-line); border-radius:8px;
 }
 
-#compareLayers {
+.compare-details {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
-  gap:4px 18px;
-  padding:5px 0;
+  gap:6px 18px;
+  padding:7px 4px;
   border-top:1px solid var(--wj-line);
 }
+main.wj-recipe .compare-details #outlineStatus {
+  flex:1 1 270px;
+  min-width:0;
+  overflow-wrap:anywhere;
+  margin:0;
+  font-size:13px;
+}
+#compareLayers {
+  display:flex;
+  align-items:start;
+  flex-wrap:wrap;
+  margin-left:auto;
+  gap:6px 16px;
+}
 main.wj-recipe #compareLayers label {
-  display:inline-flex; align-items:center; gap:6px; margin:0;
-  font-size:14px; cursor:pointer; color:#274560;
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  margin:0; font-size:13px; cursor:pointer; color:#274560;
 }
 #compareLayers input { margin:0; cursor:pointer; }
+@media(max-width:640px) {
+  #compareLayers { width:100%; justify-content:space-between; gap:6px; }
+}
