@@ -217,6 +217,15 @@ def exercise(page):
       return false;
     }""")
     magnets.click("#editBeam1")
+    slider = magnets.locator("#beamSlider")
+    expect(slider).to_be_visible()
+    original_x = magnets.evaluate("parseNumber(recipes[9].clamps[0].x)")
+    slider.press("ArrowLeft")
+    assert magnets.evaluate("parseNumber(recipes[9].clamps[0].x)") == original_x - 1
+    slider.press("ArrowRight")
+    for n in range(1,5):
+        a,b = [magnets.locator(f"#cylinder{side}{n}").bounding_box() for side in "AB"]
+        assert a["y"] == b["y"] and a["height"] == b["height"]
     magnets.select_option("#cylinderA1", "1")
     magnets.select_option("#cylinderB1", index=1)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(2)

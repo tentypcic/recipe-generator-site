@@ -114,7 +114,7 @@ function renderComparison() {
     labelRight = maxX + labelGap;
   if (!view) {
     const margin = Math.max(size, labelSize) * 1.3;
-    view = [minX - margin, labelTop - margin, width + labelGap + 2 * margin, height + labelGap + 2 * margin + pitch*1.15];
+    view = [minX - margin, labelTop - margin, width + labelGap + 2 * margin, height + labelGap + 2 * margin + pitch*3.1];
   }
   svg.setAttribute('viewBox', view.join(' '));
   const axisLabels = svgNode('g', {
@@ -239,7 +239,7 @@ function renderComparison() {
     pinsLayer.append(pin);
   }
   svg.append(pinsLayer, axisLabels);
-  if (editorMode === 'clamps' || comparing) drawCylinders(minY, maxY, pitch);
+  if (editorMode === 'clamps' || comparing) drawCylinders(minY, maxY, pitch, minX, maxX);
 }
 function localPoint(event) {
   const p = svg.createSVGPoint();

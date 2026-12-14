@@ -105,6 +105,7 @@ function renderClamps(u) {
         stampBeam = i;
         picking = null;
         renderClamps(Number($('layout').value));
+        renderComparison();
       }
       card.querySelector('.clamp-edit').onclick = selectBeam;
       input.onfocus = selectBeam;

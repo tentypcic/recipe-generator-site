@@ -54,7 +54,7 @@ function renderTool(u) {
   if (!u) return;
   const c = recipes[u].clamps[stampBeam], t = c.tool || blankTool();
   if (!box.children.length) {
-    box.innerHTML = '<h3></h3><button id="pickX" type="button"></button><button type="button" id="stampUse"></button><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><small>Kliknięcie ustawia przybliżone X. Sprawdź wartość w polu belki. „Brak” oznacza brak przypisania. Linia przerywana oznacza wyłączony docisk.</small>';
+    box.innerHTML = '<h3></h3><button id="pickX" type="button"></button><button type="button" id="stampUse"></button><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><small>Po wskazaniu X przeciągnij suwak pod belką. Strzałki zmieniają X o 1 mm, z Shift o 10 mm. Linia przerywana oznacza wyłączony docisk.</small>';
     $('pickX').onclick = () => {
       picking = picking === null ? stampBeam : null;
       renderTool(stampLayout);
@@ -118,12 +118,75 @@ function renderTool(u) {
     select.value = String(t.rows[i]);
   });
 }
-function drawCylinders(top,bottom,pitch) {
+function beamSlider(group, x, y, pitch, left, right, i) {
+  const min = Math.min(left,x), max = Math.max(right,x);
+  const unit = Math.max(pitch, 20 / (svg.getScreenCTM()?.a || 1));
+  const track = svgNode('line',{x1:min,x2:max,y1:y,y2:y,stroke:'#9baec5',
+    'stroke-width':3,'vector-effect':'non-scaling-stroke','stroke-linecap':'round'});
+  group.before(track);
+  const handle = svgNode('g',{id:'beamSlider',role:'slider',tabindex:0,
+    'aria-label':'Pozycja X belki '+(i+1)+' w mm','aria-valuemin':min,'aria-valuemax':max,
+    'aria-valuenow':x,'pointer-events':'all',transform:'translate('+x+' '+y+') scale('+unit+')'});
+  handle.style.cursor = 'ew-resize';
+  handle.append(svgNode('rect',{x:-1.1,y:-.7,width:2.2,height:1.4,fill:'transparent'}),
+    svgNode('rect',{x:-.95,y:-.43,width:1.9,height:.86,rx:.43,fill:'#165b9e',stroke:'white','stroke-width':.06}),
+    svgNode('path',{d:'M-.38 -.18 L-.6 0 L-.38 .18 M.38 -.18 L.6 0 L.38 .18 M0 -.18 V.18',
+      stroke:'white',fill:'none','stroke-width':.09,'stroke-linecap':'round'}));
+  const input = $('clampX'+(i+1));
+  const limit = value => Math.max(min, Math.min(max, value));
+  function commit(value) {
+    input.value = csvReal(Number(limit(value).toFixed(2)));
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  handle.onkeydown = e => {
+    const step = e.shiftKey ? 10 : 1;
+    const values = {ArrowLeft:x-step,ArrowRight:x+step,Home:min,End:max};
+    if (!Object.hasOwn(values,e.key)) return;
+    e.preventDefault();
+    commit(values[e.key]);
+    $('beamSlider')?.focus({preventScroll:true});
+  };
+  handle.onpointerdown = e => {
+    e.stopPropagation();
+    if (e.button !== 0 || !e.isPrimary || drag) return;
+    e.preventDefault();
+    const start = localPoint(e).x, original = input.value;
+    let value = x;
+    handle.setPointerCapture(e.pointerId);
+    handle.onpointermove = move => {
+      if (move.pointerId !== e.pointerId) return;
+      value = limit(x+localPoint(move).x-start);
+      group.setAttribute('transform','translate('+(value-x)+' 0)');
+      handle.setAttribute('aria-valuenow',value);
+      input.value = csvReal(Number(value.toFixed(2)));
+      $('stampEditor').querySelector('h3').textContent = 'Belka '+(i+1)+' · X '+input.value+' mm';
+    };
+    function finish(event) {
+      if (event.pointerId !== e.pointerId) return;
+      handle.onpointermove = handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = null;
+      if (event.type === 'pointerup' && value !== x) commit(value);
+      else {
+        input.value = original;
+        group.removeAttribute('transform');
+        handle.setAttribute('aria-valuenow',x);
+        renderTool(stampLayout);
+      }
+    }
+    handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = finish;
+  };
+  group.append(handle);
+}
+function drawCylinders(top,bottom,pitch,left,right) {
   const u = Number($('layout').value);
   if (!u || !hasMagnetBeams(recipes[u])) return;
-  const g = svgNode('g', {'pointer-events':'none','data-clamps':u+1});
+  const layer = svgNode('g', {'pointer-events':'none','data-clamps':u+1});
   recipes[u].clamps.forEach((c,i) => {
     if (!c.x || clampIssue(c)) return;
+    const g = svgNode('g',{});
+    layer.append(g);
+    if (editorMode === 'clamps' && stampBeam === i) {
+      beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
+    }
     const x = parseNumber(c.x), color = c.enabled ? '#394bc1' : '#64748b';
     const line = svgNode('rect',{x:x-pitch*.32,y:top-pitch*.42,width:pitch*.64,
       height:bottom-top+pitch*.84,fill:color,'fill-opacity':.11,stroke:color,
@@ -153,5 +216,5 @@ function drawCylinders(top,bottom,pitch) {
         stroke:color,'stroke-width':pitch*.08,'data-stamp':stampNames[j]}));
     });
   });
-  svg.append(g);
+  svg.append(layer);
 }

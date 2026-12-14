@@ -345,3 +345,38 @@ main .files .picker-control:has(#magnetDXF:disabled) {
 #clampPlot { min-width:0; }
 #clampPlot #comparePlot { height:clamp(410px,50vh,720px); }
 @media(max-width:850px) { #stampWorkspace:not([hidden]) { grid-template-columns:1fr; } }
+
+#comparePlot #beamSlider rect { cursor:ew-resize; }
+#beamSlider:focus-visible { outline:2px solid #ecaa43; }
+main.wj-recipe #stampEditor .stampRows {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+#stampEditor .stampRows > div { min-width:0; }
+#stampEditor .stampRows b {
+  display:block;
+  text-align:center;
+  padding:6px 0;
+  background:#eaf0f6;
+  border-radius:5px;
+  color:#254766;
+}
+main.wj-recipe #stampEditor .stampRows label {
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr);
+  align-items:center;
+  gap:5px;
+  margin:7px 0 0;
+  font-weight:600;
+  color:#314b64;
+}
+main.wj-recipe #stampEditor .stampRows select {
+  box-sizing:border-box;
+  width:100%;
+  height:34px;
+  padding:4px 5px;
+  font-size:14px;
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+}
