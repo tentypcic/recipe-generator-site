@@ -33,6 +33,9 @@ def exercise(page):
         expect(page.frame_locator(f'iframe[name="{name}"]').locator(".bar.files")).to_be_visible()
         frame = page.frame(name=name)
         expect(frame.locator(".bar.files")).to_be_visible()
+        expect(page.locator("#title")).to_have_text("Generator Receptur")
+        expect(page.locator("#subtitle")).to_have_text("Przygotowanie i zarządzanie recepturami produkcyjnymi")
+        expect(page.locator("nav a[aria-current=page]")).to_have_attribute("href", "#" + key)
         return frame
 
     expect(page).to_have_title("Generator Receptur | WJATECH")
@@ -63,7 +66,6 @@ def exercise(page):
     grid.click('[popovertarget="fixtureHelp"]')
     expect(grid.locator("#fixtureHelp")).to_be_visible()
     grid.click("#fixtureHelp button")
-    expect(page.locator("#title")).to_have_text("Przyrząd")
     grid.click("#editGrid")
     expect(grid.locator("#columns")).to_be_focused()
     grid.fill("#columns", "24")
@@ -102,10 +104,8 @@ def exercise(page):
         "buffer": b"Pin;Nr Kolumny;Nr Wiersza;X;Y;Aktywny\n1;1;1;5;8;1\n2;2;2;500;300;0\n",
     })
     expect(pins.locator("#save")).to_be_enabled()
-    expect(page.locator("#title")).to_have_text("Piny")
     check_pan_lock(pins, "#canvas", "[v.x,v.y]")
     sheet = tab("poszycie")
-    expect(page.locator("#title")).to_have_text("Poszycie")
     expect(sheet.locator(".editor-tabs button")).to_have_text(["Korekcje", "Spoiny robota", "Szczepy robota"])
     # Ignore only a complete reference cross at the known base.
     assert sheet.evaluate("""() => {
@@ -197,7 +197,6 @@ def exercise(page):
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 22
     magnets.click("#tabClamps")
     expect(magnets.locator("#magnetWorkspace")).to_be_hidden()
-    expect(page.locator("#title")).to_have_text("Magnesy")
     expect(magnets.locator(".editor-tabs button")).to_have_text(
         ["Rozmieszczenie", "Korekcje", "Blaszki", "Dociski górne", "Podgląd zbiorczy"])
     expect(magnets.locator("#clampToggle1")).to_be_disabled()

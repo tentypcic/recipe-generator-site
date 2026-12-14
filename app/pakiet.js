@@ -16,7 +16,7 @@
       const {file, name, tab} = result;
       return {file, name, tab, warning: file.warning};
     } catch (e) {
-      return {error: e.message.replace(pages[key][0] + ' · ', '')};
+      return {error: e.message.replace(pages[key] + ' · ', '')};
     }
   }
 
@@ -26,7 +26,7 @@
     row.onclick = () => dialog.close();
     row.dataset.state = item.error ? 'error' : item.warning ? 'warning' : 'ok';
     const title = document.createElement('strong');
-    title.textContent = pages[key][0];
+    title.textContent = pages[key];
     const detail = document.createElement('span');
     detail.textContent = item.error || [item.name, item.warning].filter(Boolean).join(' · ');
     const state = document.createElement('b');

@@ -169,7 +169,7 @@ function flushDraft() {
       records.push([key, value]);
     } catch (error) {
       if (error.name === 'SecurityError') draftError(error);
-      else draftStatus((pages[key]?.[0] || 'Projekt') + ' · niezapisane zmiany', true, error.message);
+      else draftStatus((pages[key] || 'Projekt') + ' · niezapisane zmiany', true, error.message);
     }
   }
   if (!records.length) return;
@@ -232,8 +232,8 @@ perform(async () => {
         frames[key] = frame;
       } catch (error) {
         frame.remove();
-        restoreIssues.add(pages[key][0]);
-        notify(pages[key][0] + ' · ' + error.message);
+        restoreIssues.add(pages[key]);
+        notify(pages[key] + ' · ' + error.message);
       }
     }
     if (Object.keys(records).length) reportDraft();

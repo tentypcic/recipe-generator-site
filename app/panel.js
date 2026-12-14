@@ -4,10 +4,10 @@ const $ = id => document.getElementById(id);
 // Refresh embedded pages with the version of the parent script.
 const frameVersion = new URL(document.currentScript.src).search;
 const pages = {
-  przyrzad: ['Przyrząd', 'Geometria matrycy, współrzędne i wykluczenia'],
-  piny: ['Piny', 'Rozmieszczenie pinów i konfiguracja punktu bazowego'],
-  poszycie: ['Poszycie', 'Korekcje, spoiny i szczepy robotów'],
-  magnesy: ['Magnesy', 'Ułożenia magnesów, korekcje, blaszki i dociski górne']
+  przyrzad: 'Przyrząd',
+  piny: 'Piny',
+  poszycie: 'Poszycie',
+  magnesy: 'Magnesy'
 };
 let frames = {},
   busy = false;
@@ -26,7 +26,7 @@ function types(frame) {
 function create(key) {
   const f = document.createElement('iframe');
   f.name = 'wj-generator-' + key;
-  f.title = pages[key][0];
+  f.title = pages[key];
   f.hidden = true;
   f.ready = new Promise((resolve, reject) => {
     f.onload = () => {
@@ -84,8 +84,6 @@ function show() {
   $('guide').hidden = k !== 'instrukcja';
   if (!$('guide').hidden) Object.keys(pages).forEach(updateSummary);
   for (const a of document.querySelectorAll('nav a')) if (a.hash === '#' + k) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
-  $('title').textContent = pages[k]?.[0] || 'Generator Receptur';
-  $('subtitle').textContent = pages[k]?.[1] || 'Przygotowanie i zarządzanie recepturami produkcyjnymi';
   if (pages[k] && !frames[k]) frames[k] = create(k);
   for (const [key, f] of Object.entries(frames)) f.hidden = key !== k;
   if (frames.magnesy) {
