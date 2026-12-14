@@ -150,7 +150,6 @@
               <strong id="drawingAction" aria-live="polite"></strong>
               <button type="button" id="cancelBase" hidden>Anuluj</button>
             </div>
-            <button type="button" id="showMagnets" class="gap-only" aria-pressed="false">Pokaż magnesy</button>
             <button id="undo">Cofnij punkt</button>
             <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
               <button type="button" class="preview-help-button" popovertarget="sheetHelp">Pomoc</button>
@@ -169,6 +168,7 @@
             <label><input type="checkbox" id="featureSnap" checked> Przyciągaj do punktów charakterystycznych</label>
             <label><input id="featureShow" type="checkbox"> Pokaż punkty charakterystyczne</label>
             <label><input id="labels" type="checkbox" checked> Współrzędne punktów</label>
+            <label class="gap-only"><input id="showMagnets" type="checkbox" aria-controls="view magnetInfo"> Pokaż magnesy</label>
             <div class="seam-filters">
               <label><input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
               <label><input id="hideOtherElements" type="checkbox" aria-controls="view"> Ukryj pozostałe elementy</label>
@@ -270,7 +270,7 @@
     <script src="modules/poszycie/spoiny.js?v=element-correction"></script>
     <script src="modules/poszycie/format-csv.js?v=element-correction"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
-    <script src="modules/poszycie/edytor.js?v=piny-1"></script>
+    <script src="modules/poszycie/edytor.js?v=checkbox-1"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-transit-defaults"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/poszycie/projekt.js?v=element-correction"></script>

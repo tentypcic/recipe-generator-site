@@ -135,9 +135,15 @@ def exercise(page):
     expect(sheet.locator("#segmentList")).to_contain_text("P2–P3")
     expect(sheet.locator("#rows tr")).to_have_count(5)
     page.set_viewport_size({"width": 1905, "height": 937})
+    overlay = sheet.get_by_role("checkbox", name="Pokaż magnesy")
+    overlay.check()
+    expect(sheet.locator("#magnetInfo")).to_be_visible()
+    overlay.uncheck()
+    expect(sheet.locator("#magnetInfo")).to_be_hidden()
     for mode in ("welds", "tacks", "points"):
         sheet.click(f'[data-sheet="{mode}"]')
         if mode != "points":
+            expect(sheet.locator("#showMagnets")).to_be_hidden()
             expect(sheet.locator("#correctionTitle")).to_be_hidden()
         panels = sheet.locator(".layout-picker > div:visible")
         expect(panels).to_have_count(2 if mode == "tacks" else 3)

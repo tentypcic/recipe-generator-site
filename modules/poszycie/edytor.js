@@ -57,11 +57,8 @@ function refreshMagnets() {
     type: 'wj-ask-magnets'
   }, '*', [channel.port2]);
 }
-$('showMagnets').onclick = () => {
-  showMagnets = !showMagnets;
-  $('showMagnets').setAttribute('aria-pressed', String(showMagnets));
-  $('showMagnets').classList.toggle('primary', showMagnets);
-  $('showMagnets').textContent = showMagnets ? 'Ukryj magnesy' : 'Pokaż magnesy';
+$('showMagnets').onchange = event => {
+  showMagnets = event.target.checked;
   $('magnetInfo').hidden = !showMagnets;
   $('magnetInfo').textContent = '';
   markers = [];
