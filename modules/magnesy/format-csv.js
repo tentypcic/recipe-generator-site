@@ -210,6 +210,7 @@ function parseRecipeInput(text) {
       x
     };
   }
+  if (extended) syncClamps(data, true);
   return data;
 }
 function parseRecipe(text) {

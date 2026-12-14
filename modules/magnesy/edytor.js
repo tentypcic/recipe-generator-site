@@ -833,8 +833,11 @@ $('sortMagnets').onclick = () => {
   $('clickStatus').className = 'status';
 };
 $('clearLayout').onclick = () => {
-  if (confirm('Wyzerować obie strony i dociski wybranego ułożenia?')) {
-    recipes[+$('layout').value] = empty()[0];
+  if (confirm('Wyzerować obie strony i dociski wybranego ułożenia? Zmiana docisków obejmie też kolejne ułożenia dziedziczące te wartości.')) {
+    const u = Number($('layout').value);
+    recipes[u] = empty()[0];
+    if (u >= 2) recipes[u].clamps.forEach(c => c.overrides = ownPosition | ownPressure);
+    syncClamps(recipes);
     render();
   }
 };

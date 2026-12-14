@@ -161,14 +161,30 @@ def exercise(page):
     magnets.fill("#clampX5", "0")
     magnets.click("#clampToggle5")
     layouts.nth(9).click()
-    expect(magnets.locator("#clampX1")).to_have_value("")
+    expect(magnets.locator("#clampX1")).to_have_value("123,5")
+    expect(magnets.locator("#clampToggle1")).to_have_attribute("aria-pressed", "true")
+    layouts.nth(2).click()
+    magnets.click("#clampToggle1")
+    layouts.nth(1).click()
+    magnets.fill("#clampX1", "124")
+    layouts.nth(3).click()
+    expect(magnets.locator("#clampX1")).to_have_value("124")
+    expect(magnets.locator("#clampToggle1")).to_have_attribute("aria-pressed", "false")
+    magnets.fill("#clampX1", "300")
+    magnets.click("#clampReset1")
+    expect(magnets.locator("#clampX1")).to_have_value("124")
+    layouts.nth(1).click()
+    magnets.fill("#clampX1", "123,5")
+    layouts.nth(9).click()
+    expect(magnets.locator("#clampX1")).to_have_value("123,5")
     magnets.fill("#clampX3", "678.25")
     magnets.click("#clampToggle3")
     csv = magnets.evaluate("exportText()").splitlines()
     assert len(csv) == 201 and all(len(row.split(";")) == 25 for row in csv)
+    assert csv[41].endswith(";1;123,5;0") and csv[181].endswith(";1;123,5;0")
     assert csv[21].endswith(";1;123,5;1") and csv[25].endswith(";5;0;1")
     assert all(row.endswith(";0;0;0") for row in csv[1:21])
-    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[2]") == {"x": "678,25", "enabled": True}
+    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[2]") == {"x": "678,25", "enabled": True, "overrides": 3}
     assert magnets.evaluate("""() => {
       try { parseRecipe(exportText().replace(';1;123,5;1', ';2;123,5;1')); }
       catch { return true; }

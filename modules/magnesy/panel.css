@@ -323,7 +323,8 @@ main .files .picker-control:has(#magnetDXF:disabled) {
 .clamp-card:has([aria-pressed=true]) { border-color:#368371; background:#effaf6; }
 .clamp-card button[aria-pressed=true] { color:white; background:#006951; border-color:#006951; }
 .clamp-card small, #clampPanel:has([aria-invalid=true]) #clampStorage { color:#a32e20; }
-.clamp-card small:empty { display:none; }
+.clamp-source { font-size:13px; color:#455f76; }
+.clamp-source:empty, .clamp-reset[hidden], .clamp-card small:empty { display:none; }
 .clamp-card input[aria-invalid=true] { border-color:#b83222; }
 .clamp-card :disabled { opacity:.65; }
 @media(max-width:980px) {
