@@ -35,6 +35,8 @@ def exercise(page):
         expect(frame.locator(".bar.files")).to_be_visible()
         return frame
 
+    expect(page).to_have_title("Generator Receptur | WJATECH")
+    expect(page.locator("#title")).to_have_text("Generator Receptur")
     page.click("#review")
     expect(page.locator("#packageRows [data-state=error]")).to_have_count(4)
     expect(page.locator("#downloadPackage")).to_be_disabled()
@@ -42,7 +44,26 @@ def exercise(page):
     tab("magnesy").click("#openGrid")
     expect(page.locator("nav [aria-current]")).to_have_text("Przyrząd")
     page.fill("#train", "Łódź")
+    def check_pan_lock(frame, selector, state):
+        surface = frame.locator(selector)
+        for locked in (True, False):
+            frame.click("#panLock")
+            expect(frame.locator("#panLock")).to_have_attribute("aria-pressed", str(locked).lower())
+            surface.scroll_into_view_if_needed()
+            box = surface.bounding_box()
+            before = frame.evaluate(state)
+            page.mouse.move(box["x"]+40, box["y"]+40)
+            page.mouse.down()
+            page.mouse.move(box["x"]+100, box["y"]+70, steps=4)
+            page.mouse.up()
+            assert (frame.evaluate(state) == before) == locked
+        frame.click("#fit")
+
     grid = tab("przyrzad")
+    grid.click('[popovertarget="fixtureHelp"]')
+    expect(grid.locator("#fixtureHelp")).to_be_visible()
+    grid.click("#fixtureHelp button")
+    expect(page.locator("#title")).to_have_text("Przyrząd")
     grid.click("#editGrid")
     expect(grid.locator("#columns")).to_be_focused()
     grid.fill("#columns", "24")
@@ -81,7 +102,11 @@ def exercise(page):
         "buffer": b"Pin;Nr Kolumny;Nr Wiersza;X;Y;Aktywny\n1;1;1;5;8;1\n2;2;2;500;300;0\n",
     })
     expect(pins.locator("#save")).to_be_enabled()
+    expect(page.locator("#title")).to_have_text("Piny")
+    check_pan_lock(pins, "#canvas", "[v.x,v.y]")
     sheet = tab("poszycie")
+    expect(page.locator("#title")).to_have_text("Poszycie")
+    expect(sheet.locator(".editor-tabs button")).to_have_text(["Korekcje", "Spoiny robota", "Szczepy robota"])
     # Ignore only a complete reference cross at the known base.
     assert sheet.evaluate("""() => {
         const paths = [[[-50,0],[50,0]],[[0,-50],[0,50]],[[200,10],[300,90]]];
@@ -96,6 +121,9 @@ def exercise(page):
         "buffer": b"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n100\n0\nENDSEC\n0\nEOF\n",
     })
     expect(sheet.locator("#drawingName")).to_contain_text("test.dxf")
+    check_pan_lock(sheet, "#view", "[cam.x,cam.y]")
+    expect(sheet.locator("#labels")).not_to_be_checked()
+    assert sheet.evaluate("layouts[active].points.length") == 0
     sheet.locator("details:has(#bx) summary").first.click()
     sheet.fill("#bx", "100")
     sheet.fill("#by", "100")
@@ -169,11 +197,16 @@ def exercise(page):
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 22
     magnets.click("#tabClamps")
     expect(magnets.locator("#magnetWorkspace")).to_be_hidden()
+    expect(page.locator("#title")).to_have_text("Magnesy")
+    expect(magnets.locator(".editor-tabs button")).to_have_text(
+        ["Rozmieszczenie", "Korekcje", "Blaszki", "Dociski górne", "Podgląd zbiorczy"])
     expect(magnets.locator("#clampToggle1")).to_be_disabled()
     layouts = magnets.locator("#layoutButtons button")
     expect(layouts).to_have_count(1)
     magnets.click("#tabCorrections")
     magnets.wait_for_function("!outlinePending")
+    expect(magnets.locator("#correctionEditor")).to_be_hidden()
+    expect(magnets.locator("#correctionPrompt")).to_be_visible()
     assert layouts.all_text_contents() == ["1"]
     magnets.evaluate("window.savedOutline=outline; outline={...outline,correctionSlots:recipes.map(()=>[])};render()")
     expect(layouts).to_have_count(0)
@@ -235,6 +268,12 @@ def exercise(page):
     magnets.locator("#comparison").get_by_role("button", name="Powiększ okno").click()
     expect(magnets.locator("#maxBeamBar")).to_be_visible()
     expect(magnets.locator("#compareLayers input:checked")).to_have_count(4)
+    for layer in ("Pins", "Magnets", "Corrections", "Clamps"):
+        legend = magnets.locator(f'[data-layer="layer{layer}"]').first
+        magnets.uncheck("#layer"+layer)
+        expect(legend).to_be_hidden()
+        magnets.check("#layer"+layer)
+        expect(legend).to_be_visible()
     magnets.uncheck("#layerClamps")
     expect(magnets.locator("#beamSlider")).to_have_count(0)
     expect(magnets.locator("#maxPickX")).to_be_disabled()

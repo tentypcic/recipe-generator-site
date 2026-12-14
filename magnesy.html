@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Generator CSV Magnesy</title>
+    <title>Generator Receptur | Magnesy</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
-    <link rel="stylesheet" href="shared/generatory.css?v=ux2-1">
-    <script defer src="shared/podglad.js?v=ux2-1"></script>
+    <link rel="stylesheet" href="shared/generatory.css?v=ux2-2">
+    <script defer src="shared/podglad.js?v=ux2-2"></script>
     <link rel="stylesheet" href="modules/magnesy/panel.css?v=warstwy-2">
   </head>
   <body data-module="magnesy">
@@ -35,18 +35,18 @@
         </div>
         <span id="summary" class="badge file-count"></span>
         <div class="outputs">
-          <label>Nazwa<input data-output-name id="name" value="ReceptaUlozenia" maxlength="80">
+          <label>Nazwa pliku<input data-output-name id="name" value="ReceptaUlozenia" maxlength="80">
           </label>
           <button class="primary" id="export">Pobierz CSV</button>
         </div>
       </div>
       <div class="mode-strip">
         <nav class="mode-tabs editor-tabs" aria-label="Tryb edycji">
-          <button id="tabMagnets" type="button" onclick="setEditorMode('magnets')">Magnesy</button>
+          <button id="tabMagnets" type="button" onclick="setEditorMode('magnets')">Rozmieszczenie</button>
           <button id="tabCorrections" type="button" onclick="setEditorMode('corrections')">Korekcje</button>
           <button id="tabPlates" type="button" onclick="setEditorMode('plates')">Blaszki</button>
           <button type="button" id="tabClamps" onclick="setEditorMode('clamps')" aria-controls="clampPanel" aria-pressed="false">Dociski górne</button>
-          <button type="button" id="tabCompare" aria-pressed="false">Porównanie</button>
+          <button type="button" id="tabCompare" aria-pressed="false">Podgląd zbiorczy</button>
         </nav>
         <section class="panel layout-picker">
           <div class="layout-choice">
@@ -113,25 +113,28 @@
           <section id="correctionTools" class="correction-tools mode-tools" hidden>
             <h2>Korekcje</h2>
             <p id="correctionSource" role="status"></p>
-            <label for="correctionSelect">Wybierz szczelinę do edycji</label>
-            <select id="correctionSelect" onchange="selectCorrection(this.value)"></select>
-            <button type="button" id="editCorrection" onclick="editActiveCorrection()">Zmień wartość / usuń szczelinę</button>
+            <p id="correctionPrompt">Kliknij punkt szczeliny na matrycy, aby dodać korekcję.</p>
+            <div id="correctionEditor" hidden>
+              <label for="correctionSelect">Zapisane korekcje</label>
+              <select id="correctionSelect" onchange="selectCorrection(this.value)"></select>
+              <button type="button" id="editCorrection" onclick="editActiveCorrection()">Edytuj lub usuń korekcję</button>
+            </div>
             <p id="correctionInfo" class="mode-info" role="status"></p>
-            <p>Kliknij szczelinę w podglądzie, aby dodać lub wybrać korekcję.</p>
-            <p>Klikaj przypisane magnesy: zielony uczestniczy, czerwony przekreślony jest wyłączony ze wszystkich korekcji tego ułożenia. Magnes na punkcie wykluczonym (!) jest wyłączony automatycznie i nie można go włączyć.</p>
-            <p>
-              <strong>N · belka nieruchoma</strong> (niebieska), po prawej stronie szczeliny.<br>
-              <strong>P · belka przesuwna</strong> (pomarańczowa), po lewej stronie szczeliny. Numer N musi być mniejszy od P.</p>
+            <details>
+              <summary>Magnesy i belki N/P</summary>
+              <p>Kliknięcie magnesu zmienia jego udział we wszystkich korekcjach tego ułożenia. Zielony uczestniczy, czerwony przekreślony jest wyłączony. Wykluczony punkt (!) zawsze blokuje udział.</p>
+              <p><strong>N · nieruchoma</strong> po prawej stronie szczeliny.<br>
+              <strong>P · przesuwna</strong> po lewej stronie szczeliny. Numer N musi być mniejszy od P.</p>
+            </details>
           </section>
           <section id="plateTools" class="plate-tools mode-tools" hidden>
             <h2>Blaszki</h2>
             <p id="plateInfo" class="mode-info" role="status"></p>
-            <p>Kliknij przypisany magnes, aby przełączyć obecność blaszki. Na punkcie wykluczonym (!) blaszki nie ma i nie można jej włączyć.</p>
+            <p>Kliknij magnes, aby dodać lub zdjąć blaszkę. Wykluczony punkt (!) blokuje blaszkę.</p>
             <div class="mode-key">
               <span class="plate-key-on">Blaszka jest</span>
               <span class="plate-key-off">Brak blaszki</span>
             </div>
-            <p>Ustawienie dotyczy wybranego ułożenia.</p>
           </section>
           <section class="panel left-panel">
             <div id="status" class="status" role="status"></div>
@@ -164,28 +167,29 @@
               <svg id="comparePlot" aria-label="Poszycie, magnesy i aktywne piny w milimetrach" preserveaspectratio="xMidYMid meet"></svg>
               <div class="preview-footer">
                 <div class="wj-swatches" aria-label="Legenda">
-                  <span>
+                  <span data-layer="layerMagnets">
                     <i aria-hidden="true" style="background:#cb554c"></i>Użyty magnes</span>
-                  <span>
+                  <span data-layer="layerMagnets">
                     <i aria-hidden="true" style="background:#27884d"></i>Dostępny magnes</span>
-                  <span>
+                  <span data-layer="layerMagnets">
                     <i aria-hidden="true" style="background:#787781"></i>Wykluczenie</span>
-                  <span>
+                  <span data-layer="layerPins">
                     <i aria-hidden="true" style="border-radius:50%;background:#1467b2"></i>Aktywny pin</span>
-                  <span>
-                    <i aria-hidden="true" style="background:#9032b4"></i>Spoina z korekcją</span>
+                  <span data-layer="layerCorrections">
+                    <i aria-hidden="true" style="background:#9032b4"></i>Odcinek korekcji</span>
+                  <span data-layer="layerClamps"><i aria-hidden="true" style="background:#394cb5"></i>Belka dociskowa</span>
                 </div>
                 <output id="compareCoordinates" class="preview-position">Wskaż miejsce na rysunku</output>
               </div>
               <div id="compareHelp" class="preview-help" popover aria-label="Pomoc podglądu">
                 <strong>Obsługa podglądu</strong>
-                <p>W Dociskach wybierz belkę i wskaż X. Suwak pod belką przesuwa ją w poziomie. Strzałki zmieniają X o 1 mm, z Shift o 10 mm. Linia przerywana oznacza wyłączony docisk. Kolejne ułożenia przejmują ustawienia do ich ręcznej zmiany.</p><p>W Porównaniu kliknij punkt, aby przełączyć magnes. Przeciągaj rysunek lub powiększaj go kółkiem. Blokada widoku wyłącza przesuwanie rysunku. Suwak belki nadal działa. „Dopasuj widok” centruje siatkę magnesów. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
+                <p>W zakładce „Dociski górne” wybierz belkę i wskaż X. Suwak pod belką przesuwa ją w poziomie. Strzałki zmieniają X o 1 mm, z Shift o 10 mm. Linia przerywana oznacza wyłączony docisk. Kolejne ułożenia przejmują ustawienia do ich ręcznej zmiany.</p><p>W zakładce „Podgląd zbiorczy” kliknij punkt, aby przełączyć magnes. Przeciągaj rysunek lub powiększaj go kółkiem. Blokada widoku wyłącza przesuwanie rysunku. Suwak belki nadal działa. „Dopasuj widok” centruje siatkę magnesów. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
                 <button type="button" popovertarget="compareHelp" popovertargetaction="hide">Zamknij</button>
               </div>
             </section>
             <div class="preview-head">
               <h2>
-                <span id="previewTitle">Kliknij punkty matrycy</span>
+                <span id="previewTitle">Matryca magnesów</span>
                 <span id="gridName" class="hint"></span>
               </h2>
               <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
@@ -212,7 +216,7 @@
             </div>
             <div id="matrixHelp" class="preview-help" popover aria-label="Pomoc podglądu">
               <strong>Obsługa podglądu</strong>
-              <p><span id="modeHint">Układ schematyczny: belki na kolumnach, magnesy na wierszach. W zakładce Magnesy przypisz belki i magnesy. W zakładce Korekcje wybierz szczelinę, podaj wartość w mm i wyłącz magnesy, które nie mają brać udziału w tej korekcji.</span></p>
+              <p><span id="modeHint">Układ schematyczny: belki na kolumnach, magnesy na wierszach. W zakładce „Rozmieszczenie” przypisz belki i magnesy. W zakładce Korekcje wybierz szczelinę, podaj wartość w mm i wyłącz magnesy, które nie mają brać udziału w tej korekcji.</span></p>
               <p>A1/B1 oznacza stronę A/B i belkę 1.</p>
               <p id="spacingHelp">Odstęp belek po tej samej stronie wynosi co najmniej 227,5 mm w osi X. Odstęp magnesów na jednej belce wynosi co najmniej 161,5 mm w osi Y.</p>
               <button type="button" popovertarget="matrixHelp" popovertargetaction="hide">Zamknij</button>
@@ -243,14 +247,14 @@
     <script src="shared/siatka-csv.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/magnesy/import-dxf.js?v=stamps1"></script>
-    <script src="modules/magnesy/porownanie.js?v=warstwy-1"></script>
+    <script src="modules/magnesy/porownanie.js?v=ux2-2"></script>
     <script src="modules/magnesy/matryca.js?v=piny-1"></script>
     <script src="modules/magnesy/korekcje.js?v=piny-1"></script>
     <script src="modules/magnesy/format-csv.js?v=uklady-1"></script>
     <script src="modules/magnesy/projekt-dane.js?v=stamps1"></script>
-    <script src="modules/magnesy/dociski.js?v=belki-lista"></script>
+    <script src="modules/magnesy/dociski.js?v=ux2-3"></script>
     <script src="modules/magnesy/stemple.js?v=warstwy-1"></script>
-    <script src="modules/magnesy/edytor.js?v=centrum-1"></script>
+    <script src="modules/magnesy/edytor.js?v=ux2-3"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/magnesy/projekt.js?v=live-grid"></script>
   </body>

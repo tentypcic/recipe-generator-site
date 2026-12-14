@@ -133,7 +133,7 @@ function renderClamps(u) {
   const row = recipes[u].clamps;
   $('clampSummary').textContent = 'U' + (u+1) + ' · ' + (u ? row.filter(c => c.enabled).length + ' z 5' : 'Bez docisku');
   $('clampHelp').textContent = u ? '' :
-    'U1 nie korzysta z docisków. Aby dodać kolejne ułożenie, ustaw w nim belki w zakładce Magnesy.';
+    'U1 nie korzysta z docisków. Aby dodać kolejne ułożenie, ustaw w nim belki w zakładce „Rozmieszczenie”.';
   row.forEach((clamp, i) => {
     const card = controls.children[i], input = card.querySelector('input'), toggle = $('clampToggle'+(i+1));
     const edit = card.querySelector('.clamp-edit');

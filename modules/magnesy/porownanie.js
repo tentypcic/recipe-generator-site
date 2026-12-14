@@ -70,6 +70,9 @@ document.getElementById('compareLayers').addEventListener('change', event => {
 });
 function renderComparison() {
   if (!comparing && editorMode !== 'clamps') return;
+  for (const item of document.querySelectorAll('#comparison .wj-swatches [data-layer]')) {
+    item.hidden = !$(item.dataset.layer).checked;
+  }
   $('tabMagnets').className = '';
   $('tabMagnets').setAttribute('aria-pressed', 'false');
   $('outlineStatus').textContent = [outline.error || outline.name || 'Otwórz poszycie DXF w zakładce „Poszycie”.', points.size ? gridLabel : 'Ustaw siatkę w zakładce Przyrząd.', pinOverlay.error || (pinOverlay.pins.length ? 'Aktywne piny: ' + pinOverlay.pins.length : '')].filter(Boolean).join(' · ');

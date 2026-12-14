@@ -1050,3 +1050,47 @@ main.wj-recipe :is(#clickStatus:empty, #status[hidden]) { display: none; }
   main .panel.layout-picker #layoutButtons button { min-width:30px; padding-inline:5px; }
   main .panel.layout-picker .layout-choice h2 { width:auto; margin-right:4px; }
 }
+
+/* Shared visual states for the four editors. */
+main .preview-tools button[aria-pressed="true"] {
+  background:var(--wj-blue); border-color:var(--wj-blue); color:white;
+}
+main .preview-tools :is([data-factor], #pinZoomIn, #pinZoomOut, #zoomIn, #zoomOut, #compareZoomIn, #compareZoomOut) {
+  min-width:32px; font-size:16px; line-height:1;
+}
+main :is(.preview-head,.wj-frame,.base-line,.mode-tools,.drawing) button:disabled {
+  opacity:1; color:#65778a; background:#f2f5f8; border-color:#dbe3eb;
+}
+main :is(.drawing-options,.pin-display-options,#compareLayers) label:has(input[type="checkbox"]) {
+  cursor:pointer; min-height:26px;
+}
+main :is(.drawing-options,.pin-display-options,#compareLayers) input[type="checkbox"] {
+  accent-color:var(--wj-blue); width:15px; height:15px; cursor:pointer;
+}
+main :is(.drawing-options,.pin-display-options) {
+  padding-block:4px; border-top:1px solid var(--wj-line);
+}
+main .drawing #drawingName:not(:empty) {
+  display:block; margin-bottom:4px; overflow-wrap:anywhere;
+}
+main .drawing .drawing-action { font-size:13px; gap:5px; }
+main .preview-footer { padding:5px 9px; font-size:13px; }
+main .preview-footer [data-layer][hidden] { display:none; }
+main.wj-recipe aside :is(#correctionTools,#plateTools) {
+  background:white; border:1px solid var(--wj-line); border-radius:8px; padding:12px;
+}
+main.wj-recipe .mode-tools h2 { margin:0 0 6px; }
+main.wj-recipe .mode-tools .mode-info {
+  background:#eaf1f8; color:var(--wj-navy); border:0; border-radius:5px; padding:7px 9px;
+  font-variant-numeric:tabular-nums;
+}
+main #correctionTools :is(details,#correctionEditor) { margin-top:10px; }
+main #correctionTools summary { color:var(--wj-blue); cursor:pointer; font-weight:600; }
+main #correctionSource { margin:0; color:var(--wj-muted); }
+main .preview-footer #editLegend { flex:1 1 540px; }
+@media (min-width:980px) and (max-width:1500px) {
+  main .drawing .drawing-options { gap:4px 10px; font-size:13px; }
+  main .drawing .drawing-options label { font-size:13px; }
+  main .preview-head .preview-tools { gap:4px; }
+  main[class^="wj-"] .preview-head .preview-tools button { padding-inline:7px; }
+}

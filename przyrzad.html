@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Generator CSV Przyrząd</title>
+    <title>Generator Receptur | Przyrząd</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <meta name="description" content="Wygeneruj współrzędne X/Y na podstawie punktu początkowego i odstępów. Pobierz CSV do TIA Portal.">
     <link rel="stylesheet" href="modules/przyrzad/przyrzad.css?v=point-editor">
-    <link rel="stylesheet" href="shared/generatory.css?v=ux2-1">
-    <script defer src="shared/podglad.js?v=ux2-1"></script>
+    <link rel="stylesheet" href="shared/generatory.css?v=ux2-2">
+    <script defer src="shared/podglad.js?v=ux2-2"></script>
     <link rel="stylesheet" href="modules/przyrzad/panel.css?v=lista-1">
   </head>
   <body data-module="przyrzad">
@@ -39,7 +39,7 @@
           <span>punktów siatki</span>
         </div>
         <div class="outputs">
-          <label>Nazwa<input data-output-name id="filename" value="przyrzad.csv" autocomplete="off" maxlength="120">
+          <label>Nazwa pliku<input data-output-name id="filename" value="przyrzad.csv" autocomplete="off" maxlength="120">
           </label>
           <button class="primary" type="submit" form="settings" id="download">Pobierz CSV</button>
         </div>
@@ -143,11 +143,17 @@
               <h2>Podgląd rozmieszczenia</h2>
               <span id="dimensions" class="badge">0 × 0</span>
               <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
-<input type="hidden" data-scale id="viewScale" value="fit">
+              <button type="button" class="preview-help-button" popovertarget="fixtureHelp">Pomoc</button>
+              <input type="hidden" data-scale id="viewScale" value="fit">
               <button type="button" data-fit>Dopasuj widok</button>
               <button type="button" data-factor="1.25" aria-label="Powiększ widok">+</button>
               <button type="button" data-factor="0.8" aria-label="Pomniejsz widok">−</button>
             </div>
+            </div>
+            <div id="fixtureHelp" class="preview-help" popover aria-label="Pomoc podglądu">
+              <strong>Wykluczanie punktów</strong>
+              <p>Kliknij punkt, aby go wykluczyć lub przywrócić. W sekcji „Wykluczenia” możesz też wpisać kolumnę i wiersz. Czerwone pary liczb to wszystkie wykluczone punkty w kolejności [kolumna, wiersz].</p>
+              <button type="button" popovertarget="fixtureHelp" popovertargetaction="hide">Zamknij</button>
             </div>
             <details class="exclusion-controls" id="exclusions">
               <summary>Wykluczenia <span id="excludedCount" aria-live="polite"></span></summary>

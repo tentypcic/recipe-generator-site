@@ -1,5 +1,11 @@
 (() => {
   let active = null;
+  const lock = document.getElementById('panLock');
+  lock?.addEventListener('click', () => {
+    const locked = lock.getAttribute('aria-pressed') !== 'true';
+    lock.setAttribute('aria-pressed', String(locked));
+    lock.textContent = locked ? 'Odblokuj widok' : 'Zablokuj widok';
+  });
   const picker = document.querySelector('.layout-picker');
   const anchor = document.createComment('Miejsce wyboru ułożenia');
   if (picker) picker.before(anchor);
@@ -105,7 +111,9 @@
         continue;
       }
       const top = surface.getBoundingClientRect().top + scrollY;
-      const available = Math.max(240, Math.floor(innerHeight - top - 12));
+      const footer = surface.parentElement.querySelector(':scope > .preview-footer');
+      const reserve = footer?.offsetHeight ? footer.offsetHeight + 6 : 0;
+      const available = Math.max(240, Math.floor(innerHeight - top - reserve - 12));
       const height = available + 'px';
       if (surface.style.height !== height) {
         surface.style.minHeight = '0';
@@ -120,7 +128,7 @@
     requestAnimationFrame(() => { pending = false; layout(); });
   }
   const observer = new ResizeObserver(schedule);
-  for (const item of document.querySelectorAll('main, main > *, .preview-head, .drawing-options, .pin-display-options, .compare-details, .mode-strip, .layout-picker, .weld-target')) observer.observe(item);
+  for (const item of document.querySelectorAll('main, main > *, .preview-footer, .preview-head, .drawing-options, .pin-display-options, .compare-details, .mode-strip, .layout-picker, .weld-target')) observer.observe(item);
   window.addEventListener('resize', schedule);
   document.addEventListener('click', schedule, true);
   schedule();

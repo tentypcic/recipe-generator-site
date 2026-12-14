@@ -190,7 +190,7 @@ c.onpointermove = e => {
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
     if (Math.hypot(dx, dy) > 4) drag.moved = true;
-    if (drag.moved) {
+    if (drag.moved && $('panLock').getAttribute('aria-pressed') !== 'true') {
       v.x = drag.ox + dx;
       v.y = drag.oy + dy;
       draw();
@@ -203,7 +203,7 @@ c.onpointermove = e => {
       $('info').textContent = 'Kliknij, aby podświetlić ' + (axis.key === 'col' ? 'kolumnę ' : 'wiersz ') + axis.n;
       return;
     }
-    c.style.cursor = p ? 'pointer' : 'grab';
+    c.style.cursor = p ? 'pointer' : $('panLock').getAttribute('aria-pressed') === 'true' ? 'default' : 'grab';
     $('info').textContent = p ? 'Pin ' + p.id + ' | Kolumna ' + p.col + ' | Wiersz ' + p.row + ' | X=' + outputPoint(p).x + ' | Y=' + outputPoint(p).y + ' | ' + (p.on ? 'Aktywny' : 'Nieaktywny') : '';
   }
 };

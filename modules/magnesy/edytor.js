@@ -689,7 +689,7 @@ window.addEventListener('click', clearBeamSelectionOutside, true);
 function clearCorrectionOutside(event) {
   if (editorMode !== 'corrections' || !correctionSelection) return;
   const target = event.target;
-  if (target.closest('#grid .slot-point, #editCorrection, #correctionSelect, label[for="correctionSelect"], #slotDialog')) return;
+  if (target.closest('#grid .slot-point, #correctionTools, #editCorrection, #correctionSelect, label[for="correctionSelect"], #slotDialog')) return;
   // Disabled grid buttons may receive pointerdown without a click.
   if (event.type === 'pointerdown' && !target.closest('#grid button:disabled')) return;
   correctionSelection = null;
@@ -743,22 +743,22 @@ function renderLegend() {
   } else if (editorMode === 'corrections') {
     add('Uczestniczy w korekcjach', '#c8e7d7');
     add('Wyłączony z korekcji', '#ffe2e2', 'key-off');
-    add('Nieprzypisany (niedostępny)', '#f4f4f4');
+    add('Nieprzypisany', '#f4f4f4');
     add('N · belka nieruchoma', '#dcecff');
     add('P · belka przesuwna', '#ffe8c7');
     add('N/P · obie role', '#eadcff');
     add('Wybrany punkt szczeliny', '#d87500', 'key-slot');
-    add('Aktualnie edytowana korekcja', '#d87500', 'key-active');
+    add('Wybrana korekcja', '#d87500', 'key-active');
     add('! Wykluczenie blokuje korekcje', '#ffe2e2', 'key-excluded');
     $('modeHint').textContent = 'Wybierz punkt szczeliny i podaj wartość w mm. Klikaj magnesy, aby zmienić udział we wszystkich korekcjach ułożenia. Magnesy na wykluczeniach są zawsze wyłączone.';
   } else {
     add('Blaszka jest', '#d8ecff', 'key-plate-on');
     add('Brak blaszki', '#eceff2', 'key-plate-off');
-    add('Nieprzypisany (niedostępny)', '#f4f4f4');
+    add('Nieprzypisany', '#f4f4f4');
     add('! Wykluczenie blokuje blaszkę', '#eceff2', 'key-excluded');
     $('modeHint').textContent = 'Kliknij przypisany magnes, aby włączyć lub wyłączyć blaszkę w tym ułożeniu. Na wykluczonych punktach blaszka jest zawsze wyłączona.';
   }
-  if ($('showOthers').checked) add('Inne ułożenia: U1, U2… / fioletowe oznaczenie', '#e8ddff');
+  if ($('showOthers').checked) add('Inne ułożenia', '#e8ddff');
   add('S1, S2… · szczeliny', '#db871f', 'key-line');
 }
 function togglePlate(c, r) {
@@ -794,7 +794,7 @@ function render() {
   if (first >= 0 && !visibleLayout(recipes[+$('layout').value], +$('layout').value)) $('layout').value = first;
   const emptyMode = first < 0;
   $('layoutEmpty').hidden = !emptyMode;
-  $('layoutEmpty').textContent = editorMode === 'plates' ? 'Najpierw przypisz magnesy w zakładce „Magnesy”.' :
+  $('layoutEmpty').textContent = editorMode === 'plates' ? 'Najpierw przypisz magnesy w zakładce „Rozmieszczenie”.' :
     outline.error || 'Brak elementów z włączoną korekcją w Poszyciu. Nie musisz uzupełniać korekcji magnesów.';
   $('editTitle').hidden = emptyMode;
   if (beamSelection && (editorMode !== 'magnets' || beamSelection.u !== +$('layout').value || !recipes[beamSelection.u][beamSelection.side].includes(beamSelection.beam) || !beamSelection.beam.c)) beamSelection = null;
@@ -830,7 +830,9 @@ function render() {
   plot.querySelector('h2').textContent = inClamps ? 'Belki na poszyciu' : 'Magnesy i piny na poszyciu';
   if (inClamps) renderClamps(u);
   const sourceSlots = slotsForLayout(u);
-  $('correctionSource').textContent = (outline.correctionSlots ? 'Poszycie · Korekcja = Tak' : 'Szczeliny z recepty') + ' · Ułożenie ' + (u + 1) + ' · ' + (sourceSlots.map(s => 'S' + s.number + ' (X ' + csvReal(s.x) + ' mm' + (s.after < 1 ? ', poza siatką' : '') + ')').join(', ') || 'brak szczelin');
+  $('correctionSource').textContent = (outline.correctionSlots ? 'Poszycie' : 'Recepta') + ' · U' + (u + 1) + ' · ' + (sourceSlots.map(s => 'S' + s.number + ' (X ' + csvReal(s.x) + ' mm' + (s.after < 1 ? ', poza siatką' : '') + ')').join(', ') || 'brak szczelin');
+  $('correctionEditor').hidden = !choices.length;
+  $('correctionPrompt').textContent = !sourceSlots.length ? 'Brak szczelin w tym ułożeniu.' : choices.length ? 'Wybierz korekcję z listy lub kliknij punkt szczeliny.' : 'Kliknij punkt szczeliny na matrycy, aby dodać korekcję.';
   $('correctionTools').hidden = editorMode !== 'corrections';
   $('plateTools').hidden = editorMode !== 'plates';
   $('slotPreviewToggle').hidden = editorMode !== 'magnets';
@@ -849,7 +851,7 @@ function render() {
   }) => {
     const o = document.createElement('option');
     o.value = side + ':' + n;
-    o.textContent = side + ' · S' + n + ' · pozycja ' + p.r + ' · ' + String(p.v).replace('.', ',') + ' mm · belki N/P ' + (p.fixed || '-') + '/' + (p.moving || '-');
+    o.textContent = side + ' · S' + n + ' · wiersz ' + p.r + ' · ' + String(p.v).replace('.', ',') + ' mm';
     select.append(o);
   });
   const ac = activeCorrection();
@@ -857,10 +859,10 @@ function render() {
   $('editCorrection').disabled = !ac;
   const total = allAssigned(recipes[u]).size,
     off = effectiveCorrectionOff(recipes[u]).size;
-  $('correctionInfo').textContent = 'Ułożenie ' + (u + 1) + ' · we wszystkich korekcjach uczestniczy ' + (total - off) + ' z ' + total + ' magnesów. Wyłączono: ' + off + '.' + (ac ? ' Wybrana korekcja: ' + ac.side + ' / S' + ac.n + ' · belki N/P ' + (ac.point.fixed || '-') + '/' + (ac.point.moving || '-') + '.' : '');
+  $('correctionInfo').textContent = 'Magnesy w korekcjach · ' + (total - off) + ' z ' + total + (ac ? ' · Strona ' + ac.side + ', S' + ac.n + ' · N ' + (ac.point.fixed || 'brak') + ', P ' + (ac.point.moving || 'brak') : '');
   const plateMissing = effectivePlateOff(recipes[u]).size,
     plateCount = allAssigned(recipes[u]).size - plateMissing;
-  $('plateInfo').textContent = 'Ułożenie ' + (u + 1) + ' · blaszka jest przy ' + plateCount + ' z ' + allAssigned(recipes[u]).size + ' przypisanych magnesów. Brak blaszki: ' + plateMissing + '.';
+  $('plateInfo').textContent = 'Z blaszką · ' + plateCount + ' z ' + (plateCount + plateMissing) + ' · Bez blaszki · ' + plateMissing;
   renderBase();
 }
 $('showOthers').onchange = draw;

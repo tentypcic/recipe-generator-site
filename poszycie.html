@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Generator CSV Poszycie</title>
+    <title>Generator Receptur | Poszycie</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/poszycie/poszycie.css?v=table-stack">
-    <link rel="stylesheet" href="shared/generatory.css?v=ux2-1">
-    <script defer src="shared/podglad.js?v=ux2-1"></script>
+    <link rel="stylesheet" href="shared/generatory.css?v=ux2-2">
+    <script defer src="shared/podglad.js?v=ux2-2"></script>
     <link rel="stylesheet" href="modules/poszycie/panel.css?v=picker-height">
   </head>
   <body data-module="poszycie">
@@ -35,7 +35,7 @@
         </div>
         <span class="badge file-count" id="count"></span>
         <div class="outputs">
-          <label>Nazwa<input data-output-name id="name" value="Spoiny" maxlength="120">
+          <label>Nazwa pliku<input data-output-name id="name" value="Spoiny" maxlength="120">
           </label>
           <button class="primary" id="csv">Pobierz CSV</button>
         </div>
@@ -43,8 +43,8 @@
       <div class="mode-strip">
         <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
           <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
-          <button type="button" aria-pressed="false" data-sheet="welds">Spoiny Robot</button>
-          <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy Robot</button>
+          <button type="button" aria-pressed="false" data-sheet="welds">Spoiny robota</button>
+          <button type="button" aria-pressed="false" data-sheet="tacks">Szczepy robota</button>
         </nav>
         <section class="panel layout-picker">
           <div class="layout-choice">
@@ -144,8 +144,7 @@
         </aside>
         <section class="panel drawing">
           <div class="preview-head">
-            <h2>Rysunek DXF <small id="drawingName"></small>
-            </h2>
+            <h2>Rysunek DXF</h2>
             <div class="drawing-action">
               <strong id="drawingAction" aria-live="polite"></strong>
               <button type="button" id="cancelBase" hidden>Anuluj</button>
@@ -154,11 +153,13 @@
             <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
               <button type="button" class="preview-help-button" popovertarget="sheetHelp">Pomoc</button>
               <button id="fit">Dopasuj widok</button>
+              <button type="button" id="panLock" aria-pressed="false" aria-controls="view" title="Blokuje przesuwanie. Nadal możesz klikać i zmieniać skalę.">Zablokuj widok</button>
               <button id="fitAll" type="button" title="Pokaż również krzyż bazowy">Cały DXF</button>
               <button id="zoomIn" aria-label="Powiększ">+</button>
               <button id="zoomOut" aria-label="Pomniejsz">−</button>
             </div>
           </div>
+          <small id="drawingName"></small>
           <div class="drawing-options" role="group" aria-label="Opcje rysunku">
             <label>Przyciąganie <select id="mode">
                 <option value="edge" selected>Każda krawędź DXF</option>
@@ -166,9 +167,9 @@
                 <option value="feature">Punkty charakterystyczne</option>
                 <option value="free">Dowolny punkt</option>
               </select></label>
-            <label><input type="checkbox" id="featureSnap" checked> Przyciągaj do punktów charakterystycznych</label>
-            <label><input id="featureShow" type="checkbox"> Pokaż punkty charakterystyczne</label>
-            <label><input id="labels" type="checkbox" checked> Współrzędne punktów</label>
+            <label><input type="checkbox" id="featureSnap" checked> Przyciągaj do cech DXF</label>
+            <label><input id="featureShow" type="checkbox"> Punkty charakterystyczne</label>
+            <label><input id="labels" type="checkbox"> Współrzędne punktów</label>
             <label class="gap-only"><input id="showMagnets" type="checkbox" aria-controls="view magnetInfo"> Pokaż magnesy</label>
             <div class="seam-filters">
               <label><input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
@@ -202,7 +203,7 @@
           </div>
           <div id="sheetHelp" class="preview-help" popover aria-label="Pomoc podglądu">
             <strong>Obsługa podglądu</strong>
-            <p>„Dopasuj widok” centruje detal. „Cały DXF” pokazuje też odległą bazę. Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie.</p>
+            <p>„Dopasuj widok” centruje detal. „Cały DXF” pokazuje też odległą bazę. Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Opcja „Przyciągaj do cech DXF” przyciąga kursor do punktów charakterystycznych. Włącz „Współrzędne punktów”, aby zobaczyć pełne podpisy. Blokada widoku wyłącza przesuwanie, ale pozwala dodawać punkty. Kółkiem zmieniasz powiększenie.</p>
             <button type="button" popovertarget="sheetHelp" popovertargetaction="hide">Zamknij</button>
           </div>
           <div role="status" id="status"></div>
@@ -264,16 +265,16 @@
     </dialog>
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js?v=poszycie-name"></script>
-    <script src="modules/poszycie/podglad.js?v=ux2-1"></script>
+    <script src="modules/poszycie/podglad.js?v=ux2-2"></script>
     <script src="modules/poszycie/geometria.js?v=piny-1"></script>
     <script src="modules/poszycie/import-dxf.js"></script>
     <script src="modules/poszycie/eksport-fanuc.js?v=tack-ls"></script>
     <script src="modules/poszycie/spoiny.js?v=element-correction"></script>
     <script src="modules/poszycie/format-csv.js?v=element-correction"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
-    <script src="modules/poszycie/edytor.js?v=ux2-1"></script>
+    <script src="modules/poszycie/edytor.js?v=ux2-2"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-transit-defaults"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/poszycie/projekt.js?v=ux2-1"></script>
+    <script src="modules/poszycie/projekt.js?v=ux2-2"></script>
   </body>
 </html>

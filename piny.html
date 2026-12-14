@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Generator CSV Piny</title>
+    <title>Generator Receptur | Piny</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/piny/piny.css?v=piny-1">
-    <link rel="stylesheet" href="shared/generatory.css?v=ux2-1">
-    <script defer src="shared/podglad.js?v=ux2-1"></script>
+    <link rel="stylesheet" href="shared/generatory.css?v=ux2-2">
+    <script defer src="shared/podglad.js?v=ux2-2"></script>
   </head>
   <body data-module="piny">
     <input type="hidden" id="trainType">
@@ -43,7 +43,7 @@
         </div>
         <span id="status" class="file-count">Brak danych</span>
         <div class="outputs">
-          <label>Nazwa<input type="text" data-output-name id="name" value="recepta_pinow">
+          <label>Nazwa pliku<input type="text" data-output-name id="name" value="recepta_pinow">
           </label>
           <button class="primary" id="save" disabled>Pobierz CSV</button>
         </div>
@@ -88,6 +88,7 @@
           <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
             <button type="button" class="preview-help-button" popovertarget="pinHelp">Pomoc</button>
             <button id="fit">Dopasuj widok</button>
+              <button type="button" id="panLock" aria-pressed="false" aria-controls="canvas" title="Blokuje przesuwanie. Nadal możesz klikać i zmieniać skalę.">Zablokuj widok</button>
             <button type="button" id="pinZoomIn" aria-label="Powiększ widok">+</button>
             <button type="button" id="pinZoomOut" aria-label="Pomniejsz widok">−</button>
           </div>
@@ -115,7 +116,7 @@
         </div>
         <div id="pinHelp" class="preview-help" popover aria-label="Pomoc podglądu">
           <strong>Obsługa podglądu</strong>
-          <p>Kliknij pin, aby zmienić jego aktywność. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie. Kliknij K (kolumnę) lub W (wiersz), aby podświetlić piny. Po wczytaniu pełnej puli wszystkie piny są wyłączone.</p>
+          <p>Kliknij pin, aby zmienić jego aktywność. Przeciągnij, aby przesunąć widok. „Zablokuj widok” pozwala wybierać piny bez przesuwania rysunku. Kółkiem zmieniasz powiększenie. Kliknij K (kolumnę) lub W (wiersz), aby podświetlić piny. Po wczytaniu pełnej puli wszystkie piny są wyłączone.</p>
           <button type="button" popovertarget="pinHelp" popovertargetaction="hide">Zamknij</button>
         </div>
       </section>
@@ -139,11 +140,11 @@
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/piny/import-dxf.js"></script>
-    <script src="modules/piny/podglad.js?v=ux2-1"></script>
+    <script src="modules/piny/podglad.js?v=ux2-2"></script>
     <script src="modules/piny/format-csv.js"></script>
     <script src="modules/piny/baza.js?v=piny-1"></script>
-    <script src="modules/piny/edytor.js"></script>
+    <script src="modules/piny/edytor.js?v=ux2-2"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/piny/projekt.js?v=ux2-1"></script>
+    <script src="modules/piny/projekt.js?v=ux2-2"></script>
   </body>
 </html>

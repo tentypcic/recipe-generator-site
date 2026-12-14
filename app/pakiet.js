@@ -63,7 +63,7 @@
     const ready = results.filter(r => !r.error).length;
     download.disabled = ready !== keys.length;
     $('packageResult').textContent = 'Gotowe pliki CSV ' + ready + ' z 4. ' +
-      (download.disabled ? 'Wybierz wiersz, aby przejść do generatora.' :
+      (download.disabled ? 'Wybierz wiersz, aby przejść do zakładki.' :
         results.some(r => r.warning) ? 'Przed pobraniem sprawdź uwagi.' : 'Możesz pobrać pakiet.');
     download.onclick = () => {
       try {

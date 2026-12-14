@@ -97,8 +97,10 @@ function drawSheetPoints() {
       ctx.stroke();
     }
     let label = 'P' + (index + 1);
-    if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';else if (!robot) label += ' [E' + correctionId(point) + ']'; else label += ' [E' + (point.element ?? 1) + ']';
     if (showCoords) {
+      if (welds) label += ' [E' + (point.element || 1) + '/S' + (point.seam || 1) + ']';
+      else if (!robot) label += ' [E' + correctionId(point) + ']';
+      else label += ' [E' + (point.element ?? 1) + ']';
       try {
         const [cx, cy] = coords(point.p);
         label += '  ' + fmt(cx) + ' / ' + fmt(cy);

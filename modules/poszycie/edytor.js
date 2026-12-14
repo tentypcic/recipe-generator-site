@@ -478,6 +478,7 @@ canvas.onpointermove = e => {
       dy = a[1] - down.xy[1];
     if (Math.hypot(dx, dy) > 4) moved = true;
     if (moved) {
+      if ($('panLock').getAttribute('aria-pressed') === 'true') return;
       cam.x = down.cam.x - dx / cam.z;
       cam.y = down.cam.y + dy / cam.z;
       hover = null;
