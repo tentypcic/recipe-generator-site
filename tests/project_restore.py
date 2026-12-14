@@ -223,6 +223,16 @@ def exercise(page):
       return false;
     }""")
     magnets.click("#editBeam1")
+    magnets.locator("#comparison").get_by_role("button", name="Powiększ okno").click()
+    expect(magnets.locator("#maxBeamBar")).to_be_visible()
+    magnets.locator("#maxBeams button").nth(2).click()
+    expect(magnets.locator("#maxBeamX")).to_contain_text("678.25")
+    magnets.locator("#comparePlot").hover()
+    expect(magnets.locator("#maxXY")).to_contain_text("Y ")
+    magnets.locator("#maxBeams button").first.click()
+    expect(magnets.locator("#maxBeamX")).to_contain_text("123,5")
+    magnets.locator("#comparison").get_by_role("button", name="Przywróć okno").click()
+    expect(magnets.locator("#maxBeamBar")).to_be_hidden()
     slider = magnets.locator("#beamSlider")
     expect(slider).to_be_visible()
     magnets.click("#compareFit")
@@ -255,7 +265,7 @@ def exercise(page):
     magnets.select_option("#cylinderA1", "1")
     magnets.select_option("#cylinderB1", index=1)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(2)
-    expect(magnets.locator("#comparePlot [data-stamp]").first).to_have_attribute("fill", "white")
+    expect(magnets.locator("#comparePlot [data-stamp]").first).to_have_attribute("fill", "none")
     assert "A1" not in magnets.locator("#comparePlot text").all_text_contents()
 
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 34

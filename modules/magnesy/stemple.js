@@ -46,11 +46,42 @@ function pickCylinderPoint(p) {
   picking = null;
   input.dispatchEvent(new Event('input',{bubbles:true}));
 }
+function updateBeamBar(u) {
+  $('maxBeamBar').hidden = !u;
+  if (!u) return;
+  const buttons = $('maxBeams');
+  if (!buttons.children.length) {
+    for (let i=1;i<=5;i++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = i;
+      button.setAttribute('aria-label','Belka '+i);
+      button.onclick = () => $('editBeam'+i).click();
+      buttons.append(button);
+    }
+    $('maxPickX').onclick = () => $('pickX').click();
+    $('comparePlot').addEventListener('pointermove', e => {
+      if (!view || !$('maxCursor').offsetWidth) return;
+      const p = localPoint(e);
+      $('maxXY').textContent = 'X '+p.x.toFixed(3).replace('.',',')+' · Y '+(-p.y).toFixed(3).replace('.',',')+' mm';
+    });
+    $('comparePlot').addEventListener('pointerleave', () => $('maxXY').textContent = 'Wskaż punkt');
+  }
+  recipes[u].clamps.forEach((c,i) => {
+    buttons.children[i].setAttribute('aria-pressed',String(i===stampBeam));
+    buttons.children[i].title = c.x ? 'X '+c.x+' mm' : 'Brak pozycji';
+  });
+  const x = recipes[u].clamps[stampBeam].x;
+  $('maxBeamX').textContent = x ? 'X '+x+' mm' : 'Brak pozycji X';
+  $('maxPickX').textContent = picking === null ? 'Wskaż X' : 'Anuluj';
+  $('maxPickX').setAttribute('aria-pressed',String(picking !== null));
+}
 function renderTool(u) {
   const box = $('stampEditor');
   box.hidden = !u;
   if (stampLayout !== u) picking = null;
   stampLayout = u;
+  updateBeamBar(u);
   if (!u) return;
   const c = recipes[u].clamps[stampBeam], t = c.tool || blankTool();
   if (!box.children.length) {
@@ -177,6 +208,7 @@ function beamSlider(group, x, y, pitch, left, right, i) {
       group.setAttribute('transform','translate('+(value-x)+' 0)');
       handle.setAttribute('aria-valuenow',value);
       input.value = csvReal(Number(value.toFixed(2)));
+      $('maxBeamX').textContent = 'X '+input.value+' mm';
       $('stampEditor').querySelector('h3').textContent = 'Belka '+(i+1)+' · X '+input.value+' mm';
     };
     function finish(event) {
@@ -230,7 +262,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
     c.tool?.rows.forEach((s,j) => {
       if (!s || !points.has(key(1,s))) return;
       const y = -points.get(key(1,s))[1];
-      g.append(svgNode('circle',{cx:x,cy:y,r:pitch*.28,fill:'white',
+      g.append(svgNode('circle',{cx:x,cy:y,r:pitch*.28,fill:'none',
         stroke:color,'stroke-width':pitch*.08,'data-stamp':stampNames[j]}));
     });
   });

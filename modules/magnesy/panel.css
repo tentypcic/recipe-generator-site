@@ -378,3 +378,17 @@ main.wj-recipe #clampPanel #stampEditor #removeClamp {
 main.wj-recipe #clampPanel #stampEditor #removeClamp:hover {
   background:#fce6e2; border-color:#b83222; box-shadow:none;
 }
+
+#maxBeamBar, #maxCursor { display:none; }
+#clampPlot .wj-max-preview #maxBeamBar:not([hidden]),
+#clampPlot .wj-max-preview #maxCursor { display:flex; }
+#maxBeams { display:flex; gap:5px; }
+#maxBeamBar button { min-width:34px; min-height:34px; padding:4px 8px; }
+#maxBeamBar button[aria-pressed=true] { color:white; background:var(--wj-blue); }
+#maxBeamX, #maxXY { font-variant-numeric:tabular-nums; color:#154e82; font-weight:600; }
+#maxBeamX { padding-inline:6px; min-width:130px; }
+#maxXY { min-width:220px; }
+.max-beam-tools {
+  min-height:50px; max-width:100%; box-sizing:border-box; align-items:center;
+  gap:6px; flex-wrap:wrap; padding:5px 9px; border:1px solid var(--wj-line); border-radius:8px;
+}

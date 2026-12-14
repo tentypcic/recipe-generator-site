@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js?v=odczyt-1"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css?v=usun-belke">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=max-belki">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -54,6 +54,13 @@
             <h2 id="editTitle">Ułożenie 1</h2>
             <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
           </div>
+          <div class="max-beam-tools" id="maxBeamBar" role="group" aria-label="Belki dociskowe">
+            <strong>Belka</strong>
+            <div id="maxBeams"></div>
+            <output id="maxBeamX"></output>
+            <button type="button" id="maxPickX">Wskaż X</button>
+          </div>
+          <div class="max-beam-tools" id="maxCursor">Kursor <span id="maxXY">Wskaż punkt</span></div>
         </section>
       </div>
       <input id="layout" type="hidden" value="0">
@@ -234,7 +241,7 @@
     <script src="modules/magnesy/format-csv.js?v=uklady-1"></script>
     <script src="modules/magnesy/projekt-dane.js?v=stamps1"></script>
     <script src="modules/magnesy/dociski.js?v=belki-lista"></script>
-    <script src="modules/magnesy/stemple.js?v=usun-belke"></script>
+    <script src="modules/magnesy/stemple.js?v=max-belki"></script>
     <script src="modules/magnesy/edytor.js?v=centrum-1"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/magnesy/projekt.js?v=live-grid"></script>
