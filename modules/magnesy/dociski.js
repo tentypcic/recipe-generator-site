@@ -36,6 +36,8 @@ function clampErrors(data) {
 const ownPosition = 1, ownPressure = 2;
 function syncClamps(data, importing = false) {
   for (let u = 1; u < data.length; u++) {
+    // Older projects could store cylinder positions together with a stamp.
+    for (const c of data[u].clamps) if (c.tool?.stamp) c.tool.rows.fill(0);
     if (!hasMagnetBeams(data[u])) {
       // Keep manually edited fields in JSON, but drop stale inherited snapshots.
       if (u > 1) data[u].clamps.forEach(c => {

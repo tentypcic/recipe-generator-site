@@ -18,6 +18,10 @@ function inheritTool(c, prev, importing) {
   const t = c.tool ??= blankTool(), p = prev.tool || blankTool();
   if (importing && t.stamp !== p.stamp) t.mask |= 256;
   if (!(t.mask & 256)) t.stamp = p.stamp;
+  if (t.stamp) {
+    t.rows.fill(0);
+    return;
+  }
   p.rows.forEach((r,i) => {
     if (importing && t.rows[i] !== r) t.mask |= 1 << i;
     if (!(t.mask & (1 << i))) t.rows[i] = r;
@@ -60,7 +64,13 @@ function renderTool(u) {
       const tool = beam.tool ??= blankTool();
       if (i === -1) tool.mask = 0;
       else {
-        if (i === 8) tool.stamp = !tool.stamp;
+        if (i === 8) {
+          tool.stamp = !tool.stamp;
+          if (tool.stamp) {
+            tool.rows.fill(0);
+            if (stampLayout > 1) tool.mask |= 255;
+          }
+        }
         else tool.rows[i] = value;
         if (stampLayout > 1) tool.mask |= 1 << i;
       }
@@ -91,11 +101,14 @@ function renderTool(u) {
   $('pickX').setAttribute('aria-pressed',String(picking !== null));
   $('stampUse').textContent = 'Stempel · '+(t.stamp?'Tak':'Nie');
   $('stampUse').setAttribute('aria-pressed',String(t.stamp));
+  box.querySelector('strong').textContent = t.stamp ? 'Stempel zastępuje siłowniki' : 'Siłowniki · wiersz matrycy';
+  box.querySelector('.stampRows').style.opacity = t.stamp ? '0.5' : '';
   const source = previousClampLayout(recipes,u);
   $("toolReset").textContent = source ? "Przejmij stempel i wiersze z U"+(source+1) : "Wyczyść stempel i wiersze";
   $('toolReset').hidden = !t.mask || u < 2;
   stampNames.forEach((name,i) => {
     const select = $('cylinder'+name);
+    select.disabled = t.stamp;
     const opts = [new Option('—','0')];
     for (let r=1;r<=maxR;r++) {
       if (inZone(name[0],r) && points.has(key(1,r))) opts.push(new Option(String(r),String(r)));
@@ -123,6 +136,16 @@ function drawCylinders(top,bottom,pitch) {
       g.append(t);
     }
     label('Belka '+(i+1),bottom+pitch,0);
+    if (c.tool?.stamp) {
+      const mid = (top+bottom)/2;
+      const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+') rotate(-90)'});
+      badge.append(svgNode('rect',{x:-pitch*1.95,y:-pitch*.42,width:pitch*3.9,height:pitch*.84,rx:pitch*.16,fill:color}));
+      const text = svgNode('text',{'text-anchor':'middle',y:pitch*.2,'font-size':pitch*.58,'font-weight':700,fill:'white'});
+      text.textContent = 'STEMPEL';
+      badge.append(text);
+      g.append(badge);
+      return;
+    }
     c.tool?.rows.forEach((s,j) => {
       if (!s || !points.has(key(1,s))) return;
       const y = -points.get(key(1,s))[1];
