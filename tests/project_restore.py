@@ -157,10 +157,22 @@ def exercise(page):
     expect(magnets.locator("#clampToggle1")).to_be_disabled()
     layouts = magnets.locator("#layoutButtons button")
     expect(layouts).to_have_count(1)
+    magnets.click("#tabCorrections")
+    magnets.wait_for_function("!outlinePending")
+    assert layouts.all_text_contents() == ["1"]
+    magnets.evaluate("window.savedOutline=outline; outline={...outline,correctionSlots:recipes.map(()=>[])};render()")
+    expect(layouts).to_have_count(0)
+    expect(magnets.locator("#layoutEmpty")).to_be_visible()
+    expect(magnets.locator("#magnetWorkspace")).to_be_hidden()
+    magnets.evaluate("recipes[0].slotPoints.A[1]={r:1,v:1,x:65,fixed:1,moving:2}")
+    assert magnets.evaluate("errors().length === 0 && !parseRecipe(exportText())[0].slotPoints.A[1]")
+    magnets.evaluate("delete recipes[0].slotPoints.A[1];outline=savedOutline;render()")
     magnets.click("#tabMagnets")
     for idx in (1, 2, 3, 9):
         layouts.nth(idx).click()
         magnets.locator("#grid button[data-magnet-point]").first.click()
+    magnets.click("#tabPlates")
+    assert layouts.all_text_contents() == ["1", "2", "3", "4", "10"]
     magnets.click("#tabClamps")
     assert layouts.all_text_contents() == ["1", "2", "3", "4", "10"]
     layouts.nth(1).click()
@@ -216,7 +228,10 @@ def exercise(page):
     magnets.click("#stampUse")
     expect(magnets.locator(".stampRows select:disabled")).to_have_count(8)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(0)
-    expect(magnets.locator("[data-stamp-beam]")).to_have_text("STEMPEL")
+    badge = magnets.locator("[data-stamp-beam]")
+    expect(badge).to_have_text("STEMPEL")
+    assert badge.evaluate("""e => e.getBoundingClientRect().top >
+        e.parentNode.querySelector('[data-beam="1"]').getBoundingClientRect().bottom""")
     tool = magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool")
     assert tool["stamp"] and tool["rows"] == [0] * 8
     magnets.click("#stampUse")

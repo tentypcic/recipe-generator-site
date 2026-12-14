@@ -37,7 +37,7 @@ function parseGrid(text) {
 function exportBase(data = recipes) {
   const rows = [exportRecipeHeader];
   data.forEach((l, u) => ['A', 'B'].forEach(side => {
-    const slots = Object.entries(l.slotPoints[side]).sort((a, b) => Number(a[0]) - Number(b[0]));
+    const slots = correctionEntries(l,u,side).sort((a, b) => Number(a[0]) - Number(b[0]));
     const off = effectiveCorrectionOff(l),
       plateOff = effectivePlateOff(l);
     l[side].forEach((b, i) => {

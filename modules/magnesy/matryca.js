@@ -133,8 +133,9 @@ function errors(data = recipes) {
     const seen = new Set();
     for (const side of ['A', 'B']) {
       e.push(...spacingErrors(lay[side]).map(message => 'Ułożenie ' + (l + 1) + ', ' + side + ': ' + message));
-      if (Object.keys(lay.slotPoints[side]).length > 10) e.push('Ułożenie ' + (l + 1) + ', ' + side + ': maksymalnie 10 punktów szczelin w CSV. Usuń nadmiarowe wybory.');
-      for (const [number, punkt] of Object.entries(lay.slotPoints[side])) {
+      const entries = correctionEntries(lay,l,side);
+      if (entries.length > 10) e.push('Ułożenie ' + (l + 1) + ', ' + side + ': maksymalnie 10 punktów szczelin w CSV. Usuń nadmiarowe wybory.');
+      for (const [number, punkt] of entries) {
         const sp = {
           s: Number(number),
           r: punkt.r,

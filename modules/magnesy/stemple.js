@@ -137,10 +137,10 @@ function drawCylinders(top,bottom,pitch) {
     }
     label('Belka '+(i+1),bottom+pitch,0);
     if (c.tool?.stamp) {
-      const mid = (top+bottom)/2;
-      const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+') rotate(-90)'});
-      badge.append(svgNode('rect',{x:-pitch*1.95,y:-pitch*.42,width:pitch*3.9,height:pitch*.84,rx:pitch*.16,fill:color}));
-      const text = svgNode('text',{'text-anchor':'middle',y:pitch*.2,'font-size':pitch*.58,'font-weight':700,fill:'white'});
+      const mid = bottom + pitch*1.72;
+      const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+')'});
+      badge.append(svgNode('rect',{x:-pitch*1.45,y:-pitch*.31,width:pitch*2.9,height:pitch*.62,rx:pitch*.16,fill:color}));
+      const text = svgNode('text',{'text-anchor':'middle',y:pitch*.16,'font-size':pitch*.45,'font-weight':700,fill:'white'});
       text.textContent = 'STEMPEL';
       badge.append(text);
       g.append(badge);

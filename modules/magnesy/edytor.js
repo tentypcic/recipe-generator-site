@@ -269,6 +269,18 @@ $('compareFit').onclick = () => {
   view = null;
   renderComparison();
 };
+// A live sheet is authoritative. Standalone CSV recipes retain their saved slots.
+function correctionEntries(lay, u, side) {
+  const live = outline.correctionSlots?.[u];
+  return Object.entries(lay.slotPoints[side]).filter(([n]) =>
+    !live || live.some(slot => slot.number === Number(n)));
+}
+function visibleLayout(lay, u) {
+  if (editorMode === 'plates') return hasMagnetBeams(lay);
+  if (editorMode === 'clamps') return !u || hasMagnetBeams(lay);
+  if (editorMode === 'corrections') return slotsForLayout(u, lay).length > 0;
+  return true;
+}
 function renderBase() {
   normalizeRecipeMagnets(recipes);
   syncZones();
@@ -276,7 +288,7 @@ function renderBase() {
   $('editTitle').textContent = 'Ułożenie ' + (+$('layout').value + 1);
   $('layoutButtons').replaceChildren();
   recipes.forEach((lay, i) => {
-    if (editorMode === 'clamps' && i && !hasMagnetBeams(lay)) return;
+    if (!visibleLayout(lay,i)) return;
     const bt = document.createElement('button'),
       count = ['A', 'B'].reduce((sum, side) => sum + lay[side].reduce((n, b) => n + b.m.filter(Boolean).length, 0), 0);
     bt.textContent = String(i + 1);
@@ -356,7 +368,7 @@ function draw() {
   const otherSlots = new Map();
   if ($('showOthers').checked) recipes.forEach((l, u) => {
     if (u === +$('layout').value) return;
-    for (const side of ['A', 'B']) for (const [n, punkt] of Object.entries(l.slotPoints[side])) {
+    for (const side of ['A', 'B']) for (const [n, punkt] of correctionEntries(l,u,side)) {
       const k = side + ':' + n + ':' + punkt.r,
         us = otherSlots.get(k) || [];
       us.push(u + 1);
@@ -770,6 +782,13 @@ function render() {
   if (editorMode === 'clamps' && selectedLayout && !hasMagnetBeams(recipes[selectedLayout])) {
     $('layout').value = previousClampLayout(recipes, selectedLayout);
   }
+  const first = recipes.findIndex(visibleLayout);
+  if (first >= 0 && !visibleLayout(recipes[+$('layout').value], +$('layout').value)) $('layout').value = first;
+  const emptyMode = first < 0;
+  $('layoutEmpty').hidden = !emptyMode;
+  $('layoutEmpty').textContent = editorMode === 'plates' ? 'Najpierw przypisz magnesy w zakładce „Magnesy”.' :
+    outline.error || 'Brak elementów z włączoną korekcją w Poszyciu. Nie musisz uzupełniać korekcji magnesów.';
+  $('editTitle').hidden = emptyMode;
   if (beamSelection && (editorMode !== 'magnets' || beamSelection.u !== +$('layout').value || !recipes[beamSelection.u][beamSelection.side].includes(beamSelection.beam) || !beamSelection.beam.c)) beamSelection = null;
   recipes.forEach(l => {
     const assigned = allAssigned(l);
@@ -781,7 +800,7 @@ function render() {
     }
   });
   const u = +$('layout').value,
-    choices = ['A', 'B'].flatMap(side => Object.entries(recipes[u].slotPoints[side]).map(([n, p]) => ({
+    choices = ['A', 'B'].flatMap(side => correctionEntries(recipes[u],u,side).map(([n, p]) => ({
       side,
       n: Number(n),
       p
@@ -793,7 +812,7 @@ function render() {
     $(tab).classList.toggle('primary', selected);
     $(tab).setAttribute('aria-pressed', String(selected));
   }
-  $('magnetWorkspace').hidden = $('magnetHint').hidden = editorMode === 'clamps';
+  $('magnetWorkspace').hidden = $('magnetHint').hidden = emptyMode || editorMode === 'clamps';
   $('clampPanel').hidden = editorMode !== 'clamps';
   const inClamps = editorMode === 'clamps';
   const plot = $('comparison');

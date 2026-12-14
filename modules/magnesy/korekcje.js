@@ -102,7 +102,7 @@ function deleteSlotPoint() {
 function slotSummary() {
   const lay = recipes[+$('layout').value];
   $('slotSummary').textContent = ['A', 'B'].map(side => {
-    const entries = Object.entries(lay.slotPoints[side]).sort((a, b) => Number(a[0]) - Number(b[0]));
+    const entries = correctionEntries(lay, +$('layout').value, side).sort((a, b) => Number(a[0]) - Number(b[0]));
     return side + ': ' + (entries.length ? entries.map(([n, p]) => {
       const slot = slotsForLayout(+$('layout').value).find(x => x.number === Number(n)),
         point = points.get(key(1, p.r));

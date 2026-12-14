@@ -114,7 +114,7 @@ function renderComparison() {
     labelRight = maxX + labelGap;
   if (!view) {
     const margin = Math.max(size, labelSize) * 1.3;
-    view = [minX - margin, labelTop - margin, width + labelGap + 2 * margin, height + labelGap + 2 * margin];
+    view = [minX - margin, labelTop - margin, width + labelGap + 2 * margin, height + labelGap + 2 * margin + pitch*1.15];
   }
   svg.setAttribute('viewBox', view.join(' '));
   const axisLabels = svgNode('g', {
