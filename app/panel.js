@@ -1,6 +1,8 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
+// Refresh embedded pages with the version of the parent script.
+const frameVersion = new URL(document.currentScript.src).search;
 const pages = {
   przyrzad: ['Przyrząd', 'Siatka i wykluczenia'],
   piny: ['Piny', 'Wybór pinów i baza'],
@@ -41,7 +43,7 @@ function create(key) {
     };
     f.onerror = () => reject(Error('Brakuje pliku ' + key + '.html.'));
   });
-  f.src = key + '.html?v=preview-frame';
+  f.src = key + '.html' + frameVersion;
   $('workspace').append(f);
   return f;
 }
