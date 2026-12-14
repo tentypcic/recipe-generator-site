@@ -61,6 +61,13 @@ function gridPitch(values) {
   const axis = [...new Set(values)].sort((a, b) => a - b);
   return axis.slice(1).reduce((m, v, i) => Math.min(m, v - axis[i]), Infinity);
 }
+document.getElementById('compareLayers').addEventListener('change', event => {
+  if (event.target.id === 'layerClamps' && editorMode === 'clamps') {
+    picking = null;
+    renderTool(Number($('layout').value));
+  }
+  renderComparison();
+});
 function renderComparison() {
   if (!comparing && editorMode !== 'clamps') return;
   $('tabMagnets').className = '';
@@ -200,13 +207,13 @@ function renderComparison() {
       }));
     }
   }
-  svg.append(overlay);
+  if ($('layerCorrections').checked) svg.append(overlay);
   const layout = recipes[+$('layout').value];
   const owners = new Map();
   for (const side of ['A', 'B']) layout[side].forEach((beam, i) => beam.m.forEach((r, m) => {
     if (r) owners.set(key(beam.c, r), side + ' · B' + (i + 1) + ' M' + (m + 1));
   }));
-  for (const [k, [x, y]] of points) {
+  if ($('layerMagnets').checked) for (const [k, [x, y]] of points) {
     const owner = owners.get(k),
       blocked = excluded.has(k);
     const dot = svgNode('rect', {
@@ -248,8 +255,9 @@ function renderComparison() {
     });
     pinsLayer.append(pin);
   }
-  svg.append(pinsLayer, axisLabels);
-  if (editorMode === 'clamps' || comparing) drawCylinders(minY, maxY, pitch, minX, maxX);
+  if ($('layerPins').checked) svg.append(pinsLayer);
+  svg.append(axisLabels);
+  if ($('layerClamps').checked) drawCylinders(minY, maxY, pitch, minX, maxX);
 }
 function localPoint(event) {
   const p = svg.createSVGPoint();

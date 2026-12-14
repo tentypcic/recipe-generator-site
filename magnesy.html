@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=grid-center">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js?v=odczyt-1"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css?v=max-belki">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=warstwy-1">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -152,6 +152,12 @@
                   <button type="button" id="compareZoomOut" aria-label="Pomniejsz widok">−</button>
                 </div>
               </div>
+              <div id="compareLayers" role="group" aria-label="Widoczność warstw">
+                <label><input id="layerPins" type="checkbox" checked aria-controls="comparePlot"> Piny</label>
+                <label><input id="layerMagnets" type="checkbox" checked aria-controls="comparePlot"> Magnesy</label>
+                <label><input id="layerCorrections" type="checkbox" checked aria-controls="comparePlot"> Korekcje</label>
+                <label><input id="layerClamps" type="checkbox" checked aria-controls="comparePlot"> Belki dociskowe</label>
+              </div>
               <p id="outlineStatus" role="status"></p>
               <svg id="comparePlot" aria-label="Poszycie, magnesy i aktywne piny w milimetrach" preserveaspectratio="xMidYMid meet"></svg>
               <div class="preview-footer">
@@ -235,13 +241,13 @@
     <script src="shared/siatka-csv.js"></script>
     <script src="shared/nazwy-plikow.js"></script>
     <script src="modules/magnesy/import-dxf.js?v=stamps1"></script>
-    <script src="modules/magnesy/porownanie.js?v=centrum-1"></script>
+    <script src="modules/magnesy/porownanie.js?v=warstwy-1"></script>
     <script src="modules/magnesy/matryca.js?v=piny-1"></script>
     <script src="modules/magnesy/korekcje.js?v=piny-1"></script>
     <script src="modules/magnesy/format-csv.js?v=uklady-1"></script>
     <script src="modules/magnesy/projekt-dane.js?v=stamps1"></script>
     <script src="modules/magnesy/dociski.js?v=belki-lista"></script>
-    <script src="modules/magnesy/stemple.js?v=max-belki"></script>
+    <script src="modules/magnesy/stemple.js?v=warstwy-1"></script>
     <script src="modules/magnesy/edytor.js?v=centrum-1"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/magnesy/projekt.js?v=live-grid"></script>

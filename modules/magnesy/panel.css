@@ -392,3 +392,17 @@ main.wj-recipe #clampPanel #stampEditor #removeClamp:hover {
   min-height:50px; max-width:100%; box-sizing:border-box; align-items:center;
   gap:6px; flex-wrap:wrap; padding:5px 9px; border:1px solid var(--wj-line); border-radius:8px;
 }
+
+#compareLayers {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 18px;
+  padding:5px 0;
+  border-top:1px solid var(--wj-line);
+}
+main.wj-recipe #compareLayers label {
+  display:inline-flex; align-items:center; gap:6px; margin:0;
+  font-size:14px; cursor:pointer; color:#274560;
+}
+#compareLayers input { margin:0; cursor:pointer; }

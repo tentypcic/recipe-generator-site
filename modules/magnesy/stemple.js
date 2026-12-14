@@ -145,6 +145,10 @@ function renderTool(u) {
   box.querySelector('h3').textContent = 'Belka '+(stampBeam+1)+(c.x ? ' · X '+c.x+' mm' : '');
   $('removeClamp').hidden = !(c.x || c.enabled || hasTool(c));
   $('removeClamp').textContent = 'Usuń belkę ' + (stampBeam+1) + ' z U' + (u+1);
+  for (const btn of [$('pickX'), $('maxPickX')]) {
+    btn.disabled = !$('layerClamps').checked;
+    btn.title = btn.disabled ? 'Zaznacz „Belki dociskowe”, aby wskazać X.' : '';
+  }
   $('pickX').textContent = picking === null ? 'Wskaż X na rysunku' : 'Anuluj wybór X';
   $('pickX').setAttribute('aria-pressed',String(picking !== null));
   $('stampUse').textContent = 'Stempel · '+(t.stamp?'Tak':'Nie');
