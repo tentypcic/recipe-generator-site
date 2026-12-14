@@ -72,20 +72,6 @@
   for (const slot of document.querySelectorAll('.preview-tools')) {
     const panel = slot.closest('.preview-head').parentElement;
     setupZoom(slot);
-    const toggle = slot.querySelector('[data-coordinates]');
-    const labels = panel.querySelector('#view') && document.getElementById('labels');
-    const readout = panel.querySelector(':scope > .preview-footer > :is(.preview-position, .coordinates, #info), #readout');
-    function showCoordinates(show) {
-      if (readout) readout.hidden = !show;
-      toggle.textContent = show ? 'Ukryj współrzędne' : 'Pokaż współrzędne';
-      toggle.setAttribute('aria-pressed', String(show));
-    }
-    showCoordinates(labels ? labels.checked : true);
-    labels && labels.addEventListener('change', () => showCoordinates(labels.checked));
-    toggle.onclick = () => {
-      if (labels) labels.click();
-      else showCoordinates(toggle.getAttribute('aria-pressed') !== 'true');
-    };
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Powiększ okno';
