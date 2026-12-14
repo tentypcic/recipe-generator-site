@@ -205,6 +205,7 @@ def exercise(page):
     magnets.select_option("#cylinderA1", "1")
     magnets.select_option("#cylinderB1", index=1)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(2)
+    expect(magnets.locator("#comparePlot [data-stamp]").first).to_have_attribute("fill", "white")
     assert "A1" not in magnets.locator("#comparePlot text").all_text_contents()
     assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool.stamp")
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 34

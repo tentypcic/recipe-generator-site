@@ -126,7 +126,7 @@ function drawCylinders(top,bottom,pitch) {
     c.tool?.rows.forEach((s,j) => {
       if (!s || !points.has(key(1,s))) return;
       const y = -points.get(key(1,s))[1];
-      g.append(svgNode('circle',{cx:x,cy:y,r:pitch*.28,fill:c.enabled?'#007460':'white',
+      g.append(svgNode('circle',{cx:x,cy:y,r:pitch*.28,fill:'white',
         stroke:color,'stroke-width':pitch*.08,'data-stamp':stampNames[j]}));
     });
   });
