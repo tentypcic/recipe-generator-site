@@ -92,3 +92,36 @@
     if (e.source === parent && e.data?.type === 'wj-close-preview' && active) expand(null);
   });
 })();
+
+// Size previews from their document position, independent of page scrolling.
+(() => {
+  const surfaces = document.querySelectorAll('.plot-panel .plot, .wj-frame #canvas, .drawing .viewport, #gridViewport, #comparePlot');
+  function layout() {
+    for (const surface of surfaces) {
+      if (!surface.getClientRects().length) continue;
+      if (innerWidth < 980 || surface.closest('.wj-max-preview')) {
+        surface.style.removeProperty('height');
+        surface.style.removeProperty('min-height');
+        continue;
+      }
+      const top = surface.getBoundingClientRect().top + scrollY;
+      const available = Math.max(240, Math.floor(innerHeight - top - 12));
+      const height = available + 'px';
+      if (surface.style.height !== height) {
+        surface.style.minHeight = '0';
+        surface.style.height = height;
+      }
+    }
+  }
+  let pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; layout(); });
+  }
+  const observer = new ResizeObserver(schedule);
+  for (const item of document.querySelectorAll('main, main > *, .preview-head, .drawing-options, .pin-display-options, .compare-details, .mode-strip, .layout-picker, .weld-target')) observer.observe(item);
+  window.addEventListener('resize', schedule);
+  document.addEventListener('click', schedule, true);
+  schedule();
+})();

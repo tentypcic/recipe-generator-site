@@ -164,7 +164,7 @@ function drawGrid(w, h) {
   ctx.restore();
 }
 // Ukryta zakładka nie ma jeszcze wymiarów do dopasowania.
-let fitPending = false;
+let fitPending = false, fittedPins = null;
 function fit() {
   fitPending = c.clientWidth <= 70 || c.clientHeight <= 70;
   if (fitPending) return;
@@ -182,6 +182,7 @@ function fit() {
   v.s = Math.min((c.clientWidth - 70) / (xmax - xmin || 1), (c.clientHeight - 70) / (ymax - ymin || 1));
   v.x = c.clientWidth / 2 - (xmin + xmax) / 2 * v.s;
   v.y = c.clientHeight / 2 + (ymin + ymax) / 2 * v.s;
+  fittedPins = {...v};
   draw();
 }
 function axisHit(x, y) {

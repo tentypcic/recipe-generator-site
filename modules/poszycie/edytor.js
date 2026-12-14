@@ -556,7 +556,8 @@ canvas.onwheel = e => {
   cam.y += before[1] - after[1];
   draw();
 };
-$('fit').onclick = fit;
+$('fit').onclick = () => fit();
+$('fitAll').onclick = () => fit(true);
 $('zoomIn').onclick = () => {
   cam.z = Math.min(100, cam.z * 1.4);
   draw();

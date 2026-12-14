@@ -91,6 +91,7 @@ function restoreSheet(o) {
   $('lsE1').value = o.lsE1 ?? -1960;
   activate(o.version >= 4 ? o.activeLayout - 1 : 0);
   base = o.base;
+  fit();
   $('bx').value = o.origin[0];
   $('by').value = o.origin[1];
   $('scale').value = o.scale;

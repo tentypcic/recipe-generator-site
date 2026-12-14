@@ -264,7 +264,10 @@ window.addEventListener('beforeunload', e => {
     e.returnValue = '';
   }
 });
-new ResizeObserver(() => fitPending ? fit() : draw()).observe(c);
+new ResizeObserver(() => {
+  if (fitPending || (fittedPins && v.s === fittedPins.s && v.x === fittedPins.x && v.y === fittedPins.y)) fit();
+  else draw();
+}).observe(c);
 draw();
 document.querySelectorAll('.picker input[type=file]').forEach(input => {
   const name = document.getElementById(input.getAttribute('aria-describedby'));

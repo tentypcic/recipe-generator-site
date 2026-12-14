@@ -82,6 +82,15 @@ def exercise(page):
     })
     expect(pins.locator("#save")).to_be_enabled()
     sheet = tab("poszycie")
+    # Ignore only a complete reference cross at the known base.
+    assert sheet.evaluate("""() => {
+        const paths = [[[-50,0],[50,0]],[[0,-50],[0,50]],[[200,10],[300,90]]];
+        return sheetBounds(paths, [-50,-50,300,90], [0,0]);
+    }""") == [200, 10, 300, 90]
+    assert sheet.evaluate("""() => {
+        const paths = [[[-50,0],[50,0]],[[200,0],[200,10]],[[200,10],[300,90]]];
+        return sheetBounds(paths, [-50,0,300,90], [0,0]);
+    }""") == [-50, 0, 300, 90]
     sheet.set_input_files("#dxf", {
         "name": "test.dxf", "mimeType": "text/plain",
         "buffer": b"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n100\n0\nENDSEC\n0\nEOF\n",

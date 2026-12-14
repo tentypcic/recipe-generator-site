@@ -1033,3 +1033,20 @@ main .preview-start:not([hidden]) {
 main .preview-start strong { font-size: 17px; color: #19334b; }
 main .preview-start button { margin-top: 6px; color: #175b9e; font-weight: 600; }
 main.wj-recipe :is(#clickStatus:empty, #status[hidden]) { display: none; }
+
+/* Compact desktop controls for laptop-sized generator frames. */
+@media (min-width:980px) and (max-height:780px) {
+  main[class^="wj-"] > .bar.files { padding-block:5px; }
+  main[class^="wj-"] .editor-tabs button { min-height:34px; height:36px; padding-block:4px; }
+  main[class^="wj-"] .layout-picker > :is(.layout-choice,.element-choice,.seam-picker,.slot-picker,.tack-picker) {
+    padding-block:3px; min-height:42px;
+  }
+  main .drawing, main .matrix-panel, main .wj-frame { padding-block:8px; }
+  main .preview-head { row-gap:4px; }
+  main .drawing-options { row-gap:4px; }
+}
+@media (min-width:980px) and (max-width:1500px) {
+  main .panel.layout-picker #layoutButtons { gap:4px; }
+  main .panel.layout-picker #layoutButtons button { min-width:30px; padding-inline:5px; }
+  main .panel.layout-picker .layout-choice h2 { width:auto; margin-right:4px; }
+}

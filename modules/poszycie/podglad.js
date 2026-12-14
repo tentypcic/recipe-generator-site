@@ -200,8 +200,32 @@ function draw() {
   }
 }
 // Ukryta zakładka nie ma jeszcze wymiarów do dopasowania.
-let fitPending = false;
-function fit() {
+// Only omit the two verified 100 mm reference lines when fitting the camera.
+function sheetBounds(paths, bounds, origin) {
+  if (!origin || paths.length < 3) return bounds;
+  const [cx, cy] = origin;
+  let horizontal = false, vertical = false;
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const path of paths) {
+    if (path.length === 2) {
+      const [[a,b],[x,y]] = path;
+      if (Math.abs((a+x)/2-cx) < .01 && Math.abs((b+y)/2-cy) < .01) {
+        if (Math.abs(Math.abs(a-x)-100) < .01 && Math.abs(b-y) < .01) { horizontal = true; continue; }
+        if (Math.abs(Math.abs(b-y)-100) < .01 && Math.abs(a-x) < .01) { vertical = true; continue; }
+      }
+    }
+    for (const [x,y] of path) {
+      box[0] = Math.min(box[0],x);
+      box[1] = Math.min(box[1],y);
+      box[2] = Math.max(box[2],x);
+      box[3] = Math.max(box[3],y);
+    }
+  }
+  return horizontal && vertical && Number.isFinite(box[0]) ? box : bounds;
+}
+let fitPending = false, fullDrawing = false, fittedCamera = null;
+function fit(all = false) {
+  fullDrawing = all;
   fitPending = w <= 90 || h <= 70;
   if (fitPending) return;
   if (!D.paths.length) {
@@ -213,11 +237,13 @@ function fit() {
     draw();
     return;
   }
+  const bounds = all ? D.bounds : sheetBounds(D.paths, D.bounds, D.defaultBase?.point || base);
   cam = {
-    x: (D.bounds[0] + D.bounds[2]) / 2,
-    y: (D.bounds[1] + D.bounds[3]) / 2,
-    z: Math.min((w - 90) / Math.max(1, D.bounds[2] - D.bounds[0]), (h - 70) / Math.max(1, D.bounds[3] - D.bounds[1]))
+    x: (bounds[0] + bounds[2]) / 2,
+    y: (bounds[1] + bounds[3]) / 2,
+    z: Math.min((w - 90) / Math.max(1, bounds[2] - bounds[0]), (h - 70) / Math.max(1, bounds[3] - bounds[1]))
   };
+  fittedCamera = {...cam};
   draw();
 }
 function resize() {
@@ -227,7 +253,7 @@ function resize() {
   canvas.width = w * devicePixelRatio;
   canvas.height = h * devicePixelRatio;
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  if (fitPending) fit();
+  if (fitPending || (fittedCamera && cam.x === fittedCamera.x && cam.y === fittedCamera.y && cam.z === fittedCamera.z)) fit(fullDrawing);
   else draw();
 }
 function pos(e) {

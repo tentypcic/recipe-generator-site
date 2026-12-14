@@ -6,8 +6,8 @@
     <title>Generator CSV Poszycie</title>
     <link rel="icon" type="image/png" sizes="48x48" href="shared/logo.png">
     <link rel="stylesheet" href="modules/poszycie/poszycie.css?v=table-stack">
-    <link rel="stylesheet" href="shared/generatory.css?v=picker-height">
-    <script defer src="shared/podglad.js?v=odczyt-1"></script>
+    <link rel="stylesheet" href="shared/generatory.css?v=ux2-1">
+    <script defer src="shared/podglad.js?v=ux2-1"></script>
     <link rel="stylesheet" href="modules/poszycie/panel.css?v=picker-height">
   </head>
   <body data-module="poszycie">
@@ -154,6 +154,7 @@
             <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
               <button type="button" class="preview-help-button" popovertarget="sheetHelp">Pomoc</button>
               <button id="fit">Dopasuj widok</button>
+              <button id="fitAll" type="button" title="Pokaż również krzyż bazowy">Cały DXF</button>
               <button id="zoomIn" aria-label="Powiększ">+</button>
               <button id="zoomOut" aria-label="Pomniejsz">−</button>
             </div>
@@ -201,7 +202,7 @@
           </div>
           <div id="sheetHelp" class="preview-help" popover aria-label="Pomoc podglądu">
             <strong>Obsługa podglądu</strong>
-            <p>Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie.</p>
+            <p>„Dopasuj widok” centruje detal. „Cały DXF” pokazuje też odległą bazę. Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Przeciągnij, aby przesunąć widok. Kółkiem zmieniasz powiększenie.</p>
             <button type="button" popovertarget="sheetHelp" popovertargetaction="hide">Zamknij</button>
           </div>
           <div role="status" id="status"></div>
@@ -263,16 +264,16 @@
     </dialog>
     <script src="shared/baza-dxf.js"></script>
     <script src="shared/nazwy-plikow.js?v=poszycie-name"></script>
-    <script src="modules/poszycie/podglad.js?v=element-correction"></script>
+    <script src="modules/poszycie/podglad.js?v=ux2-1"></script>
     <script src="modules/poszycie/geometria.js?v=piny-1"></script>
     <script src="modules/poszycie/import-dxf.js"></script>
     <script src="modules/poszycie/eksport-fanuc.js?v=tack-ls"></script>
     <script src="modules/poszycie/spoiny.js?v=element-correction"></script>
     <script src="modules/poszycie/format-csv.js?v=element-correction"></script>
     <script src="modules/poszycie/szczepy.js?v=tack-ends"></script>
-    <script src="modules/poszycie/edytor.js?v=checkbox-1"></script>
+    <script src="modules/poszycie/edytor.js?v=ux2-1"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=tack-transit-defaults"></script>
     <script src="shared/panel-modulu.js"></script>
-    <script src="modules/poszycie/projekt.js?v=element-correction"></script>
+    <script src="modules/poszycie/projekt.js?v=ux2-1"></script>
   </body>
 </html>
