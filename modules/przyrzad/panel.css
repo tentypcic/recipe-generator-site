@@ -103,13 +103,24 @@ main {
 #restorePoints { margin-left:auto; background:white; border:1px solid #b7c9da; color:#284866; }
 #restorePoints:enabled:hover { background:#e4edf7; }
 .point-tools :disabled { opacity:.55; cursor:not-allowed; }
-#excludeFeedback { line-height:36px; font-weight:600; font-variant-numeric:tabular-nums; color:#97501a; }
-#excludeFeedback[data-state="active"] { color:#006853; }
-#excludeFeedback[data-state="off"] { color:#a03c29; }
+#pointRange:empty, #excludeFeedback:empty { display:none; }
+#pointRange { color:#97501a; align-self:center; }
+#excludeFeedback {
+  flex:1 1 200px;
+  min-width:0;
+  align-self:center;
+  max-height:6em;
+  overflow:auto;
+  color:#b42318;
+  font-weight:600;
+  line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  white-space:pre-wrap;
+}
 @media (max-width:760px) {
   .point-tools label { flex:1 1 36%; }
   #togglePoint, #restorePoints { flex:1 1 100%; }
-  #excludeFeedback { line-height:1.5; }
+  #excludeFeedback { flex-basis:100%; }
 }
 .plot-panel .plot { margin: 0 10px; height: clamp(18rem, 70dvh, 70rem); }
 .plot-panel .coordinates { display: flex; flex-wrap: wrap; gap: 8px 22px; }

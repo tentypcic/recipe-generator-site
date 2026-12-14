@@ -137,7 +137,9 @@ function update() {
   }
 }
 function syncExclusions() {
-  const count = records.filter(row => row[0] === 'WYKLUCZENIE').length;
+  const points = records.filter(row => row[0] === 'WYKLUCZENIE');
+  const count = points.length;
+  $('excludeFeedback').textContent = points.map(([, , c, r]) => '[' + c + ',\u00a0' + r + ']').join('  ');
   $('excludedCount').textContent = valid ? count + ' z ' + xs.length * ys.length : 'Brak siatki';
   $('restorePoints').disabled = !valid || !count;
   $('restorePoints').textContent = count ? 'Przywróć wszystkie (' + count + ')' : 'Przywróć wszystkie';
@@ -145,7 +147,7 @@ function syncExclusions() {
 }
 function updatePointControls() {
   const column = $('excludeColumn'), row = $('excludeRow');
-  const feedback = $('excludeFeedback'), button = $('togglePoint');
+  const feedback = $('pointRange'), button = $('togglePoint');
   column.max = xs.length;
   row.max = ys.length;
   column.disabled = row.disabled = !valid;
@@ -155,10 +157,9 @@ function updatePointControls() {
   const off = inRange && excluded.has((c - 1) + ':' + (r - 1));
   button.disabled = !inRange;
   button.textContent = off ? 'Przywróć punkt' : 'Wyklucz punkt';
-  feedback.dataset.state = !inRange ? 'invalid' : off ? 'off' : 'active';
   feedback.textContent = !valid ? 'Najpierw ustaw siatkę.' :
-    !inRange ? 'Kolumna 1–' + xs.length + ' · Wiersz 1–' + ys.length :
-    'Punkt [' + c + ', ' + r + '] · ' + (off ? 'wykluczony' : 'aktywny');
+    !inRange ? 'Kolumna 1–' + xs.length + ' · Wiersz 1–' + ys.length : '';
+
 }
 $('restorePoints').onclick = () => {
   if (!confirm('Przywrócić wszystkie wykluczone punkty siatki?')) return;

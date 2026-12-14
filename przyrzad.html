@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="modules/przyrzad/przyrzad.css?v=point-editor">
     <link rel="stylesheet" href="shared/generatory.css?v=shared-layout">
     <script defer src="shared/podglad.js"></script>
-    <link rel="stylesheet" href="modules/przyrzad/panel.css?v=point-editor">
+    <link rel="stylesheet" href="modules/przyrzad/panel.css?v=lista-1">
   </head>
   <body data-module="przyrzad">
     <input type="hidden" id="trainType">
@@ -153,10 +153,11 @@
             <details class="exclusion-controls" id="exclusions">
               <summary>Wykluczenia <span id="excludedCount" aria-live="polite"></span></summary>
               <div class="point-tools">
-                <label>Kolumna<input id="excludeColumn" type="number" min="1" value="1" inputmode="numeric" aria-describedby="excludeFeedback"></label>
-                <label>Wiersz<input id="excludeRow" type="number" min="1" value="1" inputmode="numeric" aria-describedby="excludeFeedback"></label>
+                <label>Kolumna<input id="excludeColumn" type="number" min="1" value="1" inputmode="numeric" aria-describedby="pointRange"></label>
+                <label>Wiersz<input id="excludeRow" type="number" min="1" value="1" inputmode="numeric" aria-describedby="pointRange"></label>
                 <button type="button" class="primary" id="togglePoint">Wyklucz punkt</button>
-                <span id="excludeFeedback" role="status"></span>
+                <span id="pointRange" role="status"></span>
+                <span id="excludeFeedback" aria-label="Wykluczone punkty" role="status"></span>
                 <button type="button" id="restorePoints">Przywróć wszystkie</button>
               </div>
               <p>Kliknij punkt na siatce lub wpisz jego położenie i naciśnij Enter.</p>
@@ -198,7 +199,7 @@
     <script src="modules/przyrzad/podglad.js"></script>
     <script src="modules/przyrzad/import-dxf.js"></script>
     <script src="modules/przyrzad/format-csv.js?v=point-editor"></script>
-    <script src="modules/przyrzad/edytor.js?v=point-editor"></script>
+    <script src="modules/przyrzad/edytor.js?v=lista-1"></script>
     <script src="shared/panel-modulu.js"></script>
     <script src="modules/przyrzad/projekt.js?v=live-grid"></script>
   </body>
