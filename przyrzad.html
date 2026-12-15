@@ -6,10 +6,10 @@
     <title>Generator Receptur | Przyrząd</title>
     <link rel="icon" type="image/png" sizes="48x48" href="assets/logo.png">
     <meta name="description" content="Wygeneruj współrzędne X/Y na podstawie punktu początkowego i odstępów. Pobierz CSV do TIA Portal.">
-    <link rel="stylesheet" href="modules/przyrzad/przyrzad.css?v=ux2-6">
-    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-6">
-    <script defer src="shared/podglad.js?v=ux2-6"></script>
-    <link rel="stylesheet" href="modules/przyrzad/panel.css?v=ux2-6">
+    <link rel="stylesheet" href="modules/przyrzad/przyrzad.css?v=ux2-7">
+    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-7">
+    <script defer src="shared/podglad.js?v=ux2-7"></script>
+    <link rel="stylesheet" href="modules/przyrzad/panel.css?v=ux2-7">
   </head>
   <body data-module="przyrzad">
     <input type="hidden" id="trainType">
@@ -142,6 +142,10 @@
             <div class="panel-heading preview-head">
               <h2>Podgląd rozmieszczenia</h2>
               <span id="dimensions" class="badge">0 × 0</span>
+            <div class="selection-history" role="group" aria-label="Historia wykluczeń">
+              <button type="button" id="undoSelection" aria-keyshortcuts="Control+z" disabled>Cofnij</button>
+              <button type="button" id="redoSelection" aria-keyshortcuts="Control+y Control+Shift+z" disabled>Ponów</button>
+            </div>
               <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
               <button type="button" class="preview-help-button" popovertarget="fixtureHelp">Pomoc</button>
               <input type="hidden" data-scale id="viewScale" value="fit">
@@ -153,7 +157,8 @@
             <div id="fixtureHelp" class="preview-help" popover aria-label="Pomoc podglądu">
               <strong>Wykluczanie punktów</strong>
               <p>Kliknij punkt, aby go wykluczyć lub przywrócić. W sekcji „Wykluczenia” możesz też wpisać kolumnę i wiersz. Czerwone pary liczb to wszystkie wykluczone punkty w kolejności [kolumna, wiersz].</p>
-              <button type="button" popovertarget="fixtureHelp" popovertargetaction="hide">Zamknij</button>
+              <p>Możesz cofnąć do 50 zmian wykluczeń (Ctrl+Z) i ponowić je (Ctrl+Y). Historia jest dostępna do zmiany siatki lub puli pinów, wczytania projektu albo odświeżenia strony.</p>
+            <button type="button" popovertarget="fixtureHelp" popovertargetaction="hide">Zamknij</button>
             </div>
             <details class="exclusion-controls" id="exclusions">
               <summary>Wykluczenia <span id="excludedCount" aria-live="polite"></span></summary>
@@ -197,18 +202,19 @@
         </section>
       </div>
     </main>
-    <script src="shared/baza-dxf.js?v=ux2-6"></script>
-    <script src="shared/siatka-csv.js?v=ux2-6"></script>
-    <script src="shared/pobieranie.js?v=ux2-6"></script>
-    <script src="shared/wybor-pliku.js?v=ux2-6"></script>
-    <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/geometria.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/podglad.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/import-dxf.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/format-csv.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/edytor.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/pliki.js?v=ux2-6"></script>
-    <script src="shared/komunikacja.js?v=ux2-6"></script>
-    <script src="modules/przyrzad/projekt.js?v=ux2-6"></script>
+    <script src="shared/historia-wyboru.js?v=ux2-7"></script>
+    <script src="shared/baza-dxf.js?v=ux2-7"></script>
+    <script src="shared/siatka-csv.js?v=ux2-7"></script>
+    <script src="shared/pobieranie.js?v=ux2-7"></script>
+    <script src="shared/wybor-pliku.js?v=ux2-7"></script>
+    <script src="shared/nazwy-plikow.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/geometria.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/podglad.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/import-dxf.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/format-csv.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/edytor.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/pliki.js?v=ux2-7"></script>
+    <script src="shared/komunikacja.js?v=ux2-7"></script>
+    <script src="modules/przyrzad/projekt.js?v=ux2-7"></script>
   </body>
 </html>

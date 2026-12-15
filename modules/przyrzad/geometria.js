@@ -51,10 +51,9 @@ function buildRecords() {
 }
 function flipPoint(c, r) {
   const key = `${c}:${r}`;
-  if (excluded.has(key)) excluded.delete(key);else excluded.add(key);
   $('excludeColumn').value = c + 1;
   $('excludeRow').value = r + 1;
-  refresh();
+  exclusionHistory.change([key]);
 }
 function configFromAxes(x, y) {
   const gaps = v => v.slice(1).map((n, i) => Number((v[i] - n).toFixed(6)));

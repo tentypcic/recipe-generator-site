@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Generator Receptur | Piny</title>
     <link rel="icon" type="image/png" sizes="48x48" href="assets/logo.png">
-    <link rel="stylesheet" href="modules/piny/piny.css?v=ux2-6">
-    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-6">
-    <script defer src="shared/podglad.js?v=ux2-6"></script>
+    <link rel="stylesheet" href="modules/piny/piny.css?v=ux2-7">
+    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-7">
+    <script defer src="shared/podglad.js?v=ux2-7"></script>
   </head>
   <body data-module="piny">
     <input type="hidden" id="trainType">
@@ -98,6 +98,10 @@
             <input id="grid" type="checkbox" checked>Siatka kolumn i wierszy</label>
           <label>
             <input id="labels" type="checkbox">Numery pinów</label>
+            <div class="selection-history" role="group" aria-label="Historia wyboru pinów">
+              <button type="button" id="undoSelection" aria-keyshortcuts="Control+z" disabled>Cofnij</button>
+              <button type="button" id="redoSelection" aria-keyshortcuts="Control+y Control+Shift+z" disabled>Ponów</button>
+            </div>
         </div>
         <strong id="pinAction" aria-live="polite"></strong>
         <canvas id="canvas" aria-label="Podgląd pinów. Wybór jest dostępny również w tabeli poniżej."></canvas>
@@ -117,7 +121,8 @@
         <div id="pinHelp" class="preview-help" popover aria-label="Pomoc podglądu">
           <strong>Obsługa podglądu</strong>
           <p>Kliknij pin, aby zmienić jego aktywność. Przeciągnij, aby przesunąć widok. „Zablokuj widok” pozwala wybierać piny bez przesuwania rysunku. Kółkiem zmieniasz powiększenie. Kliknij K (kolumnę) lub W (wiersz), aby podświetlić piny. Po wczytaniu pełnej puli wszystkie piny są wyłączone.</p>
-          <button type="button" popovertarget="pinHelp" popovertargetaction="hide">Zamknij</button>
+          <p>Możesz cofnąć do 50 zmian aktywności pinów (Ctrl+Z) i ponowić je (Ctrl+Y). Historia jest dostępna do zmiany siatki lub puli pinów, wczytania projektu albo odświeżenia strony.</p>
+            <button type="button" popovertarget="pinHelp" popovertargetaction="hide">Zamknij</button>
         </div>
       </section>
       <div class="table">
@@ -137,18 +142,19 @@
       </div>
       <p class="note">CSV zawiera wszystkie piny. W kolumnie „Aktywny” 1 oznacza pin włączony, a 0 wyłączony. Współrzędne uwzględniają wybraną bazę.</p>
     </main>
-    <script src="shared/baza-dxf.js?v=ux2-6"></script>
-    <script src="shared/pobieranie.js?v=ux2-6"></script>
-    <script src="shared/wybor-pliku.js?v=ux2-6"></script>
-    <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
-    <script src="modules/piny/import-dxf.js?v=ux2-6"></script>
-    <script src="modules/piny/podglad.js?v=ux2-6"></script>
-    <script src="modules/piny/format-csv.js?v=ux2-6"></script>
-    <script src="modules/piny/baza.js?v=ux2-6"></script>
-    <script src="modules/piny/edytor.js?v=ux2-6"></script>
-    <script src="modules/piny/pliki.js?v=ux2-6"></script>
-    <script src="modules/piny/sterowanie-podgladem.js?v=ux2-6"></script>
-    <script src="shared/komunikacja.js?v=ux2-6"></script>
-    <script src="modules/piny/projekt.js?v=ux2-6"></script>
+    <script src="shared/historia-wyboru.js?v=ux2-7"></script>
+    <script src="shared/baza-dxf.js?v=ux2-7"></script>
+    <script src="shared/pobieranie.js?v=ux2-7"></script>
+    <script src="shared/wybor-pliku.js?v=ux2-7"></script>
+    <script src="shared/nazwy-plikow.js?v=ux2-7"></script>
+    <script src="modules/piny/import-dxf.js?v=ux2-7"></script>
+    <script src="modules/piny/podglad.js?v=ux2-7"></script>
+    <script src="modules/piny/format-csv.js?v=ux2-7"></script>
+    <script src="modules/piny/baza.js?v=ux2-7"></script>
+    <script src="modules/piny/edytor.js?v=ux2-7"></script>
+    <script src="modules/piny/pliki.js?v=ux2-7"></script>
+    <script src="modules/piny/sterowanie-podgladem.js?v=ux2-7"></script>
+    <script src="shared/komunikacja.js?v=ux2-7"></script>
+    <script src="modules/piny/projekt.js?v=ux2-7"></script>
   </body>
 </html>

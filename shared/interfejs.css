@@ -937,3 +937,21 @@ main .preview-footer #editLegend { flex:1 1 540px; }
   main .preview-head .preview-tools { gap:4px; }
   main[class^="wj-"] .preview-head .preview-tools button { padding-inline:7px; }
 }
+
+main .selection-history {
+  display:flex;
+  gap:4px;
+  align-items:center;
+}
+main .pin-display-options .selection-history { margin-inline-start:auto; }
+main .selection-history button {
+  min-height:30px;
+  padding:3px 8px;
+  font-size:13px;
+}
+main .selection-history button:disabled {
+  opacity:1;
+  background:#f2f5f8;
+  color:#65778a;
+  border-color:#dbe3eb;
+}

@@ -59,23 +59,18 @@ function table() {
   $('body').innerHTML = outputPins().map((p, i) => '<tr><td><input type="checkbox" aria-label="Aktywny pin ' + p.id + '" data-i="' + i + '"></td><td>' + p.id + '</td><td>' + p.col + '</td><td>' + p.row + '</td><td>' + p.x + '</td><td>' + p.y + '</td></tr>').join('');
   update();
 }
+const pinHistory = selectionHistory(changed => {
+  for (const pin of changed) pin.on = !pin.on;
+  dirty = true;
+  update();
+}, 'wybór pinów');
+
 $('body').onchange = e => {
-  if (e.target.dataset.i !== undefined) {
-    pins[Number(e.target.dataset.i)].on = e.target.checked;
-    dirty = true;
-    update();
-  }
+  const pin = pins[e.target.dataset.i];
+  if (pin && pin.on !== e.target.checked) pinHistory.change([pin]);
 };
-$('all').onclick = () => {
-  pins.forEach(p => p.on = true);
-  dirty = true;
-  update();
-};
-$('none').onclick = () => {
-  pins.forEach(p => p.on = false);
-  dirty = true;
-  update();
-};
+$('all').onclick = () => pinHistory.change(pins.filter(pin => !pin.on));
+$('none').onclick = () => pinHistory.change(pins.filter(pin => pin.on));
 window.addEventListener('beforeunload', e => {
   if (dirty) {
     e.preventDefault();

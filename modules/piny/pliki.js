@@ -11,6 +11,7 @@ $('fullDXF').onchange = async e => {
       next = poolFromDXF(readCircles(text)),
       cross = bazaDXF.find(text);
     if (dirty && !confirm('Zastąpić niezapisaną receptę pełnym DXF?')) return;
+    pinHistory.clear();
     pins = next;
     dirty = false;
     setHighlight(null);
@@ -58,10 +59,8 @@ $('applyDXF').onclick = () => {
     $('error').textContent = 'Nie zmieniono wyboru. Sprawdź zgodność rysunków i ich oryginalnych współrzędnych.';
     return;
   }
-  pins.forEach(p => p.on = r.found.has(p.id));
-  dirty = true;
   $('error').textContent = '';
-  update();
+  pinHistory.change(pins.filter(pin => pin.on !== r.found.has(pin.id)));
 };
 $('pinCSV').onchange = async e => {
   const file = e.target.files[0];
@@ -69,6 +68,7 @@ $('pinCSV').onchange = async e => {
   try {
     const next = parsePinCSV(await file.text());
     if (dirty && !confirm('Zastąpić niezapisaną receptę plikiem CSV?')) return;
+    pinHistory.clear();
     pins = next;
     selectedDXFPoints = [];
     importedCross = null;

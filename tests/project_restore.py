@@ -108,7 +108,11 @@ def exercise(page):
     for point in ["10,3", "4,2", "2,1"]:
         grid.click(f'[data-point="{point}"]')
     expect(grid.locator("#excludeFeedback")).to_have_text("[2, 1] [4, 2] [4, 12] [10, 3]")
+    before_clear = grid.evaluate("exportCSV()")
     grid.click("#restorePoints")
+    grid.click("#undoSelection")
+    assert grid.evaluate("exportCSV()") == before_clear
+    grid.click("#redoSelection")
     expect(grid.locator("#excludeFeedback")).to_be_empty()
     expect(grid.locator("#excludedCount")).to_have_text("0 z 288")
     assert "WYKLUCZENIE" not in grid.evaluate("exportCSV()")
@@ -120,6 +124,18 @@ def exercise(page):
         "buffer": b"Pin;Nr Kolumny;Nr Wiersza;X;Y;Aktywny\n1;1;1;5;8;1\n2;2;2;500;300;0\n",
     })
     expect(pins.locator("#save")).to_be_enabled()
+    expect(pins.locator("#undoSelection")).to_be_disabled()
+    pins.click("#all")
+    pins.press("#all", "Control+z")
+    assert pins.evaluate("pins.map(p => p.on)") == [True, False]
+    pins.press("#all", "Control+y")
+    assert pins.evaluate("pins.map(p => p.on)") == [True, True]
+    pins.click("#undoSelection")
+    pins.locator("#body input").first.click()
+    expect(pins.locator("#redoSelection")).to_be_disabled()
+    assert pins.evaluate("pins.map(p => p.on)") == [False, False]
+    pins.click("#undoSelection")
+    assert pins.evaluate("pins.map(p => p.on)") == [True, False]
     check_pan_lock(pins, "#canvas", "[v.x,v.y]")
     sheet = tab("poszycie")
     expect(sheet.locator(".editor-tabs button")).to_have_text(["Korekcje", "Spoiny robota", "Szczepy robota"])

@@ -156,6 +156,7 @@ function dxfGridFromGeometry(result, tolerance, cross = null) {
   $('modeY').value = 'custom';
   renderGaps('X');
   renderGaps('Y');
+  exclusionHistory.clear();
   excluded.clear();
   for (let c = 0; c < rawX.length; c++) for (let r = 0; r < rawY.length; r++) if (!active.has(`${c}:${r}`)) excluded.add(`${c}:${r}`);
   dxfState.grid = {

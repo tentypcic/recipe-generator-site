@@ -57,6 +57,15 @@ for (const axis of ['X', 'Y']) {
     update();
   });
 }
+let historyGrid = '';
+const exclusionHistory = selectionHistory(keys => {
+  for (const key of keys) {
+    if (excluded.has(key)) excluded.delete(key);
+    else excluded.add(key);
+  }
+  refresh();
+}, 'zmianę wykluczeń');
+
 function refresh() {
   valid = false;
   records = [];
@@ -86,6 +95,9 @@ $('editGrid').onclick = () => {
   $('columns').select();
 };
 function update() {
+  const signature = JSON.stringify(raw());
+  if (signature !== historyGrid) exclusionHistory.clear();
+  historyGrid = signature;
   $('gridStart').hidden = !emptyGrid();
   if (emptyGrid()) {
     originalPoints = []; xs = []; ys = []; records = [];
@@ -156,8 +168,7 @@ function updatePointControls() {
 }
 $('restorePoints').onclick = () => {
   if (!confirm('Przywrócić wszystkie wykluczone punkty siatki?')) return;
-  excluded.clear();
-  refresh();
+  exclusionHistory.change([...excluded]);
 };
 $('togglePoint').onclick = () => {
   updatePointControls();

@@ -13,6 +13,7 @@ function loadCSV(text, name) {
   axisCheck([...new Map(test.map(a => [a[1], a[3]])).values()], 'Y');
   for (const k of keys) $(k).value = p[k];
   $('decimal').value = result.decimal;
+  exclusionHistory.clear();
   excluded.clear();
   result.excluded.forEach(k => excluded.add(k));
   for (const axis of ['X', 'Y']) {

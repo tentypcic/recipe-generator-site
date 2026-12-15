@@ -12,6 +12,7 @@ function collect() {
 }
 function restore(v) {
   const header = 'Pin;Nr Kolumny;Nr Wiersza;X;Y;Aktywny';
+  pinHistory.clear();
   pins = v.csv.trim() === header ? [] : parsePinCSV(v.csv);
   if (v.baseId !== null && !pins.some(p => p.id === v.baseId)) throw Error('Błędny pin bazowy.');
   if (!Array.isArray(v.selected) || !v.selected.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) throw Error('Błędne punkty DXF.');

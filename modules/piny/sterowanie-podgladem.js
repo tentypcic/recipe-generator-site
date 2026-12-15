@@ -56,9 +56,7 @@ c.onpointerup = e => {
         baseUI();
         table();
       } else {
-        p.on = !p.on;
-        dirty = true;
-        update();
+        pinHistory.change([p]);
       }
     }
   }
