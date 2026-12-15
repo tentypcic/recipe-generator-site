@@ -6,8 +6,8 @@
     <title>Generator Receptur | Magnesy</title>
     <link rel="icon" type="image/png" sizes="48x48" href="assets/logo.png">
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=ux2-6">
-    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-6">
-    <script defer src="shared/podglad.js?v=ux2-6"></script>
+    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-8">
+    <script defer src="shared/podglad.js?v=ux2-8"></script>
     <link rel="stylesheet" href="modules/magnesy/panel.css?v=ux2-6">
   </head>
   <body data-module="magnesy">
@@ -40,6 +40,7 @@
           <button class="primary" id="export">Pobierz CSV</button>
         </div>
       </div>
+      <div id="fileError" role="alert"></div>
       <div class="mode-strip">
         <nav class="mode-tabs editor-tabs" aria-label="Tryb edycji">
           <button id="tabMagnets" type="button" onclick="setEditorMode('magnets')">Rozmieszczenie</button>
@@ -53,6 +54,10 @@
             <span id="layoutEmpty" role="status" hidden></span>
             <h2 id="editTitle">Ułożenie 1</h2>
             <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+            <div class="layout-history" role="group" aria-label="Historia ułożenia">
+              <button type="button" id="undoLayout" aria-keyshortcuts="Control+z" disabled>Cofnij</button>
+              <button type="button" id="redoLayout" aria-keyshortcuts="Control+y" disabled>Ponów</button>
+            </div>
           </div>
           <div class="max-beam-tools" id="maxBeamBar" role="group" aria-label="Belki dociskowe">
             <strong>Belka</strong>
@@ -243,12 +248,15 @@
         </div>
       </form>
     </dialog>
+    <script src="shared/komunikaty.js?v=ux2-8"></script>
+    <script src="shared/skroty-historii.js?v=ux2-8"></script>
+    <script src="shared/historia-ulozenia.js?v=ux2-8"></script>
     <script src="shared/baza-dxf.js?v=ux2-6"></script>
     <script src="shared/siatka-csv.js?v=ux2-6"></script>
     <script src="shared/pobieranie.js?v=ux2-6"></script>
     <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
     <script src="modules/magnesy/import-dxf.js?v=ux2-6"></script>
-    <script src="modules/magnesy/podglad.js?v=ux2-6"></script>
+    <script src="modules/magnesy/podglad.js?v=ux2-8"></script>
     <script src="modules/magnesy/matryca.js?v=ux2-6"></script>
     <script src="modules/magnesy/korekcje.js?v=ux2-6"></script>
     <script src="modules/magnesy/format-csv.js?v=ux2-6"></script>
@@ -256,11 +264,11 @@
     <script src="modules/magnesy/dociski.js?v=ux2-6"></script>
     <script src="modules/magnesy/stemple.js?v=ux2-6"></script>
     <script src="modules/magnesy/stan.js?v=ux2-6"></script>
-    <script src="modules/magnesy/strefy.js?v=ux2-6"></script>
+    <script src="modules/magnesy/strefy.js?v=ux2-8"></script>
     <script src="modules/magnesy/widok-matrycy.js?v=ux2-6"></script>
     <script src="modules/magnesy/sterowanie-podgladem.js?v=ux2-6"></script>
-    <script src="modules/magnesy/pliki.js?v=ux2-6"></script>
-    <script src="modules/magnesy/edytor.js?v=ux2-6"></script>
+    <script src="modules/magnesy/pliki.js?v=ux2-8"></script>
+    <script src="modules/magnesy/edytor.js?v=ux2-8"></script>
     <script src="shared/komunikacja.js?v=ux2-6"></script>
     <script src="modules/magnesy/projekt.js?v=ux2-6"></script>
   </body>

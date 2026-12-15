@@ -33,7 +33,7 @@ $('importCSV').onchange = async e => {
   } catch (err) {
     if (seq !== importSequence) return;
     $('importStatus').dataset.error = 'true';
-    $('importStatus').textContent = err.message + ' Bieżący układ nie został zmieniony.';
+    fileFailure($('importStatus'), file, err);
   } finally {
     if (seq === importSequence) e.target.value = '';
   }
@@ -92,7 +92,7 @@ $('importDXF').onchange = async e => {
   } catch (err) {
     if (seq !== importSequence) return;
     $('dxfStatus').dataset.error = 'true';
-    $('dxfStatus').textContent = err.message;
+    fileFailure($('dxfStatus'), file, err);
   } finally {
     e.target.value = '';
   }

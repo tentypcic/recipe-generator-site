@@ -54,6 +54,7 @@ function applyZones(split) {
     feedback.textContent = 'Nie zmieniono podziału. ' + issues.slice(0, 6).join('\n') + (issues.length > 6 ? '\n… Pozostałe konflikty: ' + (issues.length - 6) + '.' : '') + '\nUsuń lub zmień kolidujące przypisania w odpowiednich ułożeniach i spróbuj ponownie.';
     return false;
   }
+  if (split !== zones.split) recordMagnets.reset();
   zones = {
     split
   };
@@ -66,6 +67,12 @@ function applyZones(split) {
 
 $('applyZones').onclick = () => applyZones(Number($('zoneSplit').value));
 $('halfZones').onclick = () => {
-  if (maxR < 2) return alert('Za mało wierszy.');
+  if (maxR < 2) {
+    const feedback = $('zoneFeedback');
+    feedback.hidden = false;
+    feedback.className = 'status bad';
+    feedback.textContent = 'Podział na strefy A i B wymaga co najmniej dwóch wierszy matrycy.';
+    return;
+  }
   applyZones(halfSplit(maxR));
 };

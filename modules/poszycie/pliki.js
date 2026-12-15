@@ -28,7 +28,7 @@ $('importCsv').onchange = async e => {
     update();
     status('Wczytano ' + file.name + '. Wybrane ułożenie: ' + (active + 1) + '.');
   } catch (error) {
-    status(error.message);
+    fileFailure($('fileError'), field.files[0], error);
   } finally {
     field.value = '';
   }
@@ -50,7 +50,7 @@ $('robotExport').onclick = () => {
     downloadFile(stem + '_' + mode + '_U' + (active + 1) + '_PointData.CSV', rows.join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
     status('Wyeksportowano punkty robota: ' + rows.length + ' · ułożenie ' + (active + 1) + '.');
   } catch (error) {
-    status(error.message);
+    status(error.message, true);
   }
 };
 
@@ -60,7 +60,7 @@ $('csv').onclick = () => {
     downloadFile(outputName('csv'), text, 'text/csv;charset=utf-8');
     status('Zapisano CSV wszystkich ułożeń. Liczba punktów: ' + count + '.');
   } catch (error) {
-    status(error.message);
+    status(error.message, true);
   }
 };
 function setDrawing(d) {
@@ -100,7 +100,7 @@ $('dxf').onchange = async e => {
     restoreDefaultBase();
     status('Wczytano ' + D.name + ': ' + D.paths.length + ' elementów. Kliknij dowolną linię lub łuk.' + (D.warnings?.length ? ' ' + D.warnings.join('; ') + '.' : ''));
   } catch (err) {
-    status(err.message);
+    fileFailure($('fileError'), e.target.files[0], err);
   } finally {
     e.target.value = '';
   }

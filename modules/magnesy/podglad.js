@@ -47,7 +47,10 @@ function requestOutline() {
       recipes.forEach((lay, u) => {
         for (const side of ['A', 'B']) for (const [n, p] of Object.entries(lay.slotPoints[side])) {
           const slot = next.correctionSlots[u].find(s => s.number === Number(n));
-          if (slot) p.x = slot.x;
+          if (slot && p.x !== slot.x) {
+            recordMagnets.reset();
+            p.x = slot.x;
+          }
         }
       });
     }
@@ -68,6 +71,24 @@ document.getElementById('compareLayers').addEventListener('change', event => {
   }
   renderComparison();
 });
+// Reuse the SVG outline when only the overlays change.
+let cachedOutline;
+function comparisonOutline(paths) {
+  if (cachedOutline?.source === paths) return cachedOutline.node;
+  const d = paths.map(line => line.map(([x, y], i) =>
+    (i ? 'L' : 'M') + x + ' ' + -y).join(' ')).join(' ');
+  const node = svgNode('path', {
+    d,
+    fill: 'none',
+    stroke: '#36352f',
+    'stroke-width': 2.1,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'vector-effect': 'non-scaling-stroke'
+  });
+  cachedOutline = {source: paths, node};
+  return node;
+}
 function renderComparison() {
   if (!comparing && editorMode !== 'clamps') return;
   for (const item of document.querySelectorAll('#comparison .wj-swatches [data-layer]')) {
@@ -90,13 +111,7 @@ function renderComparison() {
     minY = Math.min(minY, -y);
     maxY = Math.max(maxY, -y);
   }
-  const paths = [];
-  for (const path of outline.paths) {
-    paths.push(path.map((p, i) => {
-      if (!points.size) bound(p);
-      return (i ? 'L' : 'M') + p[0] + ' ' + -p[1];
-    }).join(' '));
-  }
+  if (!points.size) for (const line of outline.paths) for (const p of line) bound(p);
   for (const p of points.values()) bound(p);
   if (!points.size) for (const pin of pinOverlay.pins) bound([pin.x, pin.y]);
   svg.replaceChildren();
@@ -171,15 +186,7 @@ function renderComparison() {
   }
   drawAxes('x', columns);
   drawAxes('y', rows);
-  svg.append(svgNode('path', {
-    d: paths.join(' '),
-    fill: 'none',
-    stroke: '#36352f',
-    'stroke-width': 2.1,
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
-    'vector-effect': 'non-scaling-stroke'
-  }));
+  svg.append(comparisonOutline(outline.paths));
   const seams = outline.seams?.[+$('layout').value] ?? [];
   const overlay = svgNode('g', {
     'pointer-events': 'none',

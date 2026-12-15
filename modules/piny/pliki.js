@@ -30,7 +30,7 @@ $('fullDXF').onchange = async e => {
     readyDXF();
     $('matchStatus').textContent = 'Pełna pula: ' + pins.length + ' pinów.';
   } catch (err) {
-    $('error').textContent = err.message;
+    fileFailure($('error'), f, err);
   } finally {
     e.target.value = '';
   }
@@ -46,7 +46,7 @@ $('selectedDXF').onchange = async e => {
   } catch (err) {
     selectedDXFPoints = [];
     readyDXF();
-    $('error').textContent = err.message;
+    fileFailure($('error'), f, err);
   }
   e.target.value = '';
 };
@@ -87,7 +87,7 @@ $('pinCSV').onchange = async e => {
     fit();
     readyDXF();
   } catch (err) {
-    $('error').textContent = err.message;
+    fileFailure($('error'), file, err);
   } finally {
     e.target.value = '';
   }

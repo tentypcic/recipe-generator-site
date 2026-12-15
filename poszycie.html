@@ -6,8 +6,8 @@
     <title>Generator Receptur | Poszycie</title>
     <link rel="icon" type="image/png" sizes="48x48" href="assets/logo.png">
     <link rel="stylesheet" href="modules/poszycie/poszycie.css?v=ux2-6">
-    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-6">
-    <script defer src="shared/podglad.js?v=ux2-6"></script>
+    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-8">
+    <script defer src="shared/podglad.js?v=ux2-8"></script>
     <link rel="stylesheet" href="modules/poszycie/panel.css?v=ux2-6">
   </head>
   <body data-module="poszycie">
@@ -40,6 +40,7 @@
           <button class="primary" id="csv">Pobierz CSV</button>
         </div>
       </section>
+      <div id="fileError" role="alert"></div>
       <div class="mode-strip">
         <nav class="sheet-tabs editor-tabs" aria-label="Tryb edycji poszycia">
           <button type="button" class="primary" aria-pressed="true" data-sheet="points">Korekcje</button>
@@ -50,6 +51,10 @@
           <div class="layout-choice">
             <h2 id="layoutTitle">Ułożenie 1</h2>
             <div id="layoutButtons" role="group" aria-label="Wybierz ułożenie"></div>
+            <div class="layout-history" role="group" aria-label="Historia ułożenia">
+              <button type="button" id="undoLayout" aria-keyshortcuts="Control+z" disabled>Cofnij</button>
+              <button type="button" id="redoLayout" aria-keyshortcuts="Control+y" disabled>Ponów</button>
+            </div>
           </div>
           <div class="element-choice">
             <strong>Elementy</strong>
@@ -149,7 +154,7 @@
               <strong id="drawingAction" aria-live="polite"></strong>
               <button type="button" id="cancelBase" hidden>Anuluj</button>
             </div>
-            <button id="undo">Cofnij punkt</button>
+            <button id="undo">Usuń ostatni punkt</button>
             <div class="preview-tools" role="group" aria-label="Narzędzia podglądu">
               <button type="button" class="preview-help-button" popovertarget="sheetHelp">Pomoc</button>
               <button id="fit">Dopasuj widok</button>
@@ -263,11 +268,14 @@
       <button type="button" onclick="this.closest('dialog').close()">Zamknij</button>
       <button type="button" id="saveTackLs">Pobierz LS</button>
     </dialog>
+    <script src="shared/komunikaty.js?v=ux2-8"></script>
+    <script src="shared/skroty-historii.js?v=ux2-8"></script>
+    <script src="shared/historia-ulozenia.js?v=ux2-8"></script>
     <script src="shared/baza-dxf.js?v=ux2-6"></script>
     <script src="shared/pobieranie.js?v=ux2-6"></script>
     <script src="shared/wybor-pliku.js?v=ux2-6"></script>
     <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
-    <script src="modules/poszycie/podglad.js?v=ux2-6"></script>
+    <script src="modules/poszycie/podglad.js?v=ux2-8"></script>
     <script src="modules/poszycie/geometria.js?v=ux2-6"></script>
     <script src="modules/poszycie/import-dxf.js?v=ux2-6"></script>
     <script src="modules/poszycie/eksport-fanuc.js?v=ux2-6"></script>
@@ -278,8 +286,8 @@
     <script src="modules/poszycie/korekcje.js?v=ux2-6"></script>
     <script src="modules/poszycie/integracja-magnesow.js?v=ux2-6"></script>
     <script src="modules/poszycie/sterowanie-podgladem.js?v=ux2-6"></script>
-    <script src="modules/poszycie/pliki.js?v=ux2-6"></script>
-    <script src="modules/poszycie/edytor.js?v=ux2-6"></script>
+    <script src="modules/poszycie/pliki.js?v=ux2-8"></script>
+    <script src="modules/poszycie/edytor.js?v=ux2-8"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=ux2-6"></script>
     <script src="shared/komunikacja.js?v=ux2-6"></script>
     <script src="modules/poszycie/projekt.js?v=ux2-6"></script>

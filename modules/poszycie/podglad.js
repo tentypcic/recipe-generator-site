@@ -129,6 +129,26 @@ function drawSheetPoints() {
     if ((p.element || 1) === element && (p.seam || 1) === seam) paint(p, i, '#a84500', '#883900', 6, true);
   });
 }
+// The imported geometry stays unchanged during pan and zoom.
+let sheetPath;
+function paintOutline(paths) {
+  if (sheetPath?.source !== paths) {
+    const shape = new Path2D();
+    for (const line of paths) {
+      shape.moveTo(...line[0]);
+      for (let i = 1; i < line.length; i++) shape.lineTo(...line[i]);
+    }
+    sheetPath = {source: paths, shape};
+  }
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(cam.z, -cam.z);
+  ctx.translate(-cam.x, -cam.y);
+  ctx.strokeStyle = '#71818c';
+  ctx.lineWidth = 1.5 / cam.z;
+  ctx.stroke(sheetPath.shape);
+  ctx.restore();
+}
 function draw() {
   ctx.clearRect(0, 0, w, h);
   if (!D.paths.length) {
@@ -141,16 +161,7 @@ function draw() {
     ctx.textAlign = 'left';
     return;
   }
-  ctx.strokeStyle = '#71818c';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (const path of D.paths) {
-    path.forEach((p, i) => {
-      let a = screen(p);
-      i ? ctx.lineTo(...a) : ctx.moveTo(...a);
-    });
-  }
-  ctx.stroke();
+  paintOutline(D.paths);
   ctx.lineWidth = 1;
   ctx.font = '12px system-ui';
   if ($('featureShow').checked) {

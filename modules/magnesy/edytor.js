@@ -38,6 +38,13 @@ function visibleLayout(lay, u) {
   if (editorMode === 'corrections') return slotsForLayout(u, lay).length > 0;
   return true;
 }
+const recordMagnets = layoutHistory((index, layout) => {
+  recipes[index] = layout;
+  if (!visibleLayout(layout, index)) editorMode = 'magnets';
+  picking = beamSelection = correctionSelection = null;
+  $('clickStatus').textContent = '';
+  render();
+});
 function renderBase() {
   normalizeRecipeMagnets(recipes);
   syncZones();
@@ -75,6 +82,7 @@ function renderBase() {
     });
   })));
   $('summary').textContent = `Przypisania magnesów: ${total}` + (excludedCount ? ` · Na wykluczonych: ${excludedCount}` : '');
+  recordMagnets(recipes, +$('layout').value, points);
   draw();
 }
 function assign(c, r) {

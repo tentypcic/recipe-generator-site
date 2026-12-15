@@ -148,11 +148,15 @@ def exercise(page):
         const paths = [[[-50,0],[50,0]],[[200,0],[200,10]],[[200,10],[300,90]]];
         return sheetBounds(paths, [-50,0,300,90], [0,0]);
     }""") == [-50, 0, 300, 90]
+    sheet.set_input_files("#dxf", {"name":"blad.dxf","mimeType":"text/plain","buffer":b"bad"})
+    expect(sheet.locator("#fileError")).to_contain_text("blad.dxf")
     sheet.set_input_files("#dxf", {
         "name": "test.dxf", "mimeType": "text/plain",
         "buffer": b"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n100\n0\nENDSEC\n0\nEOF\n",
     })
     expect(sheet.locator("#drawingName")).to_contain_text("test.dxf")
+    expect(sheet.locator("#fileError")).to_be_hidden()
+    assert sheet.evaluate("() => { draw(); const a = sheetPath.shape; draw(); return a === sheetPath.shape; }")
     check_pan_lock(sheet, "#view", "[cam.x,cam.y]")
     expect(sheet.locator("#labels")).not_to_be_checked()
     assert sheet.evaluate("layouts[active].points.length") == 0
@@ -195,6 +199,13 @@ def exercise(page):
     sheet.get_by_role("button", name="P2", exact=True).click()
     sheet.get_by_role("button", name="P3", exact=True).click()
     assert sheet.evaluate("weldOutline().correctionSlots[0][0].x") == 65
+    sheet.click("#undoLayout")
+    assert sheet.evaluate("weldOutline().correctionSlots[0][0].x") == 25
+    sheet.click("#layoutButtons button:nth-child(2)")
+    expect(sheet.locator("#redoLayout")).to_be_disabled()
+    sheet.click("#layoutButtons button:first-child")
+    sheet.click("#redoLayout")
+    assert sheet.evaluate("weldOutline().correctionSlots[0][0].x") == 65
     sheet.click('#elementButtons [data-id="2"]')
     expect(sheet.locator("#correctionNo")).to_have_attribute("aria-pressed", "true")
     sheet.click("#correctionYes")
@@ -229,6 +240,10 @@ def exercise(page):
         return [map.get(key(2,2)), map.get(key(3,1)), excluded.has(key(3,2))];
     }""", fixture_csv) == [[272.5,161.5], [0,0], True]
     magnets.locator("#grid button[data-magnet-point]").first.click()
+    magnets.click("#undoLayout")
+    assert magnets.evaluate("allAssigned(recipes[0]).size") == 0
+    magnets.click("#redoLayout")
+    assert magnets.evaluate("allAssigned(recipes[0]).size") == 1
     expect(magnets.locator("#export")).to_be_enabled()
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 22
     magnets.click("#tabClamps")
@@ -274,6 +289,11 @@ def exercise(page):
     magnets.click("#clampToggle1")
     layouts.nth(1).click()
     magnets.fill("#clampX1", "124")
+    magnets.click("#undoLayout")
+    expect(magnets.locator("#clampX1")).to_have_value("123,5")
+    assert magnets.evaluate("recipes[2].clamps[0].enabled") is False
+    magnets.click("#redoLayout")
+    expect(magnets.locator("#clampX1")).to_have_value("124")
     layouts.nth(3).click()
     expect(magnets.locator("#clampX1")).to_have_value("124")
     expect(magnets.locator("#clampToggle1")).to_have_attribute("aria-pressed", "false")

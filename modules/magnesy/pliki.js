@@ -14,11 +14,7 @@ async function openFile(el, fn) {
     label.textContent = file.name;
     el.title = file.name;
   } catch (e) {
-    if (el.id === 'magnetDXF') {
-      $('clickStatus').className = 'status bad';
-      $('clickStatus').textContent = e.message;
-    }
-    alert(e.message);
+    if (revision === fileRevision) fileFailure($('fileError'), file, e);
   } finally {
     if (el.files[0] === file) el.value = '';
   }
@@ -34,6 +30,10 @@ $('recipeFile').onchange = () => openFile($('recipeFile'), (t, n) => {
 });
 $('export').onclick = () => {
   const e = errors();
-  if (e.length) return alert('Popraw receptę przed eksportem:\n' + e.slice(0, 8).join('\n'));
+  if (e.length) {
+    $('fileError').textContent = 'Eksport wstrzymany. ' + e.slice(0, 8).join('\n');
+    return;
+  }
+  $('fileError').textContent = '';
   downloadFile(generatorNaming.stem() + '.csv', exportText(), 'text/csv;charset=utf-8');
 };

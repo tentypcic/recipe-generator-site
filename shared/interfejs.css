@@ -955,3 +955,48 @@ main .selection-history button:disabled {
   color:#65778a;
   border-color:#dbe3eb;
 }
+
+main .layout-history {
+  display: flex;
+  gap: 4px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--wj-line);
+}
+main .layout-history button { min-height: 32px; padding: 4px 9px; }
+main #fileError:empty { display: none; }
+main[class^="wj-"] :is(#fileError, #error, [data-error="true"], .status.bad, #status.bad):not(:empty) {
+  color: #962622;
+  border-inline-start: 3px solid #bc3730;
+  background: #fff1ef;
+  padding: 8px 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+main[class^="wj-"] :is(aside, .workspace, .pin-settings-row) details > summary {
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 5px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--wj-text);
+}
+main[class^="wj-"] :is(aside, .workspace, .pin-settings-row) details > summary:hover,
+main[class^="wj-"] :is(aside, .workspace, .pin-settings-row) details[open] > summary {
+  color: var(--wj-blue);
+  background: #edf5fc;
+}
+main .layout > aside, main .clamp-sidebar { min-width: 0; align-content: start; }
+main .layout > aside :is(small, output, [role=status]) { overflow-wrap: anywhere; }
+main .layout > aside :is(input, select), main .clamp-sidebar input { font-variant-numeric: tabular-nums; }
+@media (min-width: 980px) and (max-width: 1340px) {
+  main:is(.wj-weld, .wj-recipe) .panel.layout-picker { column-gap: 6px; }
+  main:is(.wj-weld, .wj-recipe) .panel.layout-picker > :is(.layout-choice, .element-choice, .slot-picker) {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  main:is(.wj-weld, .wj-recipe) .panel.layout-picker #layoutButtons { gap: 3px; }
+  main:is(.wj-weld, .wj-recipe) .panel.layout-picker #layoutButtons button { min-width: 28px; }
+  main:is(.wj-weld, .wj-recipe) .layout-history button { padding-inline: 6px; }
+  main:is(.wj-weld, .wj-recipe) .correction-buttons button { min-width: 42px; }
+}

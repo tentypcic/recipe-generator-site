@@ -81,7 +81,8 @@ layouts.forEach((layout, i) => {
   };
   $('layoutButtons').append(button);
 });
-function status(s) {
+function status(s, bad = false) {
+  $('status').classList.toggle('bad', bad);
   $('status').textContent = s;
 }
 $('generateTacks').onclick = () => {
@@ -111,10 +112,16 @@ $('generateTacks').onclick = () => {
     points = layouts[active].tacks = keep.concat(generated);
     update();
     status('Szczepy ze spoin dla E' + element + ': ' + generated.length + '.');
-  } catch (error) { status(error.message); }
+  } catch (error) { status(error.message, true); }
 };
 $('downloadTacks').onclick = () => $('robotExport').click();
 ['bx', 'by', 'scale'].forEach(id => $(id).oninput = update);
+const recordSheet = layoutHistory((index, layout) => {
+  layouts[index] = layout;
+  activate(index);
+  update();
+  status('Przywrócono ułożenie ' + (index + 1) + '.');
+});
 function update() {
   showDrawingAction();
   try {
@@ -185,9 +192,10 @@ function update() {
     $('elementCenter').textContent = xs.length ? 'Środek X E' + element + ': ' + fmt((Math.min(...xs)+Math.max(...xs))/2) + ' mm' : '';
     if (sheetMode === 'welds') renderWeldGroups();
     else weldChoices($('elementButtons'), elementNumbers(layout), element, 'E', id => selectWeldElement(id));
+    recordSheet(layouts, active, D);
     draw();
   } catch (e) {
-    status(e.message);
+    status(e.message, true);
   }
 }
 $('undo').onclick = () => {
@@ -240,7 +248,7 @@ $('nextSeam').onclick = () => {
       seams = groupedWelds(points).get(element);
     selectWeldElement(element, seams ? Math.max(...seams.keys()) + 1 : 1);
   } catch (e) {
-    status(e.message);
+    status(e.message, true);
   }
 };
 $('copyGaps').onclick = () => {
@@ -255,7 +263,7 @@ $('copyGaps').onclick = () => {
     });
     update();
   } catch (e) {
-    status(e.message);
+    status(e.message, true);
   }
 };
 $('assignRange').onclick = () => {
@@ -270,7 +278,7 @@ $('assignRange').onclick = () => {
     });
     update();
   } catch (e) {
-    status(e.message);
+    status(e.message, true);
   }
 };
 buildCharacteristics();
