@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/poszycie/poszycie.css?v=ux2-6">
     <link rel="stylesheet" href="shared/interfejs.css?v=ux2-9">
     <script defer src="shared/podglad.js?v=ux2-8"></script>
-    <link rel="stylesheet" href="modules/poszycie/panel.css?v=ux2-9">
+    <link rel="stylesheet" href="modules/poszycie/panel.css?v=tack1">
   </head>
   <body data-module="poszycie">
     <input type="hidden" id="trainType">
@@ -105,6 +105,7 @@
             <label>Odstęp szczepów [mm] <input id="tackSpacing" type="number" min="0" step="any" value="30"></label>
             <label>Odległość od końców [mm] <input id="tackEndOffset" type="number" min="0" step="any" value="20"></label>
             <button type="button" id="generateTacks">Pobierz punkty ze spoin</button>
+            <button type="button" id="planOpen" disabled>Kolejność szczepów i podgląd</button>
             <button type="button" id="tackLS" class="primary">Pobierz program LS</button>
             <button type="button" id="downloadTacks">Pobierz punkty robota</button>
           </section>
@@ -208,6 +209,7 @@
           </div>
           <div id="sheetHelp" class="preview-help" popover aria-label="Pomoc podglądu">
             <strong>Obsługa podglądu</strong>
+            <p>W Szczepach robota wybierz element i otwórz „Kolejność szczepów i podgląd”. Podgląd pokazuje stare numery P. Zastosowanie kolejności zmienia numerację w wybranym elemencie. Ctrl+Z cofa zmianę.</p>
             <p>„Dopasuj widok” centruje detal. „Cały DXF” pokazuje też odległą bazę. Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Opcja „Przyciągaj do cech DXF” przyciąga kursor do punktów charakterystycznych. Włącz „Współrzędne punktów”, aby zobaczyć pełne podpisy. Blokada widoku wyłącza przesuwanie, ale pozwala dodawać punkty. Kółkiem zmieniasz powiększenie.</p>
             <button type="button" popovertarget="sheetHelp" popovertargetaction="hide">Zamknij</button>
           </div>
@@ -257,6 +259,77 @@
         </section>
       </div>
     </main>
+    <dialog id="tackPlanner" aria-labelledby="planTitle">
+      <header>
+        <h2 id="planTitle">Kolejność szczepów</h2>
+        <button type="button" id="planClose">Zamknij</button>
+      </header>
+      <div class="plan-body">
+        <section class="plan-options" aria-label="Ustawienia kolejności">
+          <label>Zakres<select id="planScope"></select></label>
+          <label>Kolejność spoin
+            <select id="planMode">
+              <option value="current">Bieżąca kolejność spoin</option>
+              <option value="center">Od środka elementu</option>
+              <option value="sides">Naprzemiennie lewa i prawa</option>
+              <option value="manual">Własna kolejność</option>
+            </select>
+          </label>
+          <label hidden>Numery spoin po przecinku<input id="planManual"></label>
+          <label>Kolejność w spoinie
+            <select id="planStrategy">
+              <option value="groups">Od środka grupami</option>
+              <option value="split">Od środka w obie strony</option>
+              <option value="alternate">Od środka naprzemiennie</option>
+              <option value="skip">Przeskokowo od środka</option>
+              <option value="ends">Od końców do środka</option>
+              <option value="forward">Od początku</option>
+              <option value="backward">Od końca</option>
+            </select>
+          </label>
+          <label>Szczepy w grupie<input id="planSize" type="number" value="3" min="1" max="100"></label>
+          <label>Pierwszy kierunek
+            <select id="planDirection">
+              <option value="forward">W stronę końca spoiny</option>
+              <option value="reverse">W stronę początku spoiny</option>
+            </select>
+          </label>
+          <small id="planNote"></small>
+          <div class="plan-length">
+            <span>Obecnie</span><strong id="planBefore"></strong>
+            <span>Po zmianie</span><strong id="planAfter"></strong>
+            <span>Różnica</span><strong id="planDelta"></strong>
+          </div>
+          <small>Suma prostych odcinków XY między szczepami elementu. Bez dojazdu, odjazdu i kontroli kolizji.</small>
+          <button type="button" id="planReset">Przywróć pierwotną kolejność</button>
+        </section>
+        <section class="plan-preview" aria-label="Symulacja kolejności">
+          <div class="plan-tools">
+            <strong id="planPosition"></strong>
+            <label><input id="planLines" type="checkbox" checked> Przejazdy</label>
+            <label><input id="planNumbers" type="checkbox"> Numery kroków</label>
+            <button type="button" id="planFit">Dopasuj</button>
+          </div>
+          <div class="plan-view"><canvas id="planCanvas" aria-label="Trasa w płaszczyźnie XY"></canvas></div>
+          <div class="plan-tools">
+            <button type="button" id="planPlay">Odtwórz</button>
+            <input id="planSeek" type="range" min="1" value="1" aria-label="Krok symulacji">
+            <select id="planSpeed" aria-label="Tempo symulacji">
+              <option value="1000">1 pkt/s</option>
+              <option value="500" selected>2 pkt/s</option>
+              <option value="200">5 pkt/s</option>
+              <option value="100">10 pkt/s</option>
+            </select>
+          </div>
+          <div id="planSequence" aria-label="Kolejne punkty przed zmianą numeracji"></div>
+        </section>
+      </div>
+      <footer>
+        <span id="planFeedback" role="status"></span>
+        <button type="button" id="planCancel">Anuluj</button>
+        <button type="button" class="primary" id="planApply">Zastosuj kolejność</button>
+      </footer>
+    </dialog>
     <dialog id="tackProgram" aria-labelledby="tackLsTitle" style="max-height:85vh;overflow:auto">
       <h2 id="tackLsTitle">Program LS szczepów elementu</h2>
       <label>Wzorzec LS robotyka (opcjonalnie) <input id="tackRef" type="file" accept=".ls"></label>
@@ -281,13 +354,15 @@
     <script src="modules/poszycie/eksport-fanuc.js?v=ux2-6"></script>
     <script src="modules/poszycie/spoiny.js?v=ux2-6"></script>
     <script src="modules/poszycie/format-csv.js?v=ux2-6"></script>
-    <script src="modules/poszycie/szczepy.js?v=ux2-6"></script>
+    <script src="modules/poszycie/szczepy.js?v=tack1"></script>
     <script src="modules/poszycie/stan.js?v=ux2-6"></script>
     <script src="modules/poszycie/korekcje.js?v=ux2-6"></script>
     <script src="modules/poszycie/integracja-magnesow.js?v=ux2-6"></script>
     <script src="modules/poszycie/sterowanie-podgladem.js?v=ux2-6"></script>
     <script src="modules/poszycie/pliki.js?v=ux2-9"></script>
-    <script src="modules/poszycie/edytor.js?v=ux2-9"></script>
+    <script src="modules/poszycie/kolejnosc-szczepow.js?v=tack1"></script>
+    <script src="modules/poszycie/edytor.js?v=tack1"></script>
+    <script src="modules/poszycie/symulacja-szczepow.js?v=tack1"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=ux2-6"></script>
     <script src="shared/komunikacja.js?v=ux2-6"></script>
     <script src="modules/poszycie/projekt.js?v=ux2-9"></script>

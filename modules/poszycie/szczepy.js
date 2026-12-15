@@ -7,11 +7,9 @@ function tackArcCenter(a, b, c) {
     y: a[1] + (ac*x - ab*u)/(2*cross), direction: Math.sign(cross)};
 }
 
-function sampleTackSeam(source, step, scale, features, limit, endOffset = step) {
-  if (!source.length) return [];
+function tackPath(source, scale, features) {
   const mids = new Set();
   if (source.length > 1) generateRobotRows(source, mids, [0,0], scale, features);
-  if (source.length === 1) return [[...source[0].p]];
   const segments = [];
   const arcs = [];
   let total = 0;
@@ -33,13 +31,20 @@ function sampleTackSeam(source, step, scale, features, limit, endOffset = step) 
       at = t => [center.x + radius*Math.cos(start+t*sweep), center.y + radius*Math.sin(start+t*sweep)];
     }
     if (!Number.isFinite(length)) throw Error('Nieprawidłowa długość spoiny.');
-    segments.push({start: total, length, at});
+    segments.push({start: total, length, at, a, b, arc});
     total += length;
     if (mids.has(i-1)) {
       const start = segments[segments.length-2].start;
       arcs.push({start, end: total, mid: (start + total) / 2});
     }
   }
+  return {segments, arcs, total};
+}
+
+function sampleTackSeam(source, step, scale, features, limit, endOffset = step) {
+  if (!source.length) return [];
+  if (source.length === 1) return [[...source[0].p]];
+  const {segments, arcs, total} = tackPath(source, scale, features);
   const distances = [];
   function add(distance) {
     if (distances.length >= limit) throw Error('Zbyt wiele punktów szczepów. Zwiększ odstęp.');

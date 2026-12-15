@@ -178,6 +178,7 @@ function update() {
       $('tackElement').textContent = element;
       $('tackCount').textContent = count;
       $('tackLayoutCount').textContent = 'W ułożeniu ' + (active + 1) + ': ' + points.length;
+      $('planOpen').disabled = count < 2;
       $('tackLS').disabled = !count;
       $('downloadTacks').disabled = !points.length;
       $('downloadTacks').textContent = 'Pobierz punkty ułożenia';

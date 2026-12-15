@@ -363,3 +363,80 @@ main.wj-weld .drawing {
 #tackPicker label { min-width: 0; margin: 0; }
 #tackPicker input { width: 100%; box-sizing: border-box; }
 #tackPicker h2 { margin: 0; }
+
+#tackPlanner {
+  width: min(1280px, 97vw);
+  height: min(850px, 96vh);
+  max-width: 98vw;
+  max-height: 98vh;
+  border: 1px solid var(--wj-line);
+  border-radius: 10px;
+  color: var(--wj-text);
+  padding: 0;
+  box-shadow: 0 15px 65px #0f27434d;
+}
+#tackPlanner[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+#tackPlanner::backdrop { background:#102a4666; }
+#tackPlanner :is(header,footer,.plan-tools) {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+#tackPlanner :is(header,footer) { padding:9px 14px; background:#f6f9fc; }
+#tackPlanner header { border-bottom:1px solid var(--wj-line); }
+#tackPlanner footer { border-top:1px solid var(--wj-line); }
+#tackPlanner h2, #planPosition { margin:0 auto 0 0; }
+#planFeedback { flex:1; font-size:13px; }
+#planFeedback.bad { color:#a32e20; }
+.plan-body { display:grid; grid-template-columns:305px minmax(0,1fr); min-height:0; }
+.plan-options {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:12px;
+  overflow:auto;
+  border-right:1px solid var(--wj-line);
+}
+#tackPlanner [hidden], #planNote:empty { display:none; }
+.plan-options label { display:grid; gap:3px; margin:0; font-size:13px; font-weight:600; }
+.plan-options :is(input,select) { width:100%; min-width:0; font-weight:400; }
+.plan-options > * { flex-shrink:0; }
+.plan-options small { line-height:1.4; color:#51667a; }
+.plan-length {
+  display:grid;
+  grid-template-columns:1fr auto;
+  padding:10px;
+  gap:5px;
+  font-variant-numeric:tabular-nums;
+  background:#edf5fc;
+  border-radius:6px;
+  font-size:13px;
+}
+.plan-length strong { text-align:right; }
+.plan-preview { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; min-width:0; min-height:0; gap:8px; padding:10px; }
+.plan-view { min-height:0; position:relative; border:1px solid var(--wj-line); border-radius:6px; background:#f8fafc; overflow:hidden; }
+#planCanvas { position:absolute; inset:0; cursor:grab; }
+#planCanvas:active { cursor:grabbing; }
+#tackPlanner .plan-tools label { display:flex; align-items:center; gap:5px; font-size:13px; margin:0; }
+#planSeek { flex:1; min-width:60px; accent-color:var(--wj-blue); cursor:pointer; padding:0; }
+#planPlay { min-width:86px; }
+#planSequence { display:flex; gap:4px; overflow-x:auto; min-width:0; padding:2px; }
+#planSequence button { flex:none; padding:4px 8px; font-size:12px; }
+#planSequence [aria-current=step] { background:#175b9e; color:white; border-color:#175b9e; }
+@media (max-width:760px) {
+  #tackPlanner .plan-body { display:block; overflow:auto; }
+  .plan-preview { height:450px; }
+  .plan-options { border:0; }
+  #planFeedback { flex-basis:100%; }
+}
+
+@media (min-width:761px) and (max-height:740px) {
+  #tackPlanner :is(header,footer) { padding:5px 12px; }
+  .plan-options { gap:6px; padding:9px 12px; }
+  .plan-options label { gap:1px; }
+  .plan-options :is(input,select) { height:31px; min-height:31px; font-size:13px; padding:3px 6px; }
+  .plan-length { gap:2px; padding:6px 9px; }
+  .plan-options label:has(#planSize) { display:flex; align-items:center; justify-content:space-between; }
+  #planSize { width:80px; }
+}

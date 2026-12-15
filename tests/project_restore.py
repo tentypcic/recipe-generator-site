@@ -8,6 +8,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
+from tack_order import verify_tack_order
 
 
 def exercise(page):
@@ -598,6 +599,9 @@ if __name__ == "__main__":
             page = browser.new_page(reduced_motion="reduce")
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             exercise(page)
+            preview = browser.new_page(reduced_motion="reduce")
+            preview.goto(page.url.split("#")[0])
+            verify_tack_order(preview)
             print("OK")
         finally:
             browser.close()
