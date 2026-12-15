@@ -14,14 +14,13 @@ from tack_order import verify_tack_order
 def exercise(page):
     errors = []
     page.on("pageerror", lambda error: errors.append(error))
-    dialogs = []
-    def answer(dialog):
-        dialogs.append(dialog.message)
-        if 'anuluj.json' in dialog.message:
-            dialog.dismiss()
-        else:
-            dialog.accept()
-    page.on("dialog", answer)
+    def reject_native(dialog):
+        errors.append((dialog.type, dialog.message))
+        dialog.accept()
+    page.on("dialog", reject_native)
+    modal = page.locator("#decision")
+    accept = page.locator("#decisionAccept")
+    cancel = page.locator("#decisionCancel")
     expect(page.locator("#save")).to_be_enabled()
 
     original_viewport = page.viewport_size
@@ -118,6 +117,13 @@ def exercise(page):
     expect(grid.locator("#excludeFeedback")).to_have_text("[2, 1] [4, 2] [4, 12] [10, 3]")
     before_clear = grid.evaluate("exportCSV()")
     grid.click("#restorePoints")
+    expect(cancel).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(modal).to_be_hidden()
+    assert grid.evaluate("exportCSV()") == before_clear
+    grid.click("#restorePoints")
+    accept.click()
+    expect(grid.locator("#excludeFeedback")).to_be_empty()
     grid.click("#undoSelection")
     assert grid.evaluate("exportCSV()") == before_clear
     grid.click("#redoSelection")
@@ -191,6 +197,8 @@ def exercise(page):
                    b"1;1;Nie;50;8925;1;10;10\n1;1;Nie;50;8925;2;40;40\n1;1;Nie;50;8925;3;90;90\n"
                    b"1;2;Nie;55;8920;4;20;60\n1;2;Nie;55;8920;5;90;60\n"),
     })
+    expect(page.locator("#decisionFile")).to_have_text("elements.csv")
+    accept.click()
     expect(sheet.locator("#rows tr")).to_have_count(5)
     sheet.click("#correctionYes")
     expect(sheet.locator("#segmentList")).to_contain_text("pierwszy")
@@ -408,6 +416,8 @@ def exercise(page):
     expect(magnets.locator("#cylinderA1")).to_have_value("0")
     magnets.click("#stampUse")
     magnets.click("#removeClamp")
+    expect(accept).to_have_text("Usuń belkę")
+    accept.click()
     expect(magnets.locator("#clampX1")).to_have_value("")
     expect(magnets.locator("#stampUse")).to_have_attribute("aria-pressed", "false")
     expect(magnets.locator("#removeClamp")).to_be_hidden()
@@ -419,7 +429,9 @@ def exercise(page):
     magnets.click("#editBeam2")
     magnets.select_option("#cylinderA1", "1")
     magnets.click("#removeClamp")
-    assert magnets.evaluate("recipes.every(l=>!l.clamps[1].x && !hasTool(l.clamps[1]))")
+    expect(accept).to_have_text("Usuń belkę")
+    accept.click()
+    magnets.wait_for_function("recipes.every(l=>!l.clamps[1].x && !hasTool(l.clamps[1]))")
     magnets.click("#tabCompare")
     layouts.first.click()
     magnets.wait_for_function("!outlinePending && !pinPort")
@@ -508,13 +520,18 @@ def exercise(page):
         "name": "anuluj.json", "mimeType": "application/json",
         "buffer": json.dumps(legacy).encode(),
     })
+    expect(page.locator("#decisionFile")).to_have_text("anuluj.json")
+    expect(page.locator("#decisionRows tr")).to_have_count(5)
+    expect(page.locator("#decisionTable thead th")).to_have_text(["Moduł","Bieżący projekt","Nowy projekt"])
+    cancel.click()
     expect(page.locator("#load")).to_be_enabled()
-    assert 'Bieżący projekt → nowy projekt' in dialogs[-1]
     assert not magnets.is_detached()
     page.set_input_files("#file", {
         "name": "legacy.json", "mimeType": "application/json",
         "buffer": json.dumps(legacy).encode(),
     })
+    expect(accept).to_have_text("Wczytaj projekt")
+    accept.click()
     expect(page.locator("#notice")).to_contain_text("legacy.json")
     assert not tab("magnesy").evaluate("recipes.some(hasClamps)")
     restored = tab("poszycie")
@@ -524,6 +541,7 @@ def exercise(page):
     assert restored.evaluate("weldOutline().correctionSlots[0]") == []
     expect(restored.locator("#rows tr")).to_have_count(5)
     page.set_input_files("#file", download.value.path())
+    accept.click()
     expect(page.locator("#notice")).not_to_contain_text("legacy.json")
     expect(page.locator("#notice")).to_contain_text("Wczytano projekt")
 
@@ -533,6 +551,7 @@ def exercise(page):
     page.click("#closePackage")
     for reload_page in (False, True):
         if reload_page:
+            page.wait_for_function("draftIsSaved()")
             page.reload()
             expect(page.locator("#save")).to_be_enabled()
         assert tab("magnesy").evaluate("recipes.map(l => l.clamps)") == clamps
@@ -586,6 +605,10 @@ def exercise(page):
             assert frame.locator(selector).evaluate_all(
                 "els => els.every(el => el.scrollWidth <= el.clientWidth)"
             )
+    page.click("#newProject")
+    expect(accept).to_have_text("Rozpocznij nowy projekt")
+    cancel.click()
+    expect(modal).to_be_hidden()
     assert not errors, errors
 
 

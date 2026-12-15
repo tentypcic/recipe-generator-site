@@ -9,6 +9,7 @@ def verify_tack_order(page):
     expect(page.locator('#save')).to_be_enabled()
     page.click('nav a[href="#poszycie"]')
     expect(page.locator('iframe[name="wj-generator-poszycie"]')).to_be_visible()
+    expect(page.frame_locator('iframe[name="wj-generator-poszycie"]').locator('.bar.files')).to_be_visible()
     sheet = page.frame(name='wj-generator-poszycie')
     sheet.set_input_files('#dxf', {
         'name':'line.dxf', 'mimeType':'text/plain',

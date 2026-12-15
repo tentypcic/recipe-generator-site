@@ -10,7 +10,7 @@
       if (el.id === 'magnetDXF' && file.size > 15000000) throw Error('Maksymalny rozmiar DXF to 15 MB.');
       const text = await file.text();
       if (revision !== fileRevision) return;
-      if (fn(text, file.name) === false) return;
+      if (await fn(text, file.name) === false) return;
       acceptImport(el, file, el.id === 'recipeFile' ? 'magnetDXF' : 'recipeFile');
     } catch (e) {
       if (revision === fileRevision) fileFailure($('fileError'), file, e);
@@ -20,9 +20,9 @@
   }
 
   $('magnetDXF').onchange = () => openFile($('magnetDXF'), importMagnetDXF);
-  $('recipeFile').onchange = () => openFile($('recipeFile'), (t, n) => {
+  $('recipeFile').onchange = () => openFile($('recipeFile'), async (t, n) => {
     const data = parseRecipe(t);
-    if (!confirm('Zastąpić wszystkie ułożenia wraz z dociskami receptą z pliku?')) return false;
+    if (!await askEditor('Wczytaj magnesy z CSV', 'Zastąpisz wszystkie ułożenia magnesów wraz z dociskami.', 'Wczytaj CSV', {file:n})) return false;
     recipes = data;
     generatorNaming.imported(n.replace(/\.csv$/i, ''));
     render();

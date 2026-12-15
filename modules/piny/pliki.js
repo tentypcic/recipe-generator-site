@@ -10,7 +10,7 @@ $('fullDXF').onchange = async e => {
     const text = await f.text(),
       next = poolFromDXF(readCircles(text)),
       cross = bazaDXF.find(text);
-    if (dirty && !confirm('Zastąpić niezapisaną receptę pełnym DXF?')) return;
+    if (dirty && !await askEditor('Wczytaj pulę pinów', 'Utracisz niezapisane zmiany w bieżącym wyborze pinów.', 'Wczytaj DXF', {file:f.name})) return;
     pinHistory.clear();
     pins = next;
     dirty = false;
@@ -67,7 +67,7 @@ $('pinCSV').onchange = async e => {
   if (!file) return;
   try {
     const next = parsePinCSV(await file.text());
-    if (dirty && !confirm('Zastąpić niezapisaną receptę plikiem CSV?')) return;
+    if (dirty && !await askEditor('Wczytaj piny z CSV', 'Utracisz niezapisane zmiany w bieżącym wyborze pinów.', 'Wczytaj CSV', {file:file.name})) return;
     pinHistory.clear();
     pins = next;
     selectedDXFPoints = [];

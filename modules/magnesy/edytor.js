@@ -278,16 +278,18 @@ $('sortMagnets').onclick = () => {
   $('clickStatus').textContent = 'Uporządkowano belki i magnesy. Zmianę możesz cofnąć osobno w każdym ułożeniu.';
   $('clickStatus').className = 'status';
 };
-$('clearLayout').onclick = () => {
-  if (confirm('Wyzerować obie strony i dociski wybranego ułożenia? Zmiana docisków obejmie też kolejne ułożenia dziedziczące te wartości.')) {
+$('clearLayout').onclick = async () => {
+  if (await askEditor('Wyzeruj ułożenie U' + (+$('layout').value + 1), 'Usuniesz przypisania obu stron i ustawienia docisków. Zmiana obejmie również kolejne ułożenia dziedziczące te ustawienia.', 'Wyzeruj ułożenie', {destructive:true})) {
     const u = Number($('layout').value);
     recipes[u] = emptyLayout();
 
     syncClamps(recipes);
     render();
+    window.dispatchEvent(new Event('wj-project-change'));
   }
 };
 window.addEventListener('beforeunload', e => {
+  if (savedBeforeExit()) return;
   if (recipes.some(hasClamps) || recipes.some(l => ['A', 'B'].some(s => l[s].some(b => b.c) || Object.keys(l.slotPoints[s]).length))) {
     e.preventDefault();
     e.returnValue = '';

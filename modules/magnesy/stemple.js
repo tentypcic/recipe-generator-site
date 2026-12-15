@@ -86,9 +86,9 @@ function renderTool(u) {
   const c = recipes[u].clamps[stampBeam], t = c.tool || blankTool();
   if (!box.children.length) {
     box.innerHTML = '<h3></h3><div class="tool-actions"><button id="pickX" type="button"></button><button type="button" id="stampUse"></button></div><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><button type="button" id="removeClamp">Usuń belkę</button>';
-    $('removeClamp').onclick = () => {
+    $('removeClamp').onclick = async () => {
       const u = stampLayout, i = stampBeam;
-      if (!u || !confirm('Usunąć belkę ' + (i+1) + ' z U' + (u+1) + '? Wyczyszczę X, docisk, stempel i pozycje siłowników. Zmiana obejmie też kolejne ułożenia w zakresie dziedziczonych pól.')) return;
+      if (!u || !await askEditor('Usuń belkę ' + (i+1) + ' z U' + (u+1), 'Wyczyścisz pozycję X, docisk, stempel i pozycje siłowników. Zmiana obejmie też kolejne ułożenia dziedziczące te ustawienia.', 'Usuń belkę', {destructive:true})) return;
       picking = null;
       const cleared = {x:'', enabled:false};
       // An explicit empty setting must not inherit the previous beam again.
@@ -100,6 +100,7 @@ function renderTool(u) {
       syncClamps(recipes);
       renderClamps(u);
       renderBase();
+      window.dispatchEvent(new Event('wj-project-change'));
     };
     $('pickX').onclick = () => {
       picking = picking === null ? stampBeam : null;

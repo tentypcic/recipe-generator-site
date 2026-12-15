@@ -72,6 +72,7 @@ $('body').onchange = e => {
 $('all').onclick = () => pinHistory.change(pins.filter(pin => !pin.on));
 $('none').onclick = () => pinHistory.change(pins.filter(pin => pin.on));
 window.addEventListener('beforeunload', e => {
+  if (savedBeforeExit()) return;
   if (dirty) {
     e.preventDefault();
     e.returnValue = '';

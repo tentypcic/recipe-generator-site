@@ -362,7 +362,7 @@ function makeDxfRecipe(drawing, geometry, split) {
     summary
   };
 }
-function importMagnetDXF(text, name) {
+async function importMagnetDXF(text, name) {
   if (!points.size) throw Error('Najpierw wczytaj siatkę przyrządu.');
   const drawing = readMagnetDrawing(text),
     {
@@ -380,7 +380,7 @@ function importMagnetDXF(text, name) {
     const changes = [];
     if (points.size && !keepGrid) changes.push('siatkę i podział A/B');
     if (existing && resetRecipe) changes.push('wszystkie ułożenia wraz z korekcjami, blaszkami i dociskami');
-    if (!confirm('Wczytać „' + name + '” i zastąpić ' + changes.join(' oraz ') + '?')) return false;
+    if (!await askEditor('Wczytaj magnesy z DXF', 'Wczytanie pliku zastąpi ' + changes.join(' oraz ') + '.', 'Wczytaj DXF', {file:name})) return false;
   }
   if (keepGrid && drawing.cross && points.get(key(1, 1)).some((v, i) => Math.abs(v - grid.map.get(key(1, 1))[i]) > 0.001)) {
     points = grid.map;

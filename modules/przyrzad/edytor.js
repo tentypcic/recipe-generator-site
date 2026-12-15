@@ -166,8 +166,8 @@ function updatePointControls() {
     !inRange ? 'Kolumna 1–' + xs.length + ' · Wiersz 1–' + ys.length : '';
 
 }
-$('restorePoints').onclick = () => {
-  if (!confirm('Przywrócić wszystkie wykluczone punkty siatki?')) return;
+$('restorePoints').onclick = async () => {
+  if (!await askEditor('Przywróć punkty siatki', 'Wszystkie wykluczone punkty będą ponownie dostępne. Liczba punktów: ' + excluded.size + '.', 'Przywróć wszystkie')) return;
   exclusionHistory.change([...excluded]);
 };
 $('togglePoint').onclick = () => {

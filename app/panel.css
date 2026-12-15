@@ -272,18 +272,58 @@ body.busy #workspace {
 
 }
 
-#newProjectDialog {
-  width: min(32rem, calc(100vw - 28px));
-  padding: 16px;
-  border: 1px solid #c5d5e4;
-  border-radius: 8px;
-  background: white;
-  color: inherit;
-  box-shadow: 0 8px 32px #19334b30;
+#decision {
+  width:min(460px, calc(100vw - 28px));
+  max-height:calc(100dvh - 28px);
+  padding:0;
+  background:white;
+  color:inherit;
+  border:1px solid #c5d5e4;
+  border-radius:10px;
+  box-shadow:0 12px 48px #102a433d;
+  overflow:auto;
 }
-#newProjectDialog::backdrop { background: #19334b33; }
-#newProjectDialog h2 { font-size: 1rem; }
-#newProjectDialog p { margin: 8px 0 14px; }
+#decision.comparison { width:min(720px, calc(100vw - 28px)); }
+#decision::backdrop { background:#102a4366; }
+#decision form { padding:20px; }
+#decision h2 { margin:0; font-size:19px; line-height:1.35; }
+#decisionFile { margin:4px 0 0; color:#51667a; overflow-wrap:anywhere; }
+#decisionFile:empty { display:none; }
+#decisionTable {
+  width:100%;
+  table-layout:fixed;
+  margin-top:16px;
+  border:1px solid #d5dfe8;
+  border-radius:7px;
+  overflow:hidden;
+  border-spacing:0;
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+}
+#decisionTable :is(th,td) { text-align:left; padding:9px 11px; overflow-wrap:anywhere; }
+#decisionTable th { font-weight:600; }
+#decisionTable th:first-child { width:21%; }
+#decisionTable thead { background:#e9f0f7; }
+#decisionTable tbody :is(th,td) { border-top:1px solid #dce5ed; }
+#decisionTable tbody td:last-child { background:#f3f8fd; color:#164e83; font-weight:600; }
+#decisionTable tbody td.empty { font-weight:400; color:#5f7081; }
+#decisionMessage { margin:16px 0; overflow-wrap:anywhere; }
+#decision.comparison #decisionMessage {
+  background:#fff6e6;
+  color:#72450a;
+  border-left:3px solid #cb8521;
+  padding:10px 12px;
+}
+#decision .dialog-actions { justify-content:flex-end; }
+#decisionAccept { background:#175b9e; border-color:#175b9e; color:white; }
+#decision.destructive #decisionAccept { background:#ad312d; border-color:#ad312d; }
+#decision button:hover { filter:brightness(.94); }
+#decision button:focus-visible { outline:2px solid #175b9e; outline-offset:3px; }
+@media (max-width:560px) {
+  #decision form { padding:12px; }
+  #decisionTable :is(th,td) { font-size:12px; padding:7px 5px; }
+  #decisionTable th:first-child { width:26%; }
+}
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dialog-actions button {
   padding: 7px 12px;
@@ -293,7 +333,6 @@ body.busy #workspace {
   color: inherit;
   font: inherit;
 }
-.dialog-actions [value="reset"] { background: #175b9e; border-color: #175b9e; color: white; }
 
 #draftStatus { margin-left:auto; font-size:13px; color:#b5edd8; }
 #draftStatus[data-warning="true"] { color:#ffda92; }

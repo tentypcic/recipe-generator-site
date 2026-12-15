@@ -75,14 +75,15 @@ $('file').onchange = () => perform(async () => {
       next[k] = create(k);
       await exchange(next[k], 'restore', p.tabs[k], p.train, p.skin);
     }
-    const describe = async frame => frame ? await exchange(frame, 'summary') || 'brak danych' : 'brak danych';
+    const describe = async frame => (frame && await exchange(frame, 'summary')) || 'Brak danych';
     const rows = await Promise.all(Object.keys(pages).map(async k =>
-      pages[k] + ': ' + await describe(frames[k]) + ' → ' + await describe(next[k])));
-    const label = (train, skin) => [train, skin].filter(Boolean).join(' / ') || 'bez oznaczenia';
-    const question = ['Wczytać „' + file.name + '”?', '', 'Bieżący projekt → nowy projekt',
-      label($('train').value, $('skin').value) + ' → ' + label(p.train, p.skin),
-      ...rows, '', 'Zastąpisz bieżące dane i wyczyścisz historię cofania.'].join('\n');
-    if (!confirm(question)) {
+      [pages[k], await describe(frames[k]), await describe(next[k])]));
+    const label = (train, skin) => [train, skin].filter(Boolean).join(' / ') || 'Bez oznaczenia';
+    rows.unshift(['Oznaczenie', label($('train').value, $('skin').value), label(p.train, p.skin)]);
+    if (!await askUser({
+      title: 'Wczytaj projekt', file: file.name, rows, action: 'Wczytaj projekt',
+      message: 'Wczytanie projektu zastąpi bieżące dane i wyczyści historię cofania.'
+    })) {
       Object.values(next).forEach(f => f.remove());
       return;
     }
@@ -104,14 +105,12 @@ $('file').onchange = () => perform(async () => {
 });
 
 
-const newProjectDialog = $('newProjectDialog');
-$('newProject').onclick = () => {
-  newProjectDialog.returnValue = '';
-  newProjectDialog.showModal();
+$('newProject').onclick = async () => {
+  if (await askUser({
+    title: 'Nowy projekt', action: 'Rozpocznij nowy projekt', destructive: true,
+    message: 'Usuniesz dane wszystkich czterech zakładek i ich lokalną kopię. Aby je zachować, anuluj i zapisz projekt jako JSON.'
+  })) perform(resetProject);
 };
-newProjectDialog.addEventListener('close', () => {
-  if (newProjectDialog.returnValue === 'reset') perform(resetProject);
-});
 async function resetProject() {
   clearingDraft = true;
   try {

@@ -4,6 +4,10 @@ let clearingDraft = false;
 const changedTabs = new Set();
 const restoreIssues = new Set();
 let pendingWrites = 0;
+function draftIsSaved() {
+  return location.protocol !== 'file:' && Boolean(draftDB) && !pendingWrites &&
+    !changedTabs.size && !restoreIssues.size && !clearingDraft;
+}
 function draftStatus(message, warning = false, hint = '') {
   if (location.protocol === 'file:' && !warning) {
     message = 'Plik lokalny · użyj JSON';

@@ -11,7 +11,7 @@ $('importCsv').onchange = async e => {
     if (!file) return;
     if (!D.paths.length) throw Error('Najpierw wczytaj DXF i ustaw bazę oraz skalę zgodnie z eksportem CSV.');
     const imported = readPointCsv(await file.text());
-    if (layouts.some(l => l.points.length || l.corrected.size) && !confirm('Zastąpić dane wszystkich ułożeń danymi z CSV?')) return;
+    if (layouts.some(l => l.points.length || l.corrected.size) && !await askEditor('Wczytaj korekcje z CSV', 'Zastąpisz punkty korekcji we wszystkich ułożeniach. Spoiny i szczepy zostaną zachowane.', 'Wczytaj CSV', {file:file.name})) return;
     imported.forEach((layout, i) => {
       layout.elementOrder = layouts[i].elementOrder;
       layout.seamOrders = layouts[i].seamOrders;
@@ -93,7 +93,7 @@ $('dxf').onchange = async e => {
     const text = await file.text(),
       data = parseDXF(text, file.name),
       cross = bazaDXF.find(text);
-    if (layouts.some(l => l.points.length || l.corrected.size || l.welds.length || l.tacks.length) && !confirm('Wczytanie nowego DXF usunie punkty i korekcje wszystkich ułożeń. Kontynuować?')) return;
+    if (layouts.some(l => l.points.length || l.corrected.size || l.welds.length || l.tacks.length) && !await askEditor('Wczytaj poszycie z DXF', 'Nowy rysunek zastąpi punkty, korekcje, spoiny i szczepy wszystkich ułożeń.', 'Wczytaj DXF', {file:file.name})) return;
     data.defaultBase = cross
       ? {point:[cross.x,cross.y], x:bazaDXF.x, y:bazaDXF.y, scale:1}
       : {point:data.bounds.slice(2), x:0, y:0, scale:1};

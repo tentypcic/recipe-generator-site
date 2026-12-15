@@ -105,3 +105,25 @@ function connectProject({
     }
   });
 }
+
+function askEditor(title, message, action, {file, destructive = false} = {}) {
+  const channel = new MessageChannel();
+  return new Promise(resolve => {
+    channel.port1.onmessage = event => {
+      channel.port1.close();
+      resolve(event.data === true);
+    };
+    parent.postMessage({
+      type: 'wj-decision', options: {title, message, action, file, destructive}
+    }, '*', [channel.port2]);
+  });
+}
+
+// Browser navigation is the only case in which a custom modal cannot pause the action.
+function savedBeforeExit() {
+  try {
+    return parent.draftIsSaved();
+  } catch {
+    return false;
+  }
+}

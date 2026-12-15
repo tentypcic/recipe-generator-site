@@ -203,10 +203,11 @@ $('undo').onclick = () => {
   points.pop();
   afterPointRemoval();
 };
-$('clear').onclick = () => {
-  if (points.length && confirm('Usunąć punkty ułożenia ' + (active + 1) + '?')) {
+$('clear').onclick = async () => {
+  if (points.length && await askEditor('Usuń punkty z U' + (active + 1), 'Usuniesz wszystkie punkty z zakładki „' + (sheetMode === 'points' ? 'Korekcje' : sheetMode === 'welds' ? 'Spoiny robota' : 'Szczepy robota') + '” w tym ułożeniu. Liczba punktów: ' + points.length + '.', 'Usuń punkty', {destructive:true})) {
     points.length = 0;
     afterPointRemoval();
+    window.dispatchEvent(new Event('wj-project-change'));
   }
 };
 function elementLS(element, seams, reference) {

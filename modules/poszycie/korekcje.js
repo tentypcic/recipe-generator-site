@@ -117,14 +117,15 @@ function renderSlots() {
     remove.type = 'button';
     remove.textContent = 'Usuń punkty E' + slot;
     remove.setAttribute('aria-label', 'Usuń punkty elementu E' + slot);
-    remove.onclick = () => {
+    remove.onclick = async () => {
       const layout = layouts[active];
-      if (!confirm('Usunąć punkty korekcji elementu E' + slot + '?')) return;
+      if (!await askEditor('Usuń punkty korekcji E' + slot, 'Usuniesz punkty tego elementu z ułożenia U' + (active + 1) + '. Liczba punktów: ' + count + '.', 'Usuń punkty', {destructive:true})) return;
       for (let i = layout.points.length - 1; i >= 0; i--) {
         if (correctionId(layout.points[i]) === slot) layout.points.splice(i, 1);
       }
       layout.corrected.delete(slot);
       afterPointRemoval();
+      window.dispatchEvent(new Event('wj-project-change'));
       status('Usunięto punkty E' + slot + ' z ułożenia ' + (active + 1) + '. Liczba usuniętych punktów: ' + count + '.');
     };
     row.insertCell().append(remove);
