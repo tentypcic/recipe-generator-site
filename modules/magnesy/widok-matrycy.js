@@ -16,12 +16,17 @@ function draw() {
   }
   table.createCaption().textContent = 'Kolumny';
   const shown = slotsForLayout(+$('layout').value);
+  const slotsByColumn = new Map();
+  for (const slot of shown) {
+    if (!slotsByColumn.has(slot.after)) slotsByColumn.set(slot.after, []);
+    slotsByColumn.get(slot.after).push(slot);
+  }
   const head = document.createElement('tr');
   for (let c = maxC; c >= 1; c--) {
     const th = document.createElement('th');
     th.textContent = c;
     head.append(th);
-    for (const slot of shown.filter(s => s.after === c - 1)) {
+    for (const slot of slotsByColumn.get(c - 1) || []) {
       const cell = document.createElement('th');
       cell.className = 'slot-cell slot-head';
       cell.textContent = 'S' + slot.number;
@@ -57,6 +62,9 @@ function draw() {
   });
   const used = new Map();
   const lay = recipes[+$('layout').value];
+  const correctionOff = editorMode === 'corrections' && effectiveCorrectionOff(lay);
+  const plateOff = editorMode === 'plates' && effectivePlateOff(lay);
+  const b = selectedBeam();
   for (const s of ['A', 'B']) lay[s].forEach((b, i) => b.m.forEach((r, m) => {
     if (r) {
       const k = key(b.c, r),
@@ -75,8 +83,7 @@ function draw() {
     for (let c = maxC; c >= 1; c--) {
       const td = document.createElement('td'),
         bt = document.createElement('button'),
-        p = points.get(key(c, r)),
-        b = selectedBeam();
+        p = points.get(key(c, r));
       bt.disabled = !validPoint(c, r) || !inZone('A', r) && !inZone('B', r);
       const owners = used.get(key(c, r)) || [];
       bt.className = owners.length ? 'used' : '';
@@ -116,7 +123,7 @@ function draw() {
         bt.disabled = !eligible;
         if (eligible) {
           const locked = excludedPoint(c, r),
-            off = effectiveCorrectionOff(lay).has(key(c, r));
+            off = correctionOff.has(key(c, r));
           bt.disabled = locked;
           if (locked) {
             bt.className += ' correction-locked';
@@ -130,7 +137,7 @@ function draw() {
       if (editorMode === 'plates') {
         const eligible = owners.length > 0,
           locked = excludedPoint(c, r),
-          absent = effectivePlateOff(lay).has(key(c, r));
+          absent = plateOff.has(key(c, r));
         bt.disabled = !eligible || locked;
         if (eligible) {
           if (locked) {
@@ -147,7 +154,7 @@ function draw() {
       bt.onclick = () => editorMode === 'plates' ? togglePlate(c, r) : editorMode === 'corrections' ? toggleCorrectionMagnet(c, r) : assign(c, r);
       td.append(bt);
       tr.append(td);
-      for (const slot of shown.filter(s => s.after === c - 1)) {
+      for (const slot of slotsByColumn.get(c - 1) || []) {
         const cell = document.createElement('td');
         cell.className = 'slot-cell';
         if (editorMode !== 'corrections') {

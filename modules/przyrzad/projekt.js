@@ -52,7 +52,7 @@ function restore(v) {
 connectProject({
   exportFile() {
     if (!valid) throw Error('Ustaw poprawną siatkę i sprawdź odstępy.');
-    return {text: exportCSV()};
+    return {text: exportCSV(), bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
   },
   summary: () => valid ? 'Siatka ' + $('columns').value + ' × ' + $('rows').value :
     emptyGrid() ? '' : 'Sprawdź parametry',

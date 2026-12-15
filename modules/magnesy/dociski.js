@@ -150,6 +150,11 @@ function renderClamps(u) {
     card.querySelector('.clamp-source').textContent = !source || stampBeam !== i ? '' :
       'X ' + (clamp.overrides & ownPosition ? 'własne' : 'z U' + (source+1)) +
       ' · Docisk ' + (clamp.overrides & ownPressure ? 'własny' : 'z U' + (source+1));
+    for (const [control, flag] of [[input, ownPosition], [toggle, ownPressure]]) {
+      const inherited = source && !(clamp.overrides & flag);
+      control.dataset.inherited = String(Boolean(inherited));
+      control.title = inherited ? 'Przejęto z U' + (source + 1) : 'Ustawienie tego ułożenia';
+    }
     const issue = clampIssue(clamp) || toolIssue(clamp);
     input.setAttribute('aria-invalid', String(Boolean(issue)));
     card.querySelector('small').textContent = issue;
@@ -161,3 +166,15 @@ function renderClamps(u) {
     'Magnesy CSV · 25 kolumn. Dociski zajmują trzy ostatnie kolumny w wierszach A1–A5 ułożeń 2–10. Przed importem sprawdź zgodność z HMI.' :
     'Magnesy CSV · 22 kolumny. Po ustawieniu docisków eksport będzie zawierał 25 kolumn.');
 }
+
+window.addEventListener('wj-locate-clamp', () => {
+  for (const [u, layout] of recipes.entries()) {
+    if (!hasMagnetBeams(layout)) continue;
+    const i = layout.clamps.findIndex(c => clampIssue(c) || toolIssue(c));
+    if (i < 0) continue;
+    $('layout').value = u;
+    stampBeam = i;
+    setEditorMode('clamps');
+    return;
+  }
+});

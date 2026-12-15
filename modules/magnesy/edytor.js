@@ -267,13 +267,15 @@ function render() {
 $('showOthers').onchange = draw;
 $('sortMagnets').onclick = () => {
   const selected = selectedBeam();
-  recipes.forEach(l => ['A', 'B'].forEach(s => {
-    l[s].forEach(b => normalizeMagnets(b, s));
-    normalizeBeams(l[s]);
-  }));
+  recordMagnets.batch(() => {
+    recipes.forEach(l => ['A', 'B'].forEach(s => {
+      l[s].forEach(b => normalizeMagnets(b, s));
+      normalizeBeams(l[s]);
+    }));
+  });
   $('beam').value = recipes[+$('layout').value][$('side').value].indexOf(selected);
   render();
-  $('clickStatus').textContent = 'Uporządkowano belki i magnesy we wszystkich ułożeniach. Wybrane punkty zachowane.';
+  $('clickStatus').textContent = 'Uporządkowano belki i magnesy. Zmianę możesz cofnąć osobno w każdym ułożeniu.';
   $('clickStatus').className = 'status';
 };
 $('clearLayout').onclick = () => {

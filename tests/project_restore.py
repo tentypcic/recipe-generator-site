@@ -13,7 +13,14 @@ from playwright.sync_api import expect, sync_playwright
 def exercise(page):
     errors = []
     page.on("pageerror", lambda error: errors.append(error))
-    page.on("dialog", lambda dialog: dialog.accept())
+    dialogs = []
+    def answer(dialog):
+        dialogs.append(dialog.message)
+        if 'anuluj.json' in dialog.message:
+            dialog.dismiss()
+        else:
+            dialog.accept()
+    page.on("dialog", answer)
     expect(page.locator("#save")).to_be_enabled()
 
     original_viewport = page.viewport_size
@@ -123,6 +130,10 @@ def exercise(page):
         "name": "piny.csv", "mimeType": "text/csv",
         "buffer": b"Pin;Nr Kolumny;Nr Wiersza;X;Y;Aktywny\n1;1;1;5;8;1\n2;2;2;500;300;0\n",
     })
+    pins.set_input_files("#pinCSV", {"name":"blad.csv","mimeType":"text/csv","buffer":b"bad"})
+    expect(pins.locator("#error")).to_contain_text("blad.csv")
+    expect(pins.locator("#pinCSVName")).to_have_text("piny.csv")
+    assert pins.evaluate("pins.length") == 2
     expect(pins.locator("#save")).to_be_enabled()
     expect(pins.locator("#undoSelection")).to_be_disabled()
     pins.click("#all")
@@ -277,6 +288,9 @@ def exercise(page):
     magnets.click("#clampToggle1")
     expect(magnets.locator("#export")).to_be_disabled()
     assert magnets.evaluate("parseProject(JSON.stringify(collect())).data[1].clamps[0].enabled")
+    page.click("#review")
+    page.click('#packageRows a[href="#magnesy"]')
+    expect(magnets.locator("#clampX1")).to_be_focused()
     magnets.fill("#clampX1", "123,5")
     magnets.fill("#clampX2", "50")
     assert magnets.evaluate("parseRecipe(exportText())[1].clamps[1]") == {"x": "50", "enabled": False}
@@ -284,6 +298,7 @@ def exercise(page):
     magnets.click("#clampToggle5")
     layouts.last.click()
     expect(magnets.locator("#clampX1")).to_have_value("123,5")
+    expect(magnets.locator("#clampX1")).to_have_attribute("data-inherited", "true")
     expect(magnets.locator("#clampToggle1")).to_have_attribute("aria-pressed", "true")
     layouts.nth(2).click()
     magnets.click("#clampToggle1")
@@ -445,7 +460,8 @@ def exercise(page):
     expect(page.locator("#packageRows")).to_contain_text("Powtórzona nazwa")
     expect(page.locator("#packageRows [data-state=error]")).to_have_count(2)
     expect(page.locator("#downloadPackage")).to_be_disabled()
-    page.click("#closePackage")
+    page.click('#packageRows a[href="#magnesy"]')
+    expect(magnets.locator("#name")).to_be_focused()
     magnets.fill("#name", "Łódź-magnesy")
     exports = {}
     for key, button in (("przyrzad", "#download"), ("piny", "#save"),
@@ -487,6 +503,13 @@ def exercise(page):
     old = legacy["tabs"]["poszycie"]["content"]["layouts"][0]
     del old["correctedElements"], old["mixedElements"]
     old["points"][0]["slot"] = 9
+    page.set_input_files("#file", {
+        "name": "anuluj.json", "mimeType": "application/json",
+        "buffer": json.dumps(legacy).encode(),
+    })
+    expect(page.locator("#load")).to_be_enabled()
+    assert 'Bieżący projekt → nowy projekt' in dialogs[-1]
+    assert not magnets.is_detached()
     page.set_input_files("#file", {
         "name": "legacy.json", "mimeType": "application/json",
         "buffer": json.dumps(legacy).encode(),

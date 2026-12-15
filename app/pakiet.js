@@ -27,10 +27,74 @@
     item.error = [item.error, message].filter(Boolean).join('\n');
   }
 
+  function warn(item, message) {
+    item.warning = [item.warning, message].filter(Boolean).join(' ');
+  }
+
+  // Inspect the exact snapshots that will be written to the archive.
+  function validate(keys, results) {
+    const {przyrzad, piny, poszycie, magnesy} = Object.fromEntries(keys.map((k, i) => [k, results[i]]));
+    if (magnesy.file && przyrzad.file && magnesy.tab.content.gridText !== przyrzad.file.text) {
+      addError(magnesy, 'Siatka różni się od Przyrządu. Sprawdź przypisania magnesów.');
+    }
+    if (poszycie.file && magnesy.file) {
+      if (JSON.stringify(poszycie.file.slots) !== JSON.stringify(magnesy.file.slots)) {
+        addError(magnesy, 'Zmieniono szczeliny. Sprawdź korekcje magnesów.');
+      }
+      if (poszycie.file.layout !== magnesy.file.layout) {
+        magnesy.warning = [magnesy.warning, 'Różne widoki · Poszycie U' + poszycie.file.layout +
+          ', Magnesy U' + magnesy.file.layout + '. Eksport obejmuje wszystkie ułożenia.'].filter(Boolean).join(' ');
+      }
+    }
+    if (przyrzad.file && piny.file) {
+      const [left, bottom, right, top] = przyrzad.file.bounds;
+      const outside = piny.file.active.filter(({x, y}) => x < left || x > right || y < bottom || y > top);
+      if (outside.length) {
+        const ids = outside.slice(0, 6).map(pin => pin.id).join(', ');
+        warn(piny, 'Piny poza zakresem osi Przyrządu (' + outside.length + '): ' + ids +
+          (outside.length > 6 ? '…' : '') + '. Sprawdź bazę X/Y.');
+        piny.focus = 'pins';
+      }
+    }
+    if (magnesy.file && poszycie.file && !magnesy.error) {
+      const missing = [];
+      const assigned = magnesy.tab.content.slotPoints;
+      poszycie.file.slots?.forEach((slots, u) => {
+        for (const {number} of slots) {
+          if (!assigned[u].A[number] && !assigned[u].B[number]) missing.push('U' + (u+1) + ' E' + number);
+        }
+      });
+      if (missing.length) {
+        warn(magnesy, 'Korekcje bez przypisania magnesów: ' + missing.slice(0, 6).join(', ') +
+          (missing.length > 6 ? '…' : '') + '. Sprawdź zakładkę Korekcje.');
+        magnesy.focus = 'corrections';
+      }
+    }
+    const names = new Map();
+    for (const item of results) {
+      if (!item.name) continue;
+      const name = item.name.normalize().toLowerCase();
+      if (!names.has(name)) names.set(name, []);
+      names.get(name).push(item);
+    }
+    for (const group of names.values()) {
+      if (group.length > 1) for (const item of group) {
+        item.focus = 'name';
+        addError(item, 'Powtórzona nazwa CSV. Zmień nazwę jednego z plików.');
+      }
+    }
+  }
+
   function showRow(key, item) {
     const row = document.createElement('a');
     row.href = '#' + key;
-    row.onclick = () => dialog.close();
+    row.onclick = () => {
+      dialog.close();
+      if (!item.error && !item.warning) return;
+      requestAnimationFrame(() => frames[key]?.contentWindow.postMessage({
+        type: 'wj-focus-issue', focus: item.focus
+      }, '*'));
+    };
     row.dataset.state = item.error ? 'error' : item.warning ? 'warning' : 'ok';
     const title = document.createElement('strong');
     title.textContent = pages[key];
@@ -65,31 +129,7 @@
     $('packageName').textContent = archiveName;
     const keys = Object.keys(pages);
     const results = await Promise.all(keys.map(check));
-    const {przyrzad, poszycie, magnesy} = Object.fromEntries(keys.map((k, i) => [k, results[i]]));
-    if (magnesy.file && przyrzad.file && magnesy.tab.content.gridText !== przyrzad.file.text) {
-      addError(magnesy, 'Siatka różni się od Przyrządu. Sprawdź przypisania magnesów.');
-    }
-    if (poszycie.file && magnesy.file) {
-      if (JSON.stringify(poszycie.file.slots) !== JSON.stringify(magnesy.file.slots)) {
-        addError(magnesy, 'Zmieniono szczeliny. Sprawdź korekcje magnesów.');
-      }
-      if (poszycie.file.layout !== magnesy.file.layout) {
-        magnesy.warning = [magnesy.warning, 'Różne widoki · Poszycie U' + poszycie.file.layout +
-          ', Magnesy U' + magnesy.file.layout + '. Eksport obejmuje wszystkie ułożenia.'].filter(Boolean).join(' ');
-      }
-    }
-    const names = new Map();
-    for (const item of results) {
-      if (!item.name) continue;
-      const name = item.name.normalize().toLowerCase();
-      if (!names.has(name)) names.set(name, []);
-      names.get(name).push(item);
-    }
-    for (const group of names.values()) {
-      if (group.length > 1) for (const item of group) {
-        addError(item, 'Powtórzona nazwa CSV. Zmień nazwę jednego z plików.');
-      }
-    }
+    validate(keys, results);
     $('packageCompare').hidden = !previous;
     $('packageCompare').textContent = previous ? 'Porównanie CSV z ostatnim ZIP w tej sesji · ' + previous.name : '';
     $('packageRows').replaceChildren();

@@ -1000,3 +1000,16 @@ main .layout > aside :is(input, select), main .clamp-sidebar input { font-varian
   main:is(.wj-weld, .wj-recipe) .layout-history button { padding-inline: 6px; }
   main:is(.wj-weld, .wj-recipe) .correction-buttons button { min-width: 42px; }
 }
+
+main .issue-focus, main input.issue-focus:focus {
+  outline: 3px solid #b65c12;
+  outline-offset: 2px;
+}
+main.wj-recipe .clamp-card [data-inherited=true] {
+  border-style: dashed;
+  border-color: #547599;
+  color: #234f7b;
+}
+main.wj-recipe .clamp-card:has([aria-invalid=true]) {
+  box-shadow: inset 3px 0 #b83222;
+}

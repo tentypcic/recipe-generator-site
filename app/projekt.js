@@ -61,14 +61,30 @@ $('file').onchange = () => perform(async () => {
   const file = $('file').files[0];
   $('file').value = '';
   if (!file) return;
-  const p = JSON.parse(await file.text());
+  let p;
+  try {
+    p = JSON.parse(await file.text());
+  } catch {
+    throw Error('Nie można odczytać „' + file.name + '”. Sprawdź format JSON.');
+  }
   if (p?.format !== 'WJATECH' || p.version !== 1 || typeof p.train !== 'string' || typeof p.skin !== 'string' || !Object.keys(pages).every(k => p.tabs?.[k]?.naming && p.tabs[k].content)) throw Error('Wybierz główny projekt JSON zapisany z górnego paska.');
-  if (!confirm('Zastąpić bieżący projekt danymi z ' + file.name + '?')) return;
+
   const next = {};
   try {
     for (const k of Object.keys(pages)) {
       next[k] = create(k);
       await exchange(next[k], 'restore', p.tabs[k], p.train, p.skin);
+    }
+    const describe = async frame => frame ? await exchange(frame, 'summary') || 'brak danych' : 'brak danych';
+    const rows = await Promise.all(Object.keys(pages).map(async k =>
+      pages[k] + ': ' + await describe(frames[k]) + ' → ' + await describe(next[k])));
+    const label = (train, skin) => [train, skin].filter(Boolean).join(' / ') || 'bez oznaczenia';
+    const question = ['Wczytać „' + file.name + '”?', '', 'Bieżący projekt → nowy projekt',
+      label($('train').value, $('skin').value) + ' → ' + label(p.train, p.skin),
+      ...rows, '', 'Zastąpisz bieżące dane i wyczyścisz historię cofania.'].join('\n');
+    if (!confirm(question)) {
+      Object.values(next).forEach(f => f.remove());
+      return;
     }
   } catch (e) {
     Object.values(next).forEach(f => f.remove());

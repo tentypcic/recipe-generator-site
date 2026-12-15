@@ -28,6 +28,7 @@ $('fullDXF').onchange = async e => {
     table();
     fit();
     readyDXF();
+    acceptImport(e.target, f, 'pinCSV');
     $('matchStatus').textContent = 'Pełna pula: ' + pins.length + ' pinów.';
   } catch (err) {
     fileFailure($('error'), f, err);
@@ -40,12 +41,11 @@ $('selectedDXF').onchange = async e => {
   if (!f) return;
   try {
     selectedDXFPoints = readCircles(await f.text());
+    acceptImport(e.target, f);
     $('error').textContent = '';
     $('matchStatus').textContent = 'Wybór DXF: ' + selectedDXFPoints.length + ' pinów. Kliknij „Zastosuj wybór z DXF”.';
     readyDXF();
   } catch (err) {
-    selectedDXFPoints = [];
-    readyDXF();
     fileFailure($('error'), f, err);
   }
   e.target.value = '';
@@ -81,6 +81,7 @@ $('pinCSV').onchange = async e => {
     generatorNaming.imported(file.name.replace(/\.csv$/i, ''));
     $('all').disabled = $('none').disabled = false;
     $('error').textContent = '';
+    acceptImport(e.target, file, 'fullDXF', 'selectedDXF');
     $('matchStatus').textContent = 'Wczytano współrzędne i wybór pinów z CSV.';
     baseUI();
     table();

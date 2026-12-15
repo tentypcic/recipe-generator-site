@@ -29,6 +29,7 @@ $('importCSV').onchange = async e => {
       defaultOrigin: [parseNumber($('startX').value), parseNumber($('startY').value)]
     };
     fixtureLoaded(file.name);
+    acceptImport(e.target, file, 'importDXF');
     $('dxfOptions').hidden = true;
   } catch (err) {
     if (seq !== importSequence) return;
@@ -88,6 +89,7 @@ $('importDXF').onchange = async e => {
     dxfGridFromGeometry(result, tolerance, bazaDXF.find(text));
     dxfState.defaultOrigin = [Number($('startX').value), Number($('startY').value)];
     fixtureLoaded(file.name);
+    acceptImport(e.target, file, 'importCSV');
     generatorNaming.imported(file.name.replace(/\.dxf$/i, '.csv'));
   } catch (err) {
     if (seq !== importSequence) return;

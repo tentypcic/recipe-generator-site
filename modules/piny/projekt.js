@@ -39,7 +39,7 @@ connectProject({
   exportFile() {
     if (!pins.length) throw Error('Wczytaj pulę pinów z DXF lub CSV.');
     if (!validBase()) throw Error('Sprawdź współrzędne bazy.');
-    return {text: csv(outputPins()), warning: pins.some(p => p.on) ? '' : 'Brak aktywnych pinów.'};
+    return {text: csv(outputPins()), active: activePinsForPreview().pins, warning: pins.some(p => p.on) ? '' : 'Brak aktywnych pinów.'};
   },
   summary: () => pins.length ? 'Aktywne ' + pins.filter(p => p.on).length + ' z ' + pins.length : '',
   collect,

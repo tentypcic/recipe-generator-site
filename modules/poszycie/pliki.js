@@ -26,6 +26,7 @@ $('importCsv').onchange = async e => {
     layouts.forEach(reconcileElements);
     activate(layouts[active].points.length ? active : layouts.findIndex(l => l.points.length));
     update();
+    acceptImport(field, file);
     status('Wczytano ' + file.name + '. Wybrane ułożenie: ' + (active + 1) + '.');
   } catch (error) {
     fileFailure($('fileError'), field.files[0], error);
@@ -98,6 +99,7 @@ $('dxf').onchange = async e => {
       : {point:data.bounds.slice(2), x:0, y:0, scale:1};
     setDrawing(data);
     restoreDefaultBase();
+    acceptImport(e.target, file, 'importCsv');
     status('Wczytano ' + D.name + ': ' + D.paths.length + ' elementów. Kliknij dowolną linię lub łuk.' + (D.warnings?.length ? ' ' + D.warnings.join('; ') + '.' : ''));
   } catch (err) {
     fileFailure($('fileError'), e.target.files[0], err);
