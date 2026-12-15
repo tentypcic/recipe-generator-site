@@ -111,6 +111,7 @@
         const json = projectFile(train, skin, tabs);
         const files = results.map(r => ({name: r.name, text: r.file.text}));
         downloadFile(archiveName, projectZip([json, ...files]));
+        notify('Przygotowano ' + archiveName);
         previous = {name: archiveName, files: Object.fromEntries(keys.map((key, i) => [key, files[i]]))};
         dialog.close();
       } catch (e) {

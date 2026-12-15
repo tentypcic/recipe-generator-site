@@ -1,28 +1,27 @@
-function configFromAxes(x, y) {
-  const gaps = v => v.slice(1).map((n, i) => Number((n - v[i]).toFixed(6)));
-  return {
-    columns: x.length,
-    rows: y.length,
-    base: 1,
-    startX: x[0],
-    startY: y[0],
-    stepX: gaps(x)[0] ?? 10,
-    stepY: gaps(y)[0] ?? 10,
-    gapsX: gaps(x),
-    gapsY: gaps(y)
-  };
+const recipeHeader = 'NrUlozenia;Strona;NrBelki;PozycjaBelki;PozycjaMagnes1;PozycjaMagnes2;PozycjaMagnes3;PozycjaMagnes4;AktywnyMagnes1;AktywnyMagnes2;AktywnyMagnes3;AktywnyMagnes4';
+const legacyRecipeHeader = 'NrUlozenia;Strona;NrBelki;PozycjaBelki;Magnes1;Magnes2;Magnes3;Magnes4';
+const csvReal = n => String(Number(Number(n).toFixed(6))).replace('.', ',');
+const exportRecipeHeader = 'NrUlozenia;Strona;NrBelki;PozycjaBelki;Magnes1;Magnes2;Magnes3;Magnes4;Blaszka1;Blaszka2;Blaszka3;Blaszka4;Aktywny1;Aktywny2;Aktywny3;Aktywny4;NrSzczeliny;WartoscSzczeliny;PozycjaSzczeliny;NrBelkiNieruchomej;NrBelkiPrzesuwnej';
+const magnetsCsvHeader = 'NrUlozenia;Strona;NrBelki;PozycjaBelki;Magnes1;Magnes2;Magnes3;Magnes4;Blaszka1;Blaszka2;Blaszka3;Blaszka4;AktwynyKorekcja1;AktwynyKorekcja2;AktwynyKorekcja3;AktwynyKorekcja4;NrSzczeliny;WartoscSzczeliny;PozycjaPunktuSzczeliny;NrBelkiNieruchomej;NrBelkiPrzesuwnej;PozycjaSzczeliny';
+
+function lines(text) {
+  return text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).filter(x => x.trim()).map(x => x.split(';').map(v => v.trim()));
 }
+
+// Keep the CSV rounding of each increment, including on non-uniform axes.
+function magnetAxis(values) {
+  const axis = [values[0]];
+  for (let i = 1; i < values.length; i++) {
+    const delta = Number((values[i] - values[i - 1]).toFixed(6));
+    axis.push(Number((axis.at(-1) + delta).toFixed(6)));
+  }
+  return axis;
+}
+
 function parseGrid(text) {
-  const p = parseNewCSV(text),
-    cfg = p.config;
-  const axis = (start, gaps) => {
-    const out = [start];
-    for (const d of gaps) out.push(Number((out.at(-1) + d).toFixed(6)));
-    return out;
-  };
-  const x = axis(cfg.startX, cfg.gapsX),
-    y = axis(cfg.startY, cfg.gapsY),
-    map = new Map();
+  const p = parseGridCSV(text);
+  const x = magnetAxis(p.x), y = magnetAxis(p.y);
+  const map = new Map();
   for (let c = 0; c < x.length; c++) for (let r = 0; r < y.length; r++) map.set(key(c + 1, r + 1), [x[c], y[r]]);
   return {
     map,
@@ -67,7 +66,7 @@ function parseRecipeBase(text) {
   if (!current && !oldCurrent && !oldModern && !legacy && !basic) throw Error('Nieprawidłowy nagłówek pliku „Magnesy CSV”.');
   if (!rows.length) throw Error('Pusta recepta.');
   const fields = current ? 21 : oldCurrent ? 17 : oldModern ? 11 : legacy ? 10 : 8,
-    data = empty(),
+    data = emptyRecipe(),
     seen = new Set();
   for (const row of rows) {
     if (row.length !== fields) throw Error('Recepta wymaga ' + fields + ' pól.');
@@ -161,7 +160,7 @@ function parseRecipeInput(text) {
   const extended = tools || header?.join(';') === magnetsCsvHeader + clampColumns;
   if (!extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22, 25 lub 34 kolumn.');
   if (rows.length !== 200) throw Error('Recepta musi zawierać 200 rekordów (10 ułożeń × 2 strony × 10 belek).');
-  const data = empty(),
+  const data = emptyRecipe(),
     seen = new Set();
   for (const row of rows) {
     if (row.length !== (tools ? 34 : extended ? 25 : 22)) throw Error('Liczba pól nie odpowiada nagłówkowi Magnesy CSV.');

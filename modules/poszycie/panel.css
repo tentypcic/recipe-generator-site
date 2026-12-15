@@ -238,11 +238,6 @@ main.weld-editor .weld-target {
   align-items:center;
 }
 
-.weld-target label.weld-display {
-  width:auto;
-  margin-left:auto;
-}
-
 #wElementList {
   display:none;
 }
@@ -315,16 +310,6 @@ main {
   color:#154b78;
 }
 
-.weld-target .weld-display {
-  display:flex;
-  align-items:center;
-  gap:5px;
-}
-
-.weld-display input {
-  width:auto;
-}
-
 .weld-editor .seam-picker {
   display: flex;
   align-items: center;
@@ -336,8 +321,7 @@ main {
 
 main.wj-weld #elementCenter:empty { display: none; }
 
-main.wj-weld:not(.robot-sheet) .slot-picker,
-main.wj-weld .tack-picker:not([hidden]) {
+main.wj-weld:not(.robot-sheet) .slot-picker {
   display: flex;
   align-items: center;
 }

@@ -1,3 +1,43 @@
+let slotEdit = null;
+
+function slotsForLayout(u, lay = recipes[u]) {
+  const live = outline.correctionSlots?.[u];
+  const byNumber = new Map((live ?? []).map(s => [s.number, s.x]));
+  if (!live) for (const side of ['A', 'B']) for (const [n, p] of Object.entries(lay.slotPoints[side])) {
+    if (Number.isFinite(p.x)) byNumber.set(Number(n), p.x);
+  }
+  const slots = [];
+  for (const [number, x] of byNumber) {
+    let after = -1;
+    for (let c = 1; c < maxC; c++) {
+      const a = points.get(key(c, 1))?.[0],
+        b = points.get(key(c + 1, 1))?.[0];
+      if (x === a || x > Math.min(a, b) && x < Math.max(a, b)) {
+        after = c;
+        break;
+      }
+    }
+    slots.push({
+      number,
+      x,
+      after
+    });
+  }
+  return slots;
+}
+function recipeSlotX(u, side, n, lay) {
+  const live = outline.correctionSlots?.[u];
+  if (live) return live.find(s => s.number === Number(n))?.x;
+  return lay.slotPoints[side][n]?.x;
+}
+
+// A live sheet is authoritative. Standalone CSV recipes retain their saved slots.
+function correctionEntries(lay, u, side) {
+  const live = outline.correctionSlots?.[u];
+  return Object.entries(lay.slotPoints[side]).filter(([n]) =>
+    !live || live.some(slot => slot.number === Number(n)));
+}
+
 function suggestSlotBeams(beams, after) {
   let fixed = '',
     moving = '';

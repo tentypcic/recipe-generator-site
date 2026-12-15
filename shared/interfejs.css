@@ -18,61 +18,6 @@ body {
   font:14px/1.45 var(--wj-font);
 }
 
-header.wj-header {
-  box-sizing:border-box;
-  height:auto;
-  min-height:76px;
-  padding:10px clamp(14px,2vw,32px);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  background:var(--wj-navy);
-  border:0;
-  border-bottom:3px solid #356eaa;
-  color:white;
-}
-
-.wj-heading {
-  display:flex;
-  align-items:center;
-  gap:14px;
-  min-width:0;
-}
-
-.wj-heading img {
-  height:54px;
-  width:43px;
-  flex:none;
-  object-fit:contain;
-}
-
-header.wj-header h1 {
-  font:650 clamp(19px,1.65vw,25px)/1.18 var(--wj-font);
-  letter-spacing:-.025em;
-  margin:0;
-  color:#fff;
-}
-
-.wj-heading .wj-sub {
-  display:block;
-  margin:4px 0 0;
-  color:#c6d5e4;
-  font-size:13px;
-  line-height:1.35;
-}
-
-header.wj-header .wj-credit {
-  font:13px/1.4 var(--wj-font);
-  color:#c6d5e4;
-  margin:0;
-}
-
-.wj-credit strong {
-  color:white;
-  font-weight:650;
-}
-
 :root {
   --wj-gutter:clamp(10px,1vw,20px);
 }
@@ -140,7 +85,7 @@ main button:disabled {
   cursor:default;
 }
 
-main :is(.bar,.toolbar,.base-line,.file-field) label,.wj-field {
+main :is(.bar,.toolbar) label {
   font-size:13px;
   color:var(--wj-muted);
 }
@@ -257,7 +202,7 @@ main input[type=file]::file-selector-button {
   border-radius:5px;
 }
 
-.wj-matrix .import-box,.wj-matrix .source-switch {
+.wj-matrix .import-box {
   background:#f5f8fc;
   border-color:var(--wj-line);
   border-radius:6px;
@@ -276,84 +221,11 @@ main input[type=file]::file-selector-button {
 }
 
 @media(max-width:700px) {
-  header.wj-header {
-    flex-wrap:wrap;
-    gap:4px;
-  }
-  .wj-heading img {
-    height:44px;
-    width:35px;
-  }
-  .wj-heading {
-    gap:10px;
-  }
-  header.wj-header .wj-credit {
-    font-size:12px;
-    padding-left:45px;
-  }
   .wj-top .total {
     display:flex;
   }
   .wj-pins .bar {
     align-items:center;
-  }
-}
-
-.wj-nav {
-  background:#fff;
-  border-bottom:1px solid var(--wj-line);
-  font:600 14px/1.3 var(--wj-font);
-}
-
-.wj-nav-inner {
-  box-sizing:border-box;
-  width:100%;
-  max-width:none;
-  margin:0;
-  padding:0 var(--wj-gutter);
-  display:flex;
-  align-items:stretch;
-  gap:4px;
-  flex-wrap:wrap;
-}
-
-.wj-nav :is(a,span) {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  box-sizing:border-box;
-  min-height:42px;
-  padding:8px 14px;
-  color:#385168;
-  border-bottom:3px solid transparent;
-  text-decoration:none;
-}
-
-.wj-nav a:hover {
-  background:#f1f6fb;
-  color:var(--wj-blue);
-}
-
-.wj-nav a:focus-visible {
-  outline:2px solid #175b9e;
-  outline-offset:-4px;
-}
-
-.wj-nav [aria-current="page"] {
-  color:#134e88;
-  border-bottom-color:var(--wj-blue);
-  background:#eaf2fa;
-}
-
-@media(max-width:540px) {
-  .wj-nav-inner {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:0;
-  }
-  .wj-nav :is(a,span) {
-    min-height:40px;
-    padding:6px 4px;
   }
 }
 
@@ -517,22 +389,6 @@ main :is(label,button,input,select,table) {
   }
 }
 
-html.wj-frame-open {
-  overflow:hidden;
-}
-
-iframe.wj-generator-frame {
-  position:fixed;
-  inset:0;
-  z-index:2147483647;
-  width:100%;
-  height:100%;
-  margin:0;
-  padding:0;
-  border:0;
-  background:var(--wj-bg,#f0f4f8);
-}
-
 .wj-swatches {
   display:flex;
   flex-wrap:wrap;
@@ -554,12 +410,6 @@ iframe.wj-generator-frame {
   width:10px;
   height:10px;
   border-radius:2px;
-}
-
-.wj-mouse {
-  color:var(--wj-muted);
-  font:13px/1.45 var(--wj-font);
-  margin:6px 0 8px;
 }
 
 /* Powtarzalne elementy wszystkich czterech generatorów. */
@@ -615,7 +465,7 @@ main .files .file-count :is(span, strong) {
   font: inherit;
 }
 
-main :is(.bar.files, .base-line, .zone-header, .toolbar) button:not(.primary):not(:disabled):hover,
+main :is(.bar.files, .zone-header, .toolbar) button:not(.primary):not(:disabled):hover,
 main .editor-tabs button:not(.primary):hover,
 main #layoutButtons button:not(.primary,.has-data,.filled):hover {
   background: #eef5fc;
@@ -665,13 +515,6 @@ main .layout aside > :is(section, details.panel) {
 
 main .layout aside .panel:has(#layoutButtons) h2 {
   margin: 0 0 8px;
-}
-
-main .layout aside .section-label {
-  display: block;
-  margin: 0;
-  color: var(--wj-muted);
-  font: 400 13px/18px var(--wj-font);
 }
 
 main .layout #layoutButtons {
@@ -796,7 +639,7 @@ main[class^="wj-"] .panel.layout-picker {
   box-shadow: none;
   overflow: visible;
 }
-main[class^="wj-"] .layout-picker > :is(.layout-choice, .element-choice, .seam-picker, .slot-picker, .tack-picker) {
+main[class^="wj-"] .layout-picker > :is(.layout-choice, .element-choice, .seam-picker, .slot-picker) {
   min-height: 50px;
   align-items: center;
   box-sizing: border-box;
@@ -1038,7 +881,7 @@ main.wj-recipe :is(#clickStatus:empty, #status[hidden]) { display: none; }
 @media (min-width:980px) and (max-height:780px) {
   main[class^="wj-"] > .bar.files { padding-block:5px; }
   main[class^="wj-"] .editor-tabs button { min-height:34px; height:36px; padding-block:4px; }
-  main[class^="wj-"] .layout-picker > :is(.layout-choice,.element-choice,.seam-picker,.slot-picker,.tack-picker) {
+  main[class^="wj-"] .layout-picker > :is(.layout-choice,.element-choice,.seam-picker,.slot-picker) {
     padding-block:3px; min-height:42px;
   }
   main .drawing, main .matrix-panel, main .wj-frame { padding-block:8px; }
@@ -1058,7 +901,7 @@ main .preview-tools button[aria-pressed="true"] {
 main .preview-tools :is([data-factor], #pinZoomIn, #pinZoomOut, #zoomIn, #zoomOut, #compareZoomIn, #compareZoomOut) {
   min-width:32px; font-size:16px; line-height:1;
 }
-main :is(.preview-head,.wj-frame,.base-line,.mode-tools,.drawing) button:disabled {
+main :is(.preview-head,.wj-frame,.mode-tools,.drawing) button:disabled {
   opacity:1; color:#65778a; background:#f2f5f8; border-color:#dbe3eb;
 }
 main :is(.drawing-options,.pin-display-options,#compareLayers) label:has(input[type="checkbox"]) {

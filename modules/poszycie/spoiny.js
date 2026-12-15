@@ -239,7 +239,7 @@ function renderWeldGroups() {
     button.onclick = () => {
       try {
         const program = elementLS(element, seams, reference);
-        download(program.name + '.LS', program.text, 'text/plain');
+        downloadFile(program.name + '.LS', program.text, 'text/plain');
         feedback.textContent = 'Przygotowano ' + program.name + '.LS';
       } catch (e) {
         feedback.textContent = e.message;

@@ -43,14 +43,6 @@ function raw() {
   for (const a of ['X', 'Y']) if ($('mode' + a).value === 'custom') out['gaps' + a] = gapValues[a].slice(0, Math.max(0, Number($(a === 'X' ? 'columns' : 'rows').value) - 1));
   return out;
 }
-function axisCheck(values, label) {
-  let sign = 0;
-  for (let i = 1; i < values.length; i++) {
-    const delta = values[i] - values[i - 1];
-    if (!delta || sign && Math.sign(delta) !== sign) throw new Error(`Odstępy ${label} muszą być niezerowe i mieć jednakowy znak.`);
-    sign = Math.sign(delta);
-  }
-}
 function buildRecords() {
   const out = xs.map((x, i) => ['KOLUMNA', i + 1, x, '']);
   ys.forEach((y, i) => out.push(['WIERSZ', i + 1, '', y]));

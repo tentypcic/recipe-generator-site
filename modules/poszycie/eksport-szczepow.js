@@ -171,7 +171,7 @@ $('tackLS').onclick = () => {
           return {...contacts.find(c=>c.index===Number(row.dataset.point)),r};
         });
         const program=buildFanucProgram({...settings,tackPlan:{contacts:ordered,entry:pose('tackEntry'),exit:pose('tackExit')}});
-        download(program.name+'.LS',program.text,'text/plain'); dialog.close();
+        downloadFile(program.name+'.LS',program.text,'text/plain'); dialog.close();
       } catch(error){feedback.textContent=error.message;}
     };
     dialog.showModal();

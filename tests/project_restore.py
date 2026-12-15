@@ -75,6 +75,13 @@ def exercise(page):
     grid.click('[popovertarget="fixtureHelp"]')
     expect(grid.locator("#fixtureHelp")).to_be_visible()
     grid.click("#fixtureHelp button")
+    # Both modules must reconstruct the same descending X and ascending Y axes.
+    fixture_csv = ("Typ;Numer;X;Y\nKOLUMNA;1;500;\nKOLUMNA;2;272,5;\n"
+                   "KOLUMNA;3;0;\nWIERSZ;1;;0\nWIERSZ;2;;161,5\nWYKLUCZENIE;1;3;2")
+    assert grid.evaluate("""text => {
+        const {x,y} = parseGridCSV(text);
+        return generate(configFromAxes(x,y)).map(row => row.slice(2));
+    }""", fixture_csv) == [[500,0], [500,161.5], [272.5,0], [272.5,161.5], [0,0], [0,161.5]]
     grid.click("#editGrid")
     expect(grid.locator("#columns")).to_be_focused()
     grid.fill("#columns", "24")
@@ -201,6 +208,10 @@ def exercise(page):
         assert boxes[0][1:] == [50, "1px", "5px"]
     page.set_viewport_size({"width": 1280, "height": 720})
     magnets = tab("magnesy")
+    assert magnets.evaluate("""text => {
+        const {map, excluded} = parseGrid(text);
+        return [map.get(key(2,2)), map.get(key(3,1)), excluded.has(key(3,2))];
+    }""", fixture_csv) == [[272.5,161.5], [0,0], True]
     magnets.locator("#grid button[data-magnet-point]").first.click()
     expect(magnets.locator("#export")).to_be_enabled()
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 22

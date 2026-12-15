@@ -161,15 +161,6 @@ main {
   align-items:center;
 }
 
-.legend .legend-title {
-  flex-basis:100%;
-  display:block;
-  color:#172b41;
-  border-bottom:1px solid #ccd7e2;
-  padding-bottom:5px;
-  font-size:13px;
-}
-
 .legend[data-mode="plates"] .key-excluded::before {
   background:#eceff2;
   opacity:.8;
@@ -197,15 +188,6 @@ main {
   border-color:#9671c2;
   color:#593284;
   border-radius:4px;
-}
-
-.legend .collision-note {
-  flex-basis:100%;
-}
-
-.legend .collision-note::before {
-  content:none;
-  display:none;
 }
 
 .layout {

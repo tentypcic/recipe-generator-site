@@ -9,17 +9,6 @@ body {
   font:15px system-ui;
 }
 
-header {
-  background:#193550;
-  color:white;
-  padding:22px 28px;
-}
-
-h1 {
-  font-size:24px;
-  margin:0 0 5px;
-}
-
 main {
   padding:20px;
   max-width:1600px;

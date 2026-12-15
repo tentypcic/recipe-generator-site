@@ -1,4 +1,21 @@
-function parseNewCSV(text) {
+function parseNumber(value) {
+  const text = String(value).trim().replace(',', '.');
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) throw new Error('Wpisz poprawną liczbę.');
+  const n = Number(text);
+  if (!Number.isFinite(n) || Math.abs(n) > 1e9) throw new Error('Wartość musi mieścić się w zakresie od −1 000 000 000 do 1 000 000 000.');
+  return n;
+}
+
+function axisCheck(values, label) {
+  let sign = 0;
+  for (let i = 1; i < values.length; i++) {
+    const delta = values[i] - values[i - 1];
+    if (!delta || sign && Math.sign(delta) !== sign) throw new Error(`Odstępy ${label} muszą być niezerowe i mieć jednakowy znak.`);
+    sign = Math.sign(delta);
+  }
+}
+
+function parseGridCSV(text) {
   if (text.length > 1000000) throw new Error('Maksymalny rozmiar pliku: 1 MB.');
   const lines = text.replace(/^\uFEFF/, '').trim().split(/\r\n|\n|\r/);
   const header = lines.shift().trim().toLowerCase();
@@ -50,7 +67,7 @@ function parseNewCSV(text) {
     exc.push(k);
   }
   return {
-    config: configFromAxes(x, y),
+    x, y,
     excluded: exc,
     decimal,
     count

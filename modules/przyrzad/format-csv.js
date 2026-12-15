@@ -4,8 +4,8 @@ function exportCSV() {
   return 'Typ;Numer;X;Y\r\n' + records.map(row => row.map(v => typeof v === 'number' ? format(v, d) : v).join(';')).join('\r\n') + '\r\n';
 }
 function loadCSV(text, name) {
-  const result = parseNewCSV(text);
-  const p = result.config;
+  const result = parseGridCSV(text);
+  const p = configFromAxes(result.x, result.y);
   p.base = 1;
   p.includeAxes = false;
   const test = generate(p);

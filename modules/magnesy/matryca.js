@@ -1,3 +1,8 @@
+const MIN_BEAM_DISTANCE = 227.5,
+  MIN_MAGNET_DISTANCE = 161.5;
+
+const beamCompare = (a, b) => (a.c === 0 ? Infinity : a.c) - (b.c === 0 ? Infinity : b.c);
+
 function validPoint(c, r) {
   return points.has(key(c, r));
 }
@@ -100,12 +105,6 @@ function normalizeRecipeMagnets(data) {
 }
 function normalizeBeams(beams) {
   beams.sort(beamCompare);
-}
-function normalizeSelected() {
-  const b = current(),
-    beams = recipes[+$('layout').value][$('side').value];
-  normalizeBeams(beams);
-  $('beam').value = beams.indexOf(b);
 }
 function beamsOrdered(beams) {
   const sorted = beams.slice().sort(beamCompare);

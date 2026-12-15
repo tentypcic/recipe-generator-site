@@ -1,3 +1,7 @@
+// Edges are indexed in thousandths of a millimetre so shared CAD vertices have stable keys.
+const DXF_SCALE = 1000;
+const DXF_TOL = 10; // 0.01 mm for matching centres to axes and for joins in range outlines.
+
 function parseDXFEntities(text) {
   const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
   const entities = [];
@@ -305,7 +309,7 @@ function makeDxfRecipe(drawing, geometry, split) {
       ranges,
       grid
     } = drawing,
-    data = empty(),
+    data = emptyRecipe(),
     assigned = new Set();
   const layouts = ranges.length ? ranges : [{
     first: 1,
@@ -398,7 +402,7 @@ function importMagnetDXF(text, name) {
     view = null;
     $('zoneFeedback').hidden = true;
   }
-  if (resetRecipe) recipes = result ? result.data : empty();
+  if (resetRecipe) recipes = result ? result.data : emptyRecipe();
   $('layout').value = 0;
   $('side').value = 'A';
   $('beam').value = 0;

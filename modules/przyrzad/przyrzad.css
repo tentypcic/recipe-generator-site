@@ -13,47 +13,6 @@ body {
   margin:0;
 }
 
-header {
-  height:88px;
-  padding:0 24px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background:#112135;
-  color:#fff;
-  border-bottom:3px solid #5ee4b0;
-}
-
-.brand {
-  display:flex;
-  gap:14px;
-  align-items:center;
-  font-weight:600;
-  font-size:18px;
-}
-
-.mark {
-  font-family:monospace;
-  font-size:22px;
-  border:1px solid #5ee4b0;
-  color:#5ee4b0;
-  border-radius:8px;
-  padding:9px;
-}
-
-.brand small {
-  display:block;
-  font-size:11px;
-  letter-spacing:2px;
-  color:#afbdce;
-  margin-top:5px;
-}
-
-.header-note {
-  font-size:14px;
-  color:#c4ceda;
-}
-
 main {
   width:100%;
   max-width:none;
@@ -66,20 +25,6 @@ main {
   justify-content:space-between;
   align-items:center;
   margin-bottom:30px;
-}
-
-.eyebrow {
-  font-size:12px;
-  letter-spacing:1.5px;
-  color:#47716a;
-  font-weight:700;
-  margin:0 0 10px;
-}
-
-h1 {
-  font-size:32px;
-  letter-spacing:-1px;
-  margin:0 0 10px;
 }
 
 p {
@@ -266,13 +211,6 @@ button:disabled {
   font-size:22px;
 }
 
-.export-note {
-  font-size:12px;
-  text-align:center;
-  color:#657589;
-  margin-bottom:0;
-}
-
 .feedback {
   font-size:13px;
   color:#12664b;
@@ -301,7 +239,7 @@ button:disabled {
   max-width:100%;
 }
 
-.plot,.table-scroll {
+.plot {
   min-width:0;
 }
 
@@ -362,11 +300,6 @@ button:disabled {
   margin-left:auto;
 }
 
-.table-scroll {
-  max-height:330px;
-  overflow:auto;
-}
-
 table {
   border-collapse:collapse;
   width:100%;
@@ -406,53 +339,6 @@ tbody tr:hover {
   background:#eff9f4;
 }
 
-.muted {
-  color:#708098;
-  font-size:13px;
-}
-
-.table-footer {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:13px 20px;
-  color:#6d7c8f;
-  font-size:12px;
-  gap:10px;
-}
-
-.table-footer>div {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  white-space:nowrap;
-}
-
-.table-footer button {
-  width:32px;
-  height:32px;
-  background:#edf2f7;
-  color:#253e58;
-}
-
-.formula {
-  font:12px/1.8 ui-monospace,monospace;
-  color:#6a7c90;
-  margin:0 4px;
-}
-
-footer {
-  max-width:none;
-  margin:0 24px;
-  padding:20px 0 30px;
-  border-top:1px solid #dce3ec;
-  color:#6d7c8f;
-  font:12px ui-monospace,monospace;
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-}
-
 @media(max-width:850px) {
   .workspace {
     grid-template-columns:1fr;
@@ -471,22 +357,9 @@ footer {
   .coordinates>div:last-child {
     margin-left:0;
   }
-  footer {
-    margin:0 24px;
-  }
-  .intro h1 {
-    font-size:28px;
-  }
 }
 
 @media(max-width:520px) {
-  header {
-    height:76px;
-    padding:0 18px;
-  }
-  .header-note {
-    display:none;
-  }
   main {
     padding:25px 16px;
   }
@@ -502,12 +375,6 @@ footer {
   }
   .total strong {
     font-size:30px;
-  }
-  .eyebrow {
-    font-size:10px;
-  }
-  .brand {
-    font-size:16px;
   }
   form {
     display:block;
@@ -527,15 +394,6 @@ footer {
   }
   th,td {
     padding:10px 16px;
-  }
-  .table-footer {
-    flex-wrap:wrap;
-  }
-  .formula {
-    font-size:11px;
-  }
-  footer {
-    flex-wrap:wrap;
   }
   .total span {
     font-size:12px;
@@ -602,10 +460,6 @@ footer {
   font-size:13px;
 }
 
-.excluded-record,.excluded-record:nth-child(even) {
-  background:#fff3ef;
-}
-
 td input[type=checkbox] {
   width:19px;
   height:19px;
@@ -650,31 +504,6 @@ th:last-child,td:last-child {
 
 #plot text {
   font-family:ui-monospace,monospace;
-}
-
-.options .axis-option {
-  justify-content:flex-start;
-  align-items:center;
-  gap:10px;
-  line-height:1.5;
-}
-
-.axis-option input {
-  width:18px;
-  height:18px;
-  flex-shrink:0;
-  accent-color:#12664b;
-}
-
-.axis-help {
-  font-size:12px;
-  color:#64748b;
-  line-height:1.5;
-}
-
-.axis-record {
-  color:#3c6281;
-  background:#edf5fa!important;
 }
 
 .import-box {
@@ -735,21 +564,6 @@ th:last-child,td:last-child {
   font-size:13px;
 }
 
-.dxf-box .dxf-options {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 8rem;
-  gap:10px;
-  margin-top:12px;
-}
-
-.dxf-box .dxf-actions {
-  display:flex;
-  gap:8px;
-  align-items:center;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-
 .dxf-box button {
   padding:9px 12px;
   background:#5f3c9a;
@@ -770,63 +584,6 @@ th:last-child,td:last-child {
   color:#a32b22;
 }
 
-.dxf-preview {
-  max-height:180px;
-  overflow:auto;
-  margin-top:12px;
-  border:1px solid #e2dff0;
-  background:#fff;
-  border-radius:5px;
-}
-
-.dxf-preview table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:11px;
-}
-
-.dxf-preview th,.dxf-preview td {
-  text-align:right;
-  padding:5px 8px;
-  border-bottom:1px solid #eee;
-}
-
-.dxf-preview th:first-child,.dxf-preview td:first-child {
-  text-align:left;
-}
-
-.dxf-preview thead {
-  position:sticky;
-  top:0;
-  background:#f1edfb;
-}
-
-.dxf-preview:empty {
-  display:none;
-}
-
-.source-switch {
-  margin:16px 0;
-  border:1px solid #cbd8e5;
-  background:#f8fbfd;
-  padding:12px;
-  border-radius:7px;
-}
-
-.source-switch label {
-  font-weight:650;
-}
-
-.source-switch select {
-  margin-top:8px;
-}
-
-.source-switch p {
-  font-size:12px;
-  color:#5d746a;
-  margin:8px 0 0;
-}
-
 .dxf-start {
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -836,11 +593,6 @@ th:last-child,td:last-child {
 
 .dxf-start input {
   background:#fff;
-}
-
-.table-scroll th,.table-scroll td {
-  text-align:left;
-  padding:11px 16px;
 }
 
 .plot [role=button] {
@@ -877,14 +629,6 @@ th:last-child,td:last-child {
 :root {
   --space:clamp(.75rem,1.5vw,1.5rem);
   --panel-space:clamp(.875rem,1.4vw,1.5rem);
-}
-
-header {
-  height:auto;
-  min-height:4.5rem;
-  padding:1rem var(--space);
-  gap:1rem;
-  flex-wrap:wrap;
 }
 
 main {
@@ -1014,17 +758,12 @@ input[type=file] {
 }
 
 
-.coordinates strong,.formula,.export-note {
+.coordinates strong {
   overflow-wrap:anywhere;
 }
 
 .coordinates>div:last-child {
   margin-left:0;
-}
-
-footer {
-  margin:0 var(--space);
-  flex-wrap:wrap;
 }
 
 @media(max-width:1000px) {
@@ -1052,14 +791,8 @@ footer {
   form {
     display:block;
   }
-  .header-note {
-    display:none;
-  }
   .total {
     display:none;
-  }
-  .brand {
-    font-size:.95rem;
   }
   .plot {
     height:52dvh;
