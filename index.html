@@ -6,7 +6,7 @@
     <title>Generator Receptur | WJATECH</title>
     <link rel="icon" href="assets/logo.png">
     <link rel="stylesheet" href="app/panel.css?v=okna1">
-    <link rel="stylesheet" href="app/intro.css?v=ux2-6">
+    <link rel="stylesheet" href="app/intro.css?v=mountains1">
     <script defer src="app/nawigacja.js?v=okna1"></script>
     <script defer src="shared/pobieranie.js?v=ux2-6"></script>
     <script defer src="app/potwierdzenie.js?v=okna1"></script>
@@ -18,9 +18,14 @@
   <body>
     <template id="introTemplate">
       <div class="intro">
-        <div class="intro-road" aria-hidden="true"></div>
-        <div class="intro-train" aria-hidden="true">
-          <img src="assets/train-impuls.webp" alt="">
+        <div class="intro-scene" aria-hidden="true">
+          <canvas class="intro-sky"></canvas>
+          <canvas class="intro-ridge"></canvas>
+          <canvas class="intro-foothills"></canvas>
+          <div class="intro-track"></div>
+          <div class="intro-train">
+            <img src="assets/train-impuls.webp" alt="">
+          </div>
         </div>
         <div class="intro-title">
           <img class="intro-logo" src="assets/logo.png" alt="">
@@ -29,7 +34,7 @@
         <button type="button" class="intro-skip">Pomiń intro</button>
       </div>
     </template>
-    <script src="app/intro.js?v=ux2-6"></script>
+    <script src="app/intro.js?v=mountains1"></script>
     <header>
       <a href="#instrukcja" aria-label="Strona główna i instrukcja">
         <img src="assets/logo.png" alt="WJATECH">

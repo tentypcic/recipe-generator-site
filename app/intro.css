@@ -2,7 +2,7 @@
   --start: .25s;
   --drive: 5.8s;
   --arrival: calc(var(--start) + var(--drive));
-  --pace: cubic-bezier(.27,.12,.66,.85);
+  --rail: 66%;
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -18,21 +18,54 @@
   background: radial-gradient(ellipse at 50% 56%, #213d54, #0d1e30 55%, #071320);
 }
 .intro-layer::backdrop { background: transparent; }
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  background: radial-gradient(ellipse at 72% 49%, #ffc98066, transparent 47%),
+    linear-gradient(#061322, #16344f 22%, #527793 44%, #f9b388 var(--rail));
+}
+.intro-scene canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--rail);
+  pointer-events: none;
+}
+.intro-scene .intro-ridge { --pan: 8%; width: 109%; }
+.intro-scene .intro-foothills { --pan: 19%; width: 124%; }
+.intro-track {
+  position: absolute;
+  inset: var(--rail) 0 0;
+  background: linear-gradient(#26394c, #101e2c 32%, #050e19);
+  border-top: 2px solid #b1c8da;
+}
+.intro-track::before {
+  content: "";
+  position: absolute;
+  inset: 3px -80px auto;
+  height: clamp(5px, 1vh, 12px);
+  background: repeating-linear-gradient(105deg, #47576a 0 32px, transparent 33px 80px);
+  border-bottom: 2px solid #0a1623;
+}
 .intro-train {
   position: absolute;
-  top: 52%;
-  left: 0;
-  width: clamp(640px, 85vw, 1500px);
-  transform: translate(100vw, -100%);
-  filter: drop-shadow(0 6px 5px #020913aa);
+  bottom: calc(100% - var(--rail));
+  left: 50%;
+  width: min(91vw, 150vh);
+  transform-origin: left bottom;
 }
-.intro-train img { width: 100%; display: block; }
-.intro-road {
+.intro-train img { width: 100%; display: block; transform: translateY(2.2%); }
+.intro-train::before {
+  content: "";
   position: absolute;
-  inset: 52% 0 auto;
-  height: 1px;
-  opacity: 0;
-  background: linear-gradient(90deg, transparent, #88b8d5, transparent);
+  right: 96.5%;
+  top: 54%;
+  width: 16%;
+  height: 24%;
+  background: radial-gradient(ellipse at right, #fffaddba, transparent 70%);
 }
 .intro-title {
   position: absolute;
@@ -62,15 +95,26 @@
   padding: 9px 14px;
 }
 .intro-skip:focus:not(:focus-visible) { outline: none; }
-.playing .intro-train { animation: intro-drive var(--drive) var(--start) var(--pace) both; }
-.playing .intro-road { animation: intro-road var(--drive) var(--start) both; }
+.playing .intro-scene { animation: intro-landscape var(--drive) var(--start) linear both; }
+.playing .intro-ridge { animation: intro-pan var(--drive) linear both; }
+.playing .intro-foothills { animation: intro-pan var(--drive) linear both; }
+.playing .intro-track::before { animation: intro-sleepers .14s linear infinite; }
+.playing .intro-train { animation: intro-drive var(--drive) var(--start) ease-in-out both; }
 .playing .intro-title { animation: intro-type .42s var(--arrival) ease-out both; }
 .intro-layer.playing { animation: intro-out .38s calc(var(--arrival) + 1.02s) ease-in both; }
 @keyframes intro-drive {
-  from { transform: translate(100vw, -100%); }
-  to { transform: translate(-110%, -100%); }
+  0% { transform: translateX(52vw) scale(2.1); animation-timing-function: ease-out; }
+  24% { transform: translateX(-45%) scale(1.95); }
+  51% { transform: translateX(-50%) scale(1); animation-timing-function: linear; }
+  65% { transform: translateX(-52%) scale(1); animation-timing-function: ease-in; }
+  100% { transform: translateX(calc(-175% - 54vw)) scale(1.75); }
 }
-@keyframes intro-road { 0%, 100% { opacity: 0; } 30%, 75% { opacity: .42; } }
+@keyframes intro-landscape {
+  0%, 100% { opacity: 0; }
+  7%, 93% { opacity: 1; }
+}
+@keyframes intro-pan { from { transform: translateX(calc(-1 * var(--pan))); } to { transform: translateX(0); } }
+@keyframes intro-sleepers { to { transform: translateX(80px); } }
 @keyframes intro-type {
   from { opacity: 0; transform: translateY(calc(-50% + 7px)); }
   to { opacity: 1; transform: translateY(-50%); }
