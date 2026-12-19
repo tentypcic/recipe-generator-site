@@ -4,8 +4,8 @@
 
 :root {
   font:14px system-ui,sans-serif;
-  color:#172b41;
-  background:#eef2f6;
+  color:var(--text, #172b41);
+  background:var(--page, #eef2f6);
   --border:#ccd7e2;
   --blue:#1458a0;
 }
@@ -28,7 +28,7 @@ h2 {
 }
 
 .panel,.bar {
-  background:white;
+  background:var(--surface, white);
   border:1px solid var(--border);
   border-radius:8px;
   padding:12px;
@@ -76,14 +76,14 @@ label {
   display:grid;
   gap:4px;
   font-size:13px;
-  color:#405970;
+  color:var(--muted, #405970);
 }
 
 input,button,select {
   font:inherit;
-  color:#172b41;
-  background:white;
-  border:1px solid #b3c3d3;
+  color:var(--text, #172b41);
+  background:var(--surface, white);
+  border:1px solid var(--line, #b3c3d3);
   border-radius:5px;
   padding:7px 9px;
   min-width:0;
@@ -95,7 +95,7 @@ button {
 }
 
 button:hover {
-  background:#e9f2fc;
+  background:var(--selection, #e9f2fc);
 }
 
 button:disabled {
@@ -120,7 +120,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 }
 
 .note,.legend {
-  color:#50677d;
+  color:var(--muted, #50677d);
   font-size:12px;
   line-height:1.5;
 }
@@ -155,7 +155,7 @@ aside label+label,.settings {
 
 .settings summary {
   cursor:pointer;
-  color:#1458a0;
+  color:var(--accent, #1458a0);
   font-weight:600;
 }
 
@@ -174,7 +174,7 @@ aside label+label,.settings {
 
 .badge {
   font-size:12px;
-  color:#17625b;
+  color:var(--success, #17625b);
   font-weight:600;
 }
 
@@ -185,7 +185,7 @@ aside label+label,.settings {
   overflow:hidden;
   border:1px solid var(--border);
   border-radius:5px;
-  background:#f9fbfd;
+  background:var(--inset-bg, #f9fbfd);
 }
 
 canvas {
@@ -227,7 +227,7 @@ canvas {
 
 #status {
   padding:7px 10px;
-  background:#e7f5f3;
+  background:var(--success-bg, #e7f5f3);
   border-left:3px solid #168077;
   margin-top:8px;
   font-size:13px;
@@ -249,14 +249,14 @@ table {
 td,th {
   padding:7px 8px;
   text-align:left;
-  border-bottom:1px solid #dce4ec;
+  border-bottom:1px solid var(--line, #dce4ec);
   white-space:nowrap;
 }
 
 th {
   position:sticky;
   top:0;
-  background:#edf3f9;
+  background:var(--raised, #edf3f9);
 }
 
 td input,td select,td button {
@@ -303,7 +303,7 @@ td input,td select,td button {
 }
 
 #layoutButtons .filled {
-  background:#e8ddff;
+  background:var(--other-bg, #e8ddff);
   border-color:#987ac1;
 }
 

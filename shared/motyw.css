@@ -1,0 +1,47 @@
+:root { color-scheme: light; }
+
+/* Existing declarations supply the light palette as a fallback. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1722;
+  --surface: #172433;
+  --inset-bg: #111d2a;
+  --raised: #213246;
+  --line: #40546b;
+  --text: #e6eef7;
+  --muted: #b4c6d9;
+  --accent: #8ecaff;
+  --selection: #1d4163;
+  --success: #84e2c3;
+  --success-bg: #153d38;
+  --available: #30455d;
+  --assigned: #205f54;
+  --drawing-line: #d3e2ef;
+  --drawing-grid: #7691aa;
+  --beam-active: #8d9fff;
+  --beam-inactive: #acbed1;
+  --danger: #ffaba4;
+  --danger-bg: #49282d;
+  --warning: #ffd18b;
+  --warning-bg: #49351c;
+  --other: #dbc1ff;
+  --other-bg: #403056;
+  --wj-text: var(--text);
+  --wj-navy: var(--text);
+  --wj-muted: var(--muted);
+  --wj-line: var(--line);
+  --wj-bg: var(--page);
+  --wj-blue: #2169aa;
+  --border: var(--line);
+}
+
+:root[data-theme="dark"] :is(button,input,select,textarea,dialog):not(.intro-layer) {
+  color-scheme: dark;
+}
+:root[data-theme="dark"] dialog:not(.intro-layer) {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] input::placeholder { color: #a4b5c7; }
+:root[data-theme="dark"] :focus-visible { outline-color: #ffca71; }

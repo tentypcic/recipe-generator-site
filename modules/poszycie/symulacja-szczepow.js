@@ -17,6 +17,7 @@
     dx=dy=0;
     paint();
   }
+  window.addEventListener('wj-theme-change', paint);
   function paint() {
     if (!dialog.open || !route?.length) return;
     const w=plot.clientWidth, h=plot.clientHeight, dpr=devicePixelRatio;
@@ -51,7 +52,7 @@
         ctx.beginPath();
         ctx.moveTo(...screen(route[step-1]));
         ctx.lineTo(...screen(route[step]));
-        ctx.strokeStyle='#175b9e';
+        ctx.strokeStyle=document.documentElement.dataset.theme === 'dark' ? '#8ecaff' : '#175b9e';
         ctx.lineWidth=2.5;
         ctx.stroke();
       }

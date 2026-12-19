@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <script src="shared/motyw.js?v=theme1"></script>
+    <link rel="stylesheet" href="shared/motyw.css?v=theme1">
     <title>Generator Receptur | Magnesy</title>
     <link rel="icon" type="image/png" sizes="48x48" href="assets/logo.png">
-    <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=ux2-6">
-    <link rel="stylesheet" href="shared/interfejs.css?v=ux2-9">
+    <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=theme1">
+    <link rel="stylesheet" href="shared/interfejs.css?v=theme1">
     <script defer src="shared/podglad.js?v=ux2-8"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css?v=ux2-9">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=theme1">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -182,7 +184,7 @@
                     <i aria-hidden="true" style="border-radius:50%;background:#1467b2"></i>Aktywny pin</span>
                   <span data-layer="layerCorrections">
                     <i aria-hidden="true" style="background:#9032b4"></i>Odcinek korekcji</span>
-                  <span data-layer="layerClamps"><i aria-hidden="true" style="background:#394cb5"></i>Belka dociskowa</span>
+                  <span data-layer="layerClamps"><i aria-hidden="true" style="background:var(--beam-active, #394cb5)"></i>Belka dociskowa</span>
                 </div>
                 <output id="compareCoordinates" class="preview-position">Wskaż miejsce na rysunku</output>
               </div>
@@ -240,7 +242,7 @@
         <input id="slotFixedBeamInput" type="number" min="1" max="10" step="1" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;font-size:18px">
         <label for="slotMovingBeamInput">Nr belki przesuwnej</label>
         <input id="slotMovingBeamInput" type="number" min="1" max="10" step="1" style="display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;font-size:18px">
-        <p id="slotDialogError" role="alert" style="color:#b42318"></p>
+        <p id="slotDialogError" role="alert" style="color:var(--danger, #b42318)"></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="submit" class="primary">Zapisz</button>
           <button type="button" id="slotDelete" onclick="deleteSlotPoint()">Usuń punkt</button>
@@ -257,16 +259,16 @@
     <script src="shared/pobieranie.js?v=ux2-6"></script>
     <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
     <script src="modules/magnesy/import-dxf.js?v=okna1"></script>
-    <script src="modules/magnesy/podglad.js?v=ux2-8"></script>
+    <script src="modules/magnesy/podglad.js?v=theme1"></script>
     <script src="modules/magnesy/matryca.js?v=ux2-6"></script>
     <script src="modules/magnesy/korekcje.js?v=okna1"></script>
     <script src="modules/magnesy/format-csv.js?v=ux2-6"></script>
     <script src="modules/magnesy/format-projektu.js?v=ux2-6"></script>
     <script src="modules/magnesy/dociski.js?v=ux2-9"></script>
-    <script src="modules/magnesy/stemple.js?v=okna1"></script>
+    <script src="modules/magnesy/stemple.js?v=theme1"></script>
     <script src="modules/magnesy/stan.js?v=ux2-6"></script>
     <script src="modules/magnesy/strefy.js?v=ux2-8"></script>
-    <script src="modules/magnesy/widok-matrycy.js?v=ux2-9"></script>
+    <script src="modules/magnesy/widok-matrycy.js?v=theme1"></script>
     <script src="modules/magnesy/sterowanie-podgladem.js?v=ux2-6"></script>
     <script src="modules/magnesy/pliki.js?v=okna1"></script>
     <script src="modules/magnesy/edytor.js?v=okna1"></script>

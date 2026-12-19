@@ -275,31 +275,31 @@ function renderLegend() {
     legend.append(item);
   };
   if (editorMode === 'magnets') {
-    add('Dostępny', '#e4edf5');
-    add('Przypisany magnes', '#a9d3cb');
+    add('Dostępny', 'var(--available, #e4edf5)');
+    add('Przypisany magnes', 'var(--assigned, #a9d3cb)');
     add('Wybrana belka: M1–M4', '#1464ae');
-    add('Brak punktu', '#f4f4f4');
-    add('! Można przypisać mimo wykluczenia', '#ffe5e5', 'key-excluded');
+    add('Brak punktu', 'var(--page, #f4f4f4)');
+    add('! Można przypisać mimo wykluczenia', 'var(--danger-bg, #ffe5e5)', 'key-excluded');
     if ($('showSlotValues').checked) add('Wybrany punkt szczeliny i wartość [mm]', '#d87500', 'key-slot');
     $('modeHint').textContent = 'Kliknij punkt, aby przypisać lub usunąć magnes. Kliknięcie poza punktami usuwa podświetlenie belki. Numeracja: A od góry do dołu, B od dołu do góry. Numery M1–M4 uwzględniają rozmiar strefy i odstęp 161,5 mm również dla nieużywanych magnesów; 0 w CSV oznacza magnes nieużywany. Podgląd punktów szczelin włączysz po lewej.';
   } else if (editorMode === 'corrections') {
-    add('Uczestniczy w korekcjach', '#c8e7d7');
-    add('Wyłączony z korekcji', '#ffe2e2', 'key-off');
-    add('Nieprzypisany', '#f4f4f4');
-    add('N · belka nieruchoma', '#dcecff');
-    add('P · belka przesuwna', '#ffe8c7');
-    add('N/P · obie role', '#eadcff');
+    add('Uczestniczy w korekcjach', 'var(--success-bg, #c8e7d7)');
+    add('Wyłączony z korekcji', 'var(--danger-bg, #ffe2e2)', 'key-off');
+    add('Nieprzypisany', 'var(--page, #f4f4f4)');
+    add('N · belka nieruchoma', 'var(--selection, #dcecff)');
+    add('P · belka przesuwna', 'var(--warning-bg, #ffe8c7)');
+    add('N/P · obie role', 'var(--other-bg, #eadcff)');
     add('Wybrany punkt szczeliny', '#d87500', 'key-slot');
     add('Wybrana korekcja', '#d87500', 'key-active');
-    add('! Wykluczenie blokuje korekcje', '#ffe2e2', 'key-excluded');
+    add('! Wykluczenie blokuje korekcje', 'var(--danger-bg, #ffe2e2)', 'key-excluded');
     $('modeHint').textContent = 'Wybierz punkt szczeliny i podaj wartość w mm. Klikaj magnesy, aby zmienić udział we wszystkich korekcjach ułożenia. Magnesy na wykluczeniach są zawsze wyłączone.';
   } else {
-    add('Blaszka jest', '#d8ecff', 'key-plate-on');
-    add('Brak blaszki', '#eceff2', 'key-plate-off');
-    add('Nieprzypisany', '#f4f4f4');
-    add('! Wykluczenie blokuje blaszkę', '#eceff2', 'key-excluded');
+    add('Blaszka jest', 'var(--selection, #d8ecff)', 'key-plate-on');
+    add('Brak blaszki', 'var(--raised, #eceff2)', 'key-plate-off');
+    add('Nieprzypisany', 'var(--page, #f4f4f4)');
+    add('! Wykluczenie blokuje blaszkę', 'var(--raised, #eceff2)', 'key-excluded');
     $('modeHint').textContent = 'Kliknij przypisany magnes, aby włączyć lub wyłączyć blaszkę w tym ułożeniu. Na wykluczonych punktach blaszka jest zawsze wyłączona.';
   }
-  if ($('showOthers').checked) add('Inne ułożenia', '#e8ddff');
+  if ($('showOthers').checked) add('Inne ułożenia', 'var(--other-bg, #e8ddff)');
   add('S1, S2… · szczeliny', '#db871f', 'key-line');
 }

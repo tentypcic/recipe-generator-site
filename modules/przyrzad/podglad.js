@@ -51,12 +51,12 @@ function plot() {
       x2: xp(x),
       y1: top - 8,
       y2: bottom + 8,
-      stroke: '#dfe7ee'
+      stroke: 'var(--line, #dfe7ee)'
     });
     el('text', {
       x: xp(x),
       y: 38,
-      fill: '#304b65',
+      fill: 'var(--text, #304b65)',
       'font-size': 14,
       'text-anchor': 'middle'
     }, i + 1);
@@ -67,20 +67,20 @@ function plot() {
       x2: right + 10,
       y1: yp(y),
       y2: yp(y),
-      stroke: '#dfe7ee',
+      stroke: 'var(--line, #dfe7ee)',
       'stroke-dasharray': '3 5'
     });
     el('text', {
       x: right + 24,
       y: yp(y) + 5,
-      fill: '#304b65',
+      fill: 'var(--text, #304b65)',
       'font-size': 14
     }, i + 1);
   });
   el('text', {
     x: (left + right) / 2,
     y: 18,
-    fill: '#526b85',
+    fill: 'var(--muted, #526b85)',
     'font-size': 13,
     'text-anchor': 'middle'
   }, 'Kolumny');

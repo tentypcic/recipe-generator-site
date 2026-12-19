@@ -242,14 +242,14 @@ function drawCylinders(top,bottom,pitch,left,right) {
     if (editorMode === 'clamps' && stampBeam === i) {
       beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
     }
-    const x = parseNumber(c.x), color = c.enabled ? '#394bc1' : '#64748b';
+    const x = parseNumber(c.x), color = c.enabled ? 'var(--beam-active, #394bc1)' : 'var(--beam-inactive, #64748b)';
     const line = svgNode('rect',{x:x-pitch*.32,y:top-pitch*.42,width:pitch*.64,
       height:bottom-top+pitch*.84,fill:color,'fill-opacity':.11,stroke:color,
       'stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':c.enabled?'none':'6 4','data-beam':i+1});
     g.append(line);
     function label(name,y,dx) {
       const t = svgNode('text',{x:x+dx,y,'font-size':pitch*.6,'font-weight':700,
-        'text-anchor':'middle',fill:color,stroke:'white','stroke-width':pitch*.1,'paint-order':'stroke'});
+        'text-anchor':'middle',fill:color,stroke:'var(--inset-bg, white)','stroke-width':pitch*.1,'paint-order':'stroke'});
       t.textContent = name;
       g.append(t);
     }
@@ -258,7 +258,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
       const mid = bottom + pitch*1.72;
       const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+')'});
       badge.append(svgNode('rect',{x:-pitch*1.45,y:-pitch*.31,width:pitch*2.9,height:pitch*.62,rx:pitch*.16,fill:color}));
-      const text = svgNode('text',{'text-anchor':'middle',y:pitch*.16,'font-size':pitch*.45,'font-weight':700,fill:'white'});
+      const text = svgNode('text',{'text-anchor':'middle',y:pitch*.16,'font-size':pitch*.45,'font-weight':700,fill:'var(--page, white)'});
       text.textContent = 'STEMPEL';
       badge.append(text);
       g.append(badge);

@@ -2,6 +2,7 @@ function screen(p) {
   return [v.x + p.x * v.s, v.y - p.y * v.s];
 }
 function draw() {
+  const dark = document.documentElement.dataset.theme === 'dark';
   const w = c.clientWidth,
     h = c.clientHeight,
     d = window.devicePixelRatio || 1;
@@ -11,7 +12,7 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
   axisHits = [];
   if (!pins.length) {
-    ctx.fillStyle = '#243e56';
+    ctx.fillStyle = dark ? '#c8ddf2' : '#243e56';
     ctx.font = '600 16px system-ui';
     ctx.save();
     ctx.textAlign = 'center';
@@ -56,7 +57,7 @@ function draw() {
       ctx.fillText('✓', x - 4, y + 3);
     }
     if ($('labels').checked) {
-      ctx.fillStyle = '#17324d';
+      ctx.fillStyle = dark ? '#d5e7fb' : '#17324d';
       ctx.font = '12px system-ui';
       ctx.fillText(p.id, x + 8, y - 6);
     }
@@ -83,7 +84,7 @@ function drawGrid(w, h) {
   } = gridAxes();
   ctx.save();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = '#dce5ed';
+  ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? '#3d5267' : '#dce5ed';
   ctx.setLineDash([3, 4]);
   for (const xs of cols.values()) for (const x of xs) {
     const px = v.x + x * v.s;
@@ -102,10 +103,11 @@ function drawGrid(w, h) {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  ctx.fillStyle = 'rgba(239,245,250,.96)';
+  const dark = document.documentElement.dataset.theme === 'dark';
+  ctx.fillStyle = dark ? '#203247' : 'rgba(239,245,250,.96)';
   ctx.fillRect(0, 0, w, 28);
   ctx.fillRect(0, 0, 48, h);
-  ctx.fillStyle = '#34516b';
+  ctx.fillStyle = dark ? '#c8ddf2' : '#34516b';
   ctx.font = '11px system-ui';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -122,10 +124,10 @@ function drawGrid(w, h) {
       width = ctx.measureText(label).width;
     if (a.pos - width / 2 < end + 5) continue;
     if (highlight?.key === 'col' && highlight.n === a.n) {
-      ctx.fillStyle = '#ffda65';
+      ctx.fillStyle = dark ? '#745115' : '#ffda65';
       ctx.fillRect(a.pos - width / 2 - 3, 2, width + 6, 24);
     }
-    ctx.fillStyle = '#34516b';
+    ctx.fillStyle = dark ? '#c8ddf2' : '#34516b';
     ctx.fillText(label, a.pos, 14);
     axisHits.push({
       key: 'col',
@@ -146,10 +148,10 @@ function drawGrid(w, h) {
   for (const a of ry.sort((a, b) => a.pos - b.pos)) {
     if (a.pos < 42 || a.pos > h - 10 || a.pos < end + 16) continue;
     if (highlight?.key === 'row' && highlight.n === a.n) {
-      ctx.fillStyle = '#ffda65';
+      ctx.fillStyle = dark ? '#745115' : '#ffda65';
       ctx.fillRect(0, a.pos - 8, 48, 16);
     }
-    ctx.fillStyle = '#34516b';
+    ctx.fillStyle = dark ? '#c8ddf2' : '#34516b';
     ctx.fillText('W' + a.n, 24, a.pos);
     axisHits.push({
       key: 'row',
@@ -217,3 +219,5 @@ function zoomPins(k, x = c.clientWidth / 2, y = c.clientHeight / 2) {
   v.s *= k;
   draw();
 }
+
+window.addEventListener('wj-theme-change', draw);

@@ -80,7 +80,7 @@ function comparisonOutline(paths) {
   const node = svgNode('path', {
     d,
     fill: 'none',
-    stroke: '#36352f',
+    stroke: 'var(--drawing-line, #36352f)',
     'stroke-width': 2.1,
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
@@ -167,7 +167,7 @@ function renderComparison() {
       svg.append(svgNode('path', {
         d,
         fill: 'none',
-        stroke: '#34475b',
+        stroke: 'var(--drawing-grid, #34475b)',
         'stroke-opacity': 0.43,
         'stroke-width': 0.85,
         'vector-effect': 'non-scaling-stroke'

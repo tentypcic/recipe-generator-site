@@ -1,7 +1,7 @@
 :root {
   font-family:Inter,Segoe UI,Arial,sans-serif;
-  color:#17273b;
-  background:#f3f6fa;
+  color:var(--text, #17273b);
+  background:var(--raised, #f3f6fa);
   font-synthesis:none;
 }
 
@@ -33,12 +33,12 @@ p {
 
 .intro p:last-child {
   margin:0;
-  color:#5b6b7e;
+  color:var(--muted, #5b6b7e);
 }
 
 .total {
   text-align:right;
-  border-left:1px solid #ced8e2;
+  border-left:1px solid var(--line, #ced8e2);
   padding-left:32px;
 }
 
@@ -50,7 +50,7 @@ p {
 
 .total span {
   font-size:14px;
-  color:#657589;
+  color:var(--muted, #657589);
 }
 
 .workspace {
@@ -61,8 +61,8 @@ p {
 }
 
 .panel {
-  background:white;
-  border:1px solid #dce3ec;
+  background:var(--surface, white);
+  border:1px solid var(--line, #dce3ec);
   border-radius:12px;
   box-shadow:0 3px 12px #14223704;
 }
@@ -86,7 +86,7 @@ fieldset {
 
 legend {
   font:12px ui-monospace,monospace;
-  color:#708098;
+  color:var(--muted, #708098);
   margin-bottom:14px;
   width:100%;
   display:flex;
@@ -96,13 +96,13 @@ legend {
 
 legend span {
   font:600 14px Segoe UI,sans-serif;
-  color:#30445b;
+  color:var(--text, #30445b);
 }
 
 legend:after {
   content:'';
   height:1px;
-  background:#e5eaf0;
+  background:var(--raised, #e5eaf0);
   flex:1;
   margin-left:4px;
 }
@@ -118,17 +118,17 @@ label {
   flex-direction:column;
   gap:7px;
   font-size:14px;
-  color:#405268;
+  color:var(--muted, #405268);
 }
 
 input,select {
   min-width:0;
   width:100%;
   font:16px ui-monospace,monospace;
-  color:#17273b;
+  color:var(--text, #17273b);
   padding:11px 12px;
-  background:#fbfcfe;
-  border:1px solid #cbd5e1;
+  background:var(--inset-bg, #fbfcfe);
+  border:1px solid var(--line, #cbd5e1);
   border-radius:6px;
   outline:none;
 }
@@ -150,12 +150,12 @@ input[aria-invalid=true] {
 
 label small {
   font-size:12px;
-  color:#6d7c8f;
+  color:var(--muted, #6d7c8f);
 }
 
 .hint {
   font-size:12px;
-  color:#6d7c8f;
+  color:var(--muted, #6d7c8f);
   margin:10px 0 0;
 }
 
@@ -213,14 +213,14 @@ button:disabled {
 
 .feedback {
   font-size:13px;
-  color:#12664b;
+  color:var(--success, #12664b);
   margin:8px 0 0;
   min-height:0;
 }
 
 .error {
-  background:#fff0ed;
-  color:#a32b22;
+  background:var(--danger-bg, #fff0ed);
+  color:var(--danger, #a32b22);
   padding:12px;
   font-size:14px;
   border-radius:6px;
@@ -257,8 +257,8 @@ button:disabled {
 
 .badge {
   font:13px ui-monospace,monospace;
-  background:#e8f5ef;
-  color:#1b7057;
+  background:var(--success-bg, #e8f5ef);
+  color:var(--success, #1b7057);
   border:1px solid #cceadd;
   padding:6px 10px;
   border-radius:5px;
@@ -266,8 +266,8 @@ button:disabled {
 
 .plot {
   margin:0 20px;
-  background:#f8fafc;
-  border:1px solid #e7edf3;
+  background:var(--inset-bg, #f8fafc);
+  border:1px solid var(--line, #e7edf3);
   border-radius:6px;
   overflow:hidden;
 }
@@ -287,7 +287,7 @@ button:disabled {
 
 .coordinates small {
   display:block;
-  color:#6d7c8f;
+  color:var(--muted, #6d7c8f);
   font-size:12px;
   margin-bottom:6px;
 }
@@ -309,8 +309,8 @@ table {
 
 th {
   text-align:right;
-  background:#f4f7fa;
-  color:#69788b;
+  background:var(--raised, #f4f7fa);
+  color:var(--muted, #69788b);
   font:600 12px Segoe UI,sans-serif;
   text-transform:uppercase;
   letter-spacing:.6px;
@@ -320,7 +320,7 @@ th {
 
 th,td {
   padding:11px 25px;
-  border-bottom:1px solid #edf0f4;
+  border-bottom:1px solid var(--line, #edf0f4);
 }
 
 td {
@@ -332,11 +332,11 @@ th:first-child,td:first-child {
 }
 
 tbody tr:nth-child(even) {
-  background:#fbfcfe;
+  background:var(--inset-bg, #fbfcfe);
 }
 
 tbody tr:hover {
-  background:#eff9f4;
+  background:var(--success-bg, #eff9f4);
 }
 
 @media(max-width:850px) {
@@ -405,7 +405,7 @@ tbody tr:hover {
   gap:14px;
   margin-top:18px;
   padding-top:16px;
-  border-top:1px solid #e5eaf0;
+  border-top:1px solid var(--line, #e5eaf0);
 }
 
 .gap-actions {
@@ -414,15 +414,15 @@ tbody tr:hover {
   justify-content:space-between;
   align-items:center;
   font-size:12px;
-  color:#64748b;
+  color:var(--muted, #64748b);
   margin:0 0 10px;
 }
 
 .gap-actions button {
   font-size:12px;
   padding:7px 9px;
-  background:#e9f5f0;
-  color:#14634e;
+  background:var(--success-bg, #e9f5f0);
+  color:var(--success, #14634e);
 }
 
 .gap-list {
@@ -452,7 +452,7 @@ tbody tr:hover {
 
 .gap-list .empty {
   font-size:13px;
-  color:#64748b;
+  color:var(--muted, #64748b);
   margin:0;
 }
 
@@ -509,7 +509,7 @@ th:last-child,td:last-child {
 .import-box {
   margin-top:18px;
   border:1px solid #d9e6df;
-  background:#f3faf6;
+  background:var(--success-bg, #f3faf6);
   padding:14px;
   border-radius:7px;
 }
@@ -520,7 +520,7 @@ th:last-child,td:last-child {
 }
 
 .import-box input {
-  background:white;
+  background:var(--surface, white);
   padding:8px;
   font-size:13px;
 }
@@ -537,29 +537,29 @@ th:last-child,td:last-child {
 
 .import-box p {
   font-size:12px;
-  color:#5d746a;
+  color:var(--success, #5d746a);
   margin:10px 0 0;
 }
 
 .import-box #importStatus {
   font-size:13px;
-  color:#214d3d;
+  color:var(--success, #214d3d);
 }
 
 .import-box #importStatus[data-error=true] {
-  color:#a32b22;
+  color:var(--danger, #a32b22);
 }
 
 .dxf-box {
-  background:#f8f5ff;
+  background:var(--other-bg, #f8f5ff);
   border-color:#ddd3f3;
 }
 
 .dxf-box select,.dxf-box input[type=number] {
   width:100%;
-  background:#fff;
+  background:var(--surface, #fff);
   padding:8px;
-  border:1px solid #cfd9e4;
+  border:1px solid var(--line, #cfd9e4);
   border-radius:4px;
   font-size:13px;
 }
@@ -577,11 +577,11 @@ th:last-child,td:last-child {
 
 .dxf-box #dxfStatus {
   font-size:13px;
-  color:#44336b;
+  color:var(--other, #44336b);
 }
 
 .dxf-box #dxfStatus[data-error=true] {
-  color:#a32b22;
+  color:var(--danger, #a32b22);
 }
 
 .dxf-start {
@@ -592,7 +592,7 @@ th:last-child,td:last-child {
 }
 
 .dxf-start input {
-  background:#fff;
+  background:var(--surface, #fff);
 }
 
 .plot [role=button] {
@@ -707,7 +707,7 @@ main {
 
 .view-tools span {
   font-size:.75rem;
-  color:#64748b;
+  color:var(--muted, #64748b);
   flex:1 1 14rem;
 }
 

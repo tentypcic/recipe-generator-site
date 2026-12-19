@@ -144,7 +144,7 @@ function paintOutline(paths) {
   ctx.translate(w / 2, h / 2);
   ctx.scale(cam.z, -cam.z);
   ctx.translate(-cam.x, -cam.y);
-  ctx.strokeStyle = '#71818c';
+  ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? '#d3e2ef' : '#71818c';
   ctx.lineWidth = 1.5 / cam.z;
   ctx.stroke(sheetPath.shape);
   ctx.restore();
@@ -152,7 +152,7 @@ function paintOutline(paths) {
 function draw() {
   ctx.clearRect(0, 0, w, h);
   if (!D.paths.length) {
-    ctx.fillStyle = '#5c7183';
+    ctx.fillStyle = document.documentElement.dataset.theme === 'dark' ? '#b4c6d9' : '#5c7183';
     ctx.font = '18px system-ui';
     ctx.textAlign = 'center';
     ctx.fillText('Wczytaj rysunek poszycia DXF', w / 2, h / 2 - 10);
@@ -273,3 +273,5 @@ function pos(e) {
   const r = canvas.getBoundingClientRect();
   return [e.clientX - r.left, e.clientY - r.top];
 }
+
+window.addEventListener('wj-theme-change', draw);
