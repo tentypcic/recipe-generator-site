@@ -244,16 +244,17 @@ function drawCylinders(top,bottom,pitch,left,right) {
     if (editorMode === 'clamps' && stampBeam === i) {
       beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
     }
-    const x = parseNumber(c.x), color = c.enabled ? '#394bc1' : '#64748b';
+    const x = parseNumber(c.x), color = c.enabled ? '#143cca' : '#46576e';
     const beam = {
       y:top-pitch*.42, height:bottom-top+pitch*.84,
-      stroke:color, 'vector-effect':'non-scaling-stroke',
+      'stroke-linejoin':'round',
       'stroke-dasharray':c.enabled ? 'none' : '6 4'
     };
-    g.append(svgNode('rect', {
-      ...beam, x:x-clampBeamWidthMM/2, width:clampBeamWidthMM,
-      fill:'none', 'stroke-width':1.5, 'stroke-opacity':.7, 'data-beam':i+1
-    }));
+    appendOutlinedShape(g, 'rect', {
+      ...beam, x:x-clampBeamWidthMM/2, width:clampBeamWidthMM
+    }, {
+      fill:'none', stroke:color, 'stroke-width':2.5, 'data-beam':i+1
+    });
     function label(name,y,dx) {
       const t = svgNode('text',{x:x+dx,y,'font-size':pitch*.6,'font-weight':700,
         'text-anchor':'middle',fill:color,stroke:'white','stroke-width':pitch*.1,'paint-order':'stroke'});
@@ -262,10 +263,11 @@ function drawCylinders(top,bottom,pitch,left,right) {
     }
     label('Belka '+(i+1),bottom+pitch,0);
     if (c.tool?.stamp) {
-      g.append(svgNode('rect', {
-        ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM,
-        fill:color, 'fill-opacity':.11, 'stroke-width':2, 'data-stamp-contact':i+1
-      }));
+      appendOutlinedShape(g, 'rect', {
+        ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM
+      }, {
+        fill:color, 'fill-opacity':.18, stroke:color, 'stroke-width':3, 'data-stamp-contact':i+1
+      });
       const mid = bottom + pitch*1.72;
       const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+')'});
       badge.append(svgNode('rect',{x:-pitch*1.45,y:-pitch*.31,width:pitch*2.9,height:pitch*.62,rx:pitch*.16,fill:color}));
@@ -278,8 +280,9 @@ function drawCylinders(top,bottom,pitch,left,right) {
     c.tool?.rows.forEach((s,j) => {
       if (!s || !points.has(key(1,s))) return;
       const y = -points.get(key(1,s))[1];
-      g.append(svgNode('circle',{cx:x,cy:y,r:clampContactWidthMM/2,fill:'none',
-        stroke:color,'stroke-width':2,'vector-effect':'non-scaling-stroke','data-stamp':stampNames[j]}));
+      appendOutlinedShape(g, 'circle', {cx:x,cy:y,r:clampContactWidthMM/2}, {
+        fill:'none', stroke:color, 'stroke-width':3, 'data-stamp':stampNames[j]
+      });
     });
   });
   svg.append(layer);
