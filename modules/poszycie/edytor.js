@@ -227,6 +227,7 @@ function elementLS(element, seams, reference) {
 }
 $('newElement').onclick = () => selectWeldElement(Math.max(...elementNumbers(layouts[active])) + 1, 1);
 let hideOtherElements = false;
+$('showWeldPaths').onchange = draw;
 $('seamOnly').onchange = syncWeldVisibility;
 $('hideOtherElements').onchange = event => {
   hideOtherElements = event.target.checked;

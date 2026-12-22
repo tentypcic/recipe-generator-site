@@ -178,6 +178,7 @@
             <label><input id="labels" type="checkbox"> Współrzędne punktów</label>
             <label class="gap-only"><input id="showMagnets" type="checkbox" aria-controls="view magnetInfo"> Pokaż magnesy</label>
             <div class="seam-filters">
+              <label><input id="showWeldPaths" type="checkbox" checked aria-controls="view"> Linie spoin</label>
               <label><input id="seamOnly" type="checkbox"> Tylko wybrana spoina</label>
               <label><input id="hideOtherElements" type="checkbox" aria-controls="view"> Ukryj pozostałe elementy</label>
             </div>
@@ -209,6 +210,7 @@
           </div>
           <div id="sheetHelp" class="preview-help" popover aria-label="Pomoc podglądu">
             <strong>Obsługa podglądu</strong>
+            <p>W Spoinach robota opcja „Linie spoin” łączy punkty każdej spoiny w kolejności spawania. Grubsza linia oznacza wybraną spoinę. Ukrycie linii nie zmienia eksportu.</p>
             <p>W Szczepach robota wybierz element i otwórz „Kolejność szczepów i podgląd”. Podgląd pokazuje stare numery P. Zastosowanie kolejności zmienia numerację w wybranym elemencie. Ctrl+Z cofa zmianę.</p>
             <p>„Dopasuj widok” centruje detal. „Cały DXF” pokazuje też odległą bazę. Kliknij na rysunku, aby dodać punkt. Podczas wskazywania bazy kliknięcie ustawia jej położenie. Opcja „Przyciągaj do cech DXF” przyciąga kursor do punktów charakterystycznych. Włącz „Współrzędne punktów”, aby zobaczyć pełne podpisy. Blokada widoku wyłącza przesuwanie, ale pozwala dodawać punkty. Kółkiem zmieniasz powiększenie.</p>
             <button type="button" popovertarget="sheetHelp" popovertargetaction="hide">Zamknij</button>
@@ -348,7 +350,7 @@
     <script src="shared/pobieranie.js?v=ux2-6"></script>
     <script src="shared/wybor-pliku.js?v=ux2-9"></script>
     <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
-    <script src="modules/poszycie/podglad.js?v=ux2-8"></script>
+    <script src="modules/poszycie/podglad.js?v=weldlines1"></script>
     <script src="modules/poszycie/geometria.js?v=ux2-6"></script>
     <script src="modules/poszycie/import-dxf.js?v=okna1"></script>
     <script src="modules/poszycie/eksport-fanuc.js?v=ux2-6"></script>
@@ -361,7 +363,7 @@
     <script src="modules/poszycie/sterowanie-podgladem.js?v=ux2-6"></script>
     <script src="modules/poszycie/pliki.js?v=okna1"></script>
     <script src="modules/poszycie/kolejnosc-szczepow.js?v=tack1"></script>
-    <script src="modules/poszycie/edytor.js?v=okna1"></script>
+    <script src="modules/poszycie/edytor.js?v=weldlines1"></script>
     <script src="modules/poszycie/symulacja-szczepow.js?v=tack1"></script>
     <script src="modules/poszycie/eksport-szczepow.js?v=ux2-6"></script>
     <script src="shared/komunikacja.js?v=okna1"></script>

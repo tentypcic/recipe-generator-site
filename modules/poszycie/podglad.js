@@ -82,6 +82,52 @@ function dot(p, color, r = 5) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 }
+// Cache world-space geometry so zooming and panning never change the weld.
+const weldPaths = new WeakMap();
+function weldPreviewPath(entries, scale) {
+  const source = entries.map(entry => entry.point);
+  const key = source.map(point => point.p.join(',')).join(';');
+  const cached = weldPaths.get(source[0]);
+  if (cached?.key === key && cached.scale === scale && cached.features === D.features) return cached.path;
+
+  const path = new Path2D();
+  path.moveTo(...source[0].p);
+  let segments;
+  try {
+    segments = tackPath(source, scale, D.features || []).segments;
+  } catch {
+    // Duplicate points can temporarily prevent arc detection while editing.
+    segments = source.slice(1).map(point => ({b: point.p}));
+  }
+  for (const {a, b, arc} of segments) {
+    if (!arc) {
+      path.lineTo(...b);
+      continue;
+    }
+    const angle = p => Math.atan2(p[1] - arc.y, p[0] - arc.x);
+    path.arc(arc.x, arc.y, Math.hypot(a[0] - arc.x, a[1] - arc.y), angle(a), angle(b), arc.direction < 0);
+  }
+  weldPaths.set(source[0], {key, scale, features: D.features, path});
+  return path;
+}
+
+function drawWeldPaths(groups) {
+  const scale = num($('scale').value);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(cam.z, -cam.z);
+  ctx.translate(-cam.x, -cam.y);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const {entries, color, selected} of groups) {
+    if (entries.length < 2) continue;
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = selected ? .84 : .48;
+    ctx.lineWidth = (selected ? 3.5 : 2) / cam.z;
+    ctx.stroke(weldPreviewPath(entries, scale > 0 ? scale : 1));
+  }
+  ctx.restore();
+}
+
 function drawSheetPoints() {
   const welds = sheetMode === 'welds',
     robot = robotModes[sheetMode];
@@ -118,16 +164,25 @@ function drawSheetPoints() {
   const element = Number($('wElement').value),
     seam = Number($('wSeam').value);
   const scope = $('seamOnly').checked ? 'seam' : hideOtherElements ? 'element' : 'all';
-  // Render the active seam last so coincident points remain distinguishable.
-  if (scope === 'all') points.forEach((p, i) => {
-    if ((p.element || 1) !== element) paint(p, i, '#89749e', '#756282', 4);
-  });
-  if (scope !== 'seam') points.forEach((p, i) => {
-    if ((p.element || 1) === element && (p.seam || 1) !== seam) paint(p, i, '#195e9e', '#104c85', 5);
-  });
-  points.forEach((p, i) => {
-    if ((p.element || 1) === element && (p.seam || 1) === seam) paint(p, i, '#a84500', '#883900', 6, true);
-  });
+  const groups = [];
+  let activeGroup;
+  for (const [id, seams] of groupedWelds(points)) {
+    if (id !== element && scope !== 'all') continue;
+    for (const [number, entries] of seams) {
+      if (id === element && number === seam) {
+        activeGroup = {entries, color: '#a84500', label: '#883900', radius: 6, selected: true};
+      } else if (scope !== 'seam') {
+        groups.push(id === element
+          ? {entries, color: '#195e9e', label: '#104c85', radius: 5}
+          : {entries, color: '#89749e', label: '#756282', radius: 4});
+      }
+    }
+  }
+  if (activeGroup) groups.push(activeGroup);
+  if ($('showWeldPaths').checked) drawWeldPaths(groups);
+  for (const {entries, color, label, radius, selected} of groups) {
+    for (const {point, index} of entries) paint(point, index - 1, color, label, radius, selected);
+  }
 }
 // The imported geometry stays unchanged during pan and zoom.
 let sheetPath;
