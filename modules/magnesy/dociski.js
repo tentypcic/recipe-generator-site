@@ -41,7 +41,32 @@ function clampLimits(data, u, i, inherited = false) {
   }
   return {min, max, lower, upper};
 }
+function missingPredecessor(row,i) {
+  return row.findIndex((c,j) => j < i && (!c.x || clampIssue(c)));
+}
+function sequenceIssue(data,u,i,adding) {
+  for (let k=u;k<data.length;k++) {
+    if (!hasMagnetBeams(data[k])) continue;
+    const row = data[k].clamps;
+    if (k > u && (row[i].overrides & ownPosition)) break;
+    if (adding) {
+      const missing = missingPredecessor(row,i);
+      if (missing >= 0) return 'U'+(k+1)+' · Najpierw ustaw X belki '+(missing+1)+'.';
+    } else {
+      const last = row.findLastIndex(c => c.x || c.enabled || hasTool(c));
+      if (last > i) return 'U'+(k+1)+' · Najpierw usuń belkę '+(last+1)+'.';
+    }
+  }
+  return '';
+}
 function positionIssue(data, u, i, value, inherited = false) {
+  if (inherited) {
+    const issue = sequenceIssue(data,u,i,!!value);
+    if (issue) return issue;
+  } else if (value) {
+    const missing = missingPredecessor(data[u].clamps,i);
+    if (missing >= 0) return 'Najpierw ustaw X belki '+(missing+1)+'.';
+  }
   if (!value) return '';
   const issue = clampIssue({x:value});
   if (issue) return issue;
@@ -191,17 +216,24 @@ function renderClamps(u) {
   }
   const source = previousClampLayout(recipes,u);
   const row = recipes[u].clamps;
+  const firstFree = row.findIndex(c => !c.x || clampIssue(c));
+  if (firstFree >= 0 && stampBeam > firstFree && !row[stampBeam].x && !row[stampBeam].enabled && !hasTool(row[stampBeam])) {
+    stampBeam = firstFree;
+    picking = null;
+  }
   $('clampSummary').textContent = 'U' + (u+1) + ' · ' + (u ? row.filter(c => c.enabled).length + ' z 5' : 'Bez docisku');
-  $('clampHelp').textContent = u ? '' :
+  $('clampHelp').textContent = u ? 'Ustawiaj X kolejno od belki 1. Usuwaj od ostatniej.' :
     'U1 nie korzysta z docisków. Aby dodać kolejne ułożenie, ustaw w nim belki w zakładce „Rozmieszczenie”.';
   row.forEach((clamp, i) => {
     const card = controls.children[i], input = card.querySelector('input'), toggle = $('clampToggle'+(i+1));
     const edit = card.querySelector('.clamp-edit');
     edit.setAttribute('aria-label','Wybierz belkę '+(i+1));
-    edit.disabled = !u;
+    const locked = firstFree >= 0 && i > firstFree && !clamp.x && !clamp.enabled && !hasTool(clamp);
+    edit.disabled = !u || locked;
+    card.title = locked ? 'Najpierw ustaw X belki '+(firstFree+1)+'.' : '';
     edit.setAttribute('aria-pressed',String(!!u && stampBeam === i));
     if (input.value.trim() !== clamp.x) input.value = clamp.x;
-    input.disabled = toggle.disabled = u === 0;
+    input.disabled = toggle.disabled = edit.disabled;
     toggle.textContent = clamp.enabled ? 'Tak' : 'Nie';
     toggle.setAttribute('aria-pressed', String(clamp.enabled));
     const reset = card.querySelector('.clamp-reset');
@@ -213,7 +245,7 @@ function renderClamps(u) {
     for (const [control, flag] of [[input, ownPosition], [toggle, ownPressure]]) {
       const inherited = source && !(clamp.overrides & flag);
       control.dataset.inherited = String(Boolean(inherited));
-      control.title = inherited ? 'Przejęto z U' + (source + 1) : 'Ustawienie tego ułożenia';
+      control.title = locked ? card.title : inherited ? 'Przejęto z U' + (source + 1) : 'Ustawienie tego ułożenia';
     }
     const issue = beamIssue(recipes,u,i);
     input.setAttribute('aria-invalid', String(Boolean(issue)));

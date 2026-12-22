@@ -300,6 +300,9 @@ def exercise(page):
     page.click("#review")
     page.click('#packageRows a[href="#magnesy"]')
     expect(magnets.locator("#clampX1")).to_be_focused()
+    expect(magnets.locator("#clampX2")).to_be_disabled()
+    expect(magnets.locator("#clampToggle2")).to_be_disabled()
+    expect(magnets.locator("#maxBeams button").nth(1)).to_be_disabled()
     magnets.fill("#clampX1", "1523,5")
     magnets.press("#clampX1", "Enter")
     for invalid in ("1600", "1243,51"):
@@ -313,6 +316,12 @@ def exercise(page):
     magnets.fill("#clampX2", "1100")
     magnets.press("#clampX2", "Enter")
     assert magnets.evaluate("parseRecipe(exportText())[1].clamps[1]") == {"x": "1100", "enabled": False}
+    magnets.fill("#clampX1", "")
+    magnets.press("#clampX1", "Enter")
+    expect(magnets.locator("#clampX1")).to_have_value("1523,5")
+    for number, x in [(3, "600"), (4, "300")]:
+        magnets.fill(f"#clampX{number}", x)
+        magnets.press(f"#clampX{number}", "Enter")
     magnets.fill("#clampX5", "0")
     magnets.press("#clampX5", "Enter")
     magnets.click("#clampToggle5")
@@ -425,6 +434,7 @@ def exercise(page):
     expect(contact).to_have_count(0)
     for circle in magnets.locator("#comparePlot [data-stamp]").all():
         expect(circle).to_have_attribute("r", "55")
+        assert float(circle.get_attribute("stroke-width")) >= 3
         assert float(circle.get_attribute("cx")) == current_x
     assert "A1" not in magnets.locator("#comparePlot text").all_text_contents()
 
@@ -435,6 +445,9 @@ def exercise(page):
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(0)
     expect(beam).to_have_attribute("width", "280")
     expect(contact).to_have_attribute("width", "110")
+    gap = float(contact.get_attribute("y")) - float(beam.get_attribute("y"))
+    assert gap > 0 and abs(float(beam.get_attribute("height")) - float(contact.get_attribute("height")) - 2*gap) < 1e-6
+    assert float(contact.get_attribute("stroke-width")) >= 3
     assert float(contact.get_attribute("x")) == current_x - 55
     badge = magnets.locator("[data-stamp-beam]")
     expect(badge).to_have_text("STEMPEL")
@@ -448,6 +461,13 @@ def exercise(page):
     expect(magnets.locator("#cylinderA1")).to_have_value("0")
     magnets.click("#stampUse")
     magnets.click("#removeClamp")
+    expect(magnets.locator("#clampWarning")).to_contain_text("Najpierw usuń belkę 5")
+    for number in (5, 4, 3, 2):
+        magnets.click(f"#editBeam{number}")
+        magnets.click("#removeClamp")
+        accept.click()
+    magnets.click("#editBeam1")
+    magnets.click("#removeClamp")
     expect(accept).to_have_text("Usuń belkę")
     accept.click()
     expect(magnets.locator("#clampX1")).to_have_value("")
@@ -456,8 +476,12 @@ def exercise(page):
     expect(magnets.locator("#comparePlot [data-beam='1']")).to_have_count(0)
     assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].x") == ""
     assert magnets.evaluate("recipes[1].clamps[0].x") == "1523,5"
-    assert magnets.evaluate("recipes[9].clamps[2].x") == "678.25"
+    assert magnets.evaluate("recipes[9].clamps[2].x") == ""
     layouts.nth(1).click()
+    for number in (5, 4, 3):
+        magnets.click(f"#editBeam{number}")
+        magnets.click("#removeClamp")
+        accept.click()
     magnets.click("#editBeam2")
     magnets.select_option("#cylinderA1", "1")
     magnets.click("#removeClamp")

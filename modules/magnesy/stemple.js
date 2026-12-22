@@ -70,6 +70,7 @@ function updateBeamBar(u) {
     $('comparePlot').addEventListener('pointerleave', () => $('maxXY').textContent = 'Wskaż punkt');
   }
   recipes[u].clamps.forEach((c,i) => {
+    buttons.children[i].disabled = $('editBeam'+(i+1)).disabled;
     buttons.children[i].setAttribute('aria-pressed',String(i===stampBeam));
     buttons.children[i].title = c.x ? 'X '+c.x+' mm' : 'Brak pozycji';
   });
@@ -106,6 +107,8 @@ function renderTool(u) {
     box.innerHTML = '<h3></h3><div class="tool-actions"><button id="pickX" type="button"></button><button type="button" id="stampUse"></button></div><strong>Siłowniki · wiersz matrycy</strong><div class="stampRows"></div><button id="toolReset" type="button">Przejmij stempel i wiersze z poprzedniego ułożenia</button><button type="button" id="removeClamp">Usuń belkę</button>';
     $('removeClamp').onclick = async () => {
       const u = stampLayout, i = stampBeam;
+      const issue = sequenceIssue(recipes,u,i,false);
+      if (issue) return showClampWarning(issue);
       if (!u || !await askEditor('Usuń belkę ' + (i+1) + ' z U' + (u+1), 'Wyczyścisz pozycję X, docisk, stempel i pozycje siłowników. Zmiana obejmie też kolejne ułożenia dziedziczące te ustawienia.', 'Usuń belkę', {destructive:true})) return;
       picking = null;
       const cleared = {x:'', enabled:false};
@@ -276,13 +279,16 @@ function drawCylinders(top,bottom,pitch,left,right) {
     const g = svgNode('g',{});
     layer.append(g);
     if (editorMode === 'clamps' && stampBeam === i) {
-      beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
+      beamSlider(g,parseNumber(c.x),bottom+clampContactWidthMM/2+pitch*2.58,pitch,left,right,i);
     }
     const x = parseNumber(c.x);
     const selected = editorMode === 'clamps' && stampBeam === i;
     const color = !c.enabled ? '#576980' : selected ? '#005bd1' : '#205480';
+    const endGap = pitch*.32;
+    const extension = clampContactWidthMM/2 + endGap;
+    const contactStroke = selected ? 3.5 : 3;
     const beam = {
-      y:top-pitch*.42, height:bottom-top+pitch*.84, stroke:color,
+      y:top-extension, height:bottom-top+2*extension, stroke:color,
       'vector-effect':'non-scaling-stroke',
       'stroke-dasharray':c.enabled ? 'none' : '5 4'
     };
@@ -293,7 +299,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
     }));
     // Keep labels within the beam footprint even at minimum spacing.
     const unit = Math.min(pitch,clampBeamWidthMM/1.8);
-    const tag = svgNode('g',{transform:'translate('+x+' '+(bottom+pitch*1.03)+')'});
+    const tag = svgNode('g',{transform:'translate('+x+' '+(bottom+extension+pitch*.61)+')'});
     tag.append(svgNode('rect',{x:-unit*.75,y:-unit*.44,width:unit*1.5,height:unit*.88,
       rx:unit*.22,fill:selected ? '#005bd1' : c.enabled ? '#d9eafb' : '#e5eaf0'}));
     const number = svgNode('text',{'text-anchor':'middle',y:unit*.21,'font-size':unit*.59,
@@ -303,10 +309,11 @@ function drawCylinders(top,bottom,pitch,left,right) {
     g.append(tag);
     if (c.tool?.stamp) {
       g.append(svgNode('rect',{
-        ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM,
-        fill:color,'fill-opacity':c.enabled ? .15 : .04,'stroke-width':1.5,'data-stamp-contact':i+1
+        ...beam, y:beam.y+endGap, height:beam.height-2*endGap,
+        x:x-clampContactWidthMM/2, width:clampContactWidthMM,
+        fill:color,'fill-opacity':c.enabled ? .15 : .04,'stroke-width':contactStroke,'data-stamp-contact':i+1
       }));
-      const text = svgNode('text',{x,y:bottom+pitch*1.97,'text-anchor':'middle',
+      const text = svgNode('text',{x,y:bottom+extension+pitch*1.49,'text-anchor':'middle',
         'font-size':unit*.36,'font-weight':700,fill:color,'data-stamp-beam':i+1});
       text.textContent = 'STEMPEL';
       g.append(text);
@@ -317,7 +324,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
       const y = -points.get(key(1,s))[1];
       g.append(svgNode('circle',{cx:x,cy:y,r:clampContactWidthMM/2,
         fill:'none', stroke:color,'vector-effect':'non-scaling-stroke',
-        'stroke-width':selected ? 2.5 : 2, 'data-stamp':stampNames[j]
+        'stroke-width':contactStroke, 'data-stamp':stampNames[j]
       }));
     });
   });
