@@ -80,13 +80,7 @@ function weldOutline() {
       x: Number((x + (correctionX(layout,slot.slot) - base[0]) * s).toFixed(6))
     })));
     const toMM = ([px, py]) => [x + (px - base[0]) * s, y + (py - base[1]) * s];
-    const seams = layouts.map(l => correctionGeometry(l).map(g => ({
-      slot: g.slot,
-      line: g.line.map(toMM),
-      marks: g.marks.map(toMM)
-    })));
     return {
-      seams,
       weldPaths: layouts.map(layout => comparisonWelds(layout, toMM, s)),
       correctionSlots,
       name: D.name,

@@ -50,16 +50,7 @@ function draw() {
       }
     }));
   });
-  const otherSlots = new Map();
-  if ($('showOthers').checked) recipes.forEach((l, u) => {
-    if (u === +$('layout').value) return;
-    for (const side of ['A', 'B']) for (const [n, punkt] of correctionEntries(l,u,side)) {
-      const k = side + ':' + n + ':' + punkt.r,
-        us = otherSlots.get(k) || [];
-      us.push(u + 1);
-      otherSlots.set(k, us);
-    }
-  });
+  const otherSlots = otherCorrectionPoints(+$('layout').value);
   const used = new Map();
   const lay = recipes[+$('layout').value];
   const correctionOff = editorMode === 'corrections' && effectiveCorrectionOff(lay);
@@ -168,7 +159,8 @@ function draw() {
           button.className = 'slot-point' + (active ? ' selected' : '');
           button.textContent = active ? side : '·';
           button.title = 'Szczelina S' + slot.number + ', pozycja ' + r + ' · X=' + slot.x + ', Y=' + points.get(key(1, r))[1] + ' mm · strona ' + side + (active ? ' · wartość ' + chosen[slot.number].v + ' mm' : '');
-          const slotLayouts = otherSlots.get(side + ':' + slot.number + ':' + r) || [];
+          const matches = otherSlots.get(correctionPointKey(side,slot.x,r)) || [];
+          const slotLayouts = matches.map(p => p.layout);
           if (slotLayouts.length) {
             const label = 'U' + slotLayouts.join(',');
             button.title += ' · inne ułożenia: ' + slotLayouts.join(', ');
@@ -195,13 +187,7 @@ function draw() {
             valueLabel.textContent = String(chosen[slot.number].v).replace('.', ',') + ' mm';
             cell.append(valueLabel);
           }
-          for (const u of slotLayouts) {
-            const p = recipes[u - 1].slotPoints[side][slot.number],
-              label = document.createElement('span');
-            label.className = 'slot-value-label other-value';
-            label.textContent = 'U' + u + ': ' + String(p.v).replace('.', ',') + ' mm';
-            cell.append(label);
-          }
+          appendOtherValues(cell,matches);
         }
         tr.append(cell);
       }

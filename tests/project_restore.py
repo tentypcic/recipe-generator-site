@@ -284,7 +284,35 @@ def exercise(page):
     expect(magnets.locator("#magnetWorkspace")).to_be_hidden()
     magnets.evaluate("recipes[0].slotPoints.A[1]={r:1,v:1,x:65,fixed:1,moving:2}")
     assert magnets.evaluate("errors().length === 0 && !parseRecipe(exportText())[0].slotPoints.A[1]")
-    magnets.evaluate("delete recipes[0].slotPoints.A[1];outline=savedOutline;render()")
+    # S1 in another layout must not move to this layout's S1.
+    magnets.evaluate("""() => {
+      delete recipes[0].slotPoints.A[1];
+      const between = c => (points.get(key(c,1))[0]+points.get(key(c+1,1))[0])/2;
+      window.slotX1 = between(11);
+      window.slotX2 = between(1);
+      outline.correctionSlots[0] = [{number:1,x:slotX1}];
+      outline.correctionSlots[1] = [{number:1,x:slotX2}];
+      recipes[1].slotPoints.A[1] = {r:3,v:0.3,x:slotX2,fixed:1,moving:2};
+      recipes[1].slotPoints.B[1] = {r:10,v:0.4,x:slotX2,fixed:1,moving:2};
+      $('layout').value = '0';
+      $('showOthers').checked = true;
+      $('showSlotValues').checked = true;
+      render();
+    }""")
+    for mode in ("corrections", "magnets"):
+        magnets.evaluate("mode => { editorMode=mode; draw() }", mode)
+        expect(magnets.locator("#grid .other-value")).to_have_count(0)
+        magnets.evaluate("outline.correctionSlots[0]=[{number:2,x:slotX2}];draw()")
+        expect(magnets.locator("#grid .other-value")).to_have_text(["U2: 0,3 mm", "U2: 0,4 mm"])
+        magnets.evaluate("outline.correctionSlots[0]=[{number:1,x:slotX1}];draw()")
+    magnets.evaluate("""() => {
+      delete recipes[1].slotPoints.A[1];
+      delete recipes[1].slotPoints.B[1];
+      $('showSlotValues').checked = false;
+      editorMode='corrections';
+      outline=savedOutline;
+      render();
+    }""")
     magnets.click("#tabMagnets")
     for idx in (1, 2, 3, 9):
         layouts.nth(idx).click()
@@ -491,8 +519,18 @@ def exercise(page):
     magnets.click("#tabCompare")
     layouts.first.click()
     magnets.wait_for_function("!outlinePending && !pinPort")
+    expect(magnets.locator("#comparePlot [data-correction]")).to_have_count(0)
+    magnets.evaluate("""() => {
+      recipes[0].slotPoints.A[1] = {r:3,v:0.3,x:25,fixed:1,moving:2};
+      recipes[0].slotPoints.B[1] = {r:10,v:0.4,x:25,fixed:1,moving:2};
+      renderComparison();
+    }""")
+    for side, row in (("A",3),("B",10)):
+        marker = magnets.locator(f'#comparePlot [data-correction="{side}:1"]')
+        y = magnets.evaluate("r => -points.get(key(1,r))[1]", row)
+        expect(marker).to_have_attribute("transform", f"translate(65 {y})")
     saved_layers = magnets.evaluate("JSON.stringify(collect())")
-    for layer, selector in (("Pins", "[data-pin]"), ("Magnets", "[data-cell]"), ("Corrections", "g[stroke]")):
+    for layer, selector in (("Pins", "[data-pin]"), ("Magnets", "[data-cell]"), ("Corrections", "[data-correction]")):
         marks = magnets.locator("#comparePlot " + selector)
         expect(marks.first).to_be_visible()
         magnets.uncheck("#layer" + layer)
@@ -500,6 +538,7 @@ def exercise(page):
         magnets.check("#layer" + layer)
         expect(marks.first).to_be_visible()
     assert magnets.evaluate("JSON.stringify(collect())") == saved_layers
+    magnets.evaluate("delete recipes[0].slotPoints.A[1];delete recipes[0].slotPoints.B[1];renderComparison()")
     magnets.click("#tabMagnets")
     layouts.nth(1).click()
     page.click("#review")

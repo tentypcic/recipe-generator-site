@@ -115,6 +115,35 @@ function comparisonOutline(paths) {
   cachedOutline = {source: paths, node};
   return node;
 }
+function drawCorrectionPoints(u, layout) {
+  const group = svgNode('g', {'pointer-events':'none', 'aria-label':'Punkty pomiaru korekcji'});
+  for (const side of ['A','B']) {
+    for (const [n,p] of correctionEntries(layout,u,side)) {
+      const x = recipeSlotX(u,side,n,layout);
+      const y = points.get(key(1,p.r))?.[1];
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !inZone(side,p.r)) continue;
+      const marker = svgNode('g', {
+        transform:'translate('+x+' '+(-y)+')',
+        'data-correction':side+':'+n,
+        'aria-label':'S'+n+' · '+side+p.r+' · '+csvReal(p.v)+' mm'
+      });
+      appendOutlinedShape(marker,'path',{
+        d:'M-6 -6 L6 6 M-6 6 L6 -6',fill:'none','stroke-linecap':'round'
+      }, {stroke:'#8621bf','stroke-width':3.5},'white',1);
+      group.append(marker);
+    }
+  }
+  svg.append(group);
+  scaleCorrectionPoints();
+}
+function scaleCorrectionPoints() {
+  const markers = svg.querySelectorAll('[data-correction]');
+  if (!markers.length) return;
+  const scale = 1 / (svg.getScreenCTM()?.a || 1);
+  for (const marker of markers) {
+    for (const path of marker.children) path.setAttribute('transform','scale('+scale+')');
+  }
+}
 function renderComparison() {
   if (!comparing && editorMode !== 'clamps') return;
   for (const item of document.querySelectorAll('#comparison .wj-swatches [data-layer]')) {
@@ -222,37 +251,6 @@ function renderComparison() {
       'data-welds': '', fill: 'none', stroke: '#FFD000', 'stroke-width': 4.5
     }, '#594500', 1);
   }
-  const seams = outline.seams?.[layoutIndex] ?? [];
-  const overlay = svgNode('g', {
-    'pointer-events': 'none',
-    stroke: '#9032b4'
-  });
-  for (const seam of seams) {
-    if (seam.line.length) {
-      const [a, b] = seam.line;
-      overlay.append(svgNode('line', {
-        x1: a[0],
-        y1: -a[1],
-        x2: b[0],
-        y2: -b[1],
-        'stroke-width': 3,
-        'stroke-dasharray': '8 4',
-        'vector-effect': 'non-scaling-stroke'
-      }));
-    }
-    for (const [x, y] of seam.marks) {
-      overlay.append(svgNode('circle', {
-        cx: x,
-        cy: -y,
-        r: size * 0.15,
-        fill: '#9032b4',
-        stroke: 'white',
-        'stroke-width': 1,
-        'vector-effect': 'non-scaling-stroke'
-      }));
-    }
-  }
-  if ($('layerCorrections').checked) svg.append(overlay);
   const layout = recipes[layoutIndex];
   const owners = new Map();
   for (const side of ['A', 'B']) layout[side].forEach((beam, i) => beam.m.forEach((r, m) => {
@@ -303,6 +301,7 @@ function renderComparison() {
   if ($('layerPins').checked) svg.append(pinsLayer);
   svg.append(axisLabels);
   if ($('layerClamps').checked) drawCylinders(minY, maxY, pitch, minX, maxX);
+  if ($('layerCorrections').checked) drawCorrectionPoints(layoutIndex,layout);
 }
 function localPoint(event) {
   const p = svg.createSVGPoint();
@@ -318,5 +317,6 @@ function zoomComparison(factor, anchor) {
   };
   view = [p.x + (view[0] - p.x) * factor, p.y + (view[1] - p.y) * factor, view[2] * factor, view[3] * factor];
   svg.setAttribute('viewBox', view.join(' '));
+  scaleCorrectionPoints();
   positionSlider();
 }

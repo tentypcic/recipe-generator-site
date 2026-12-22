@@ -159,18 +159,47 @@ function activeCorrection() {
     point
   } : null;
 }
+// S numbers are local to a layout. Compare physical points across layouts.
+function correctionPointKey(side, x, row) {
+  return side + ':' + x + ':' + row;
+}
+function otherCorrectionPoints(current) {
+  const result = new Map();
+  if (!$('showOthers').checked) return result;
+  recipes.forEach((lay,u) => {
+    if (u === current) return;
+    for (const side of ['A','B']) {
+      for (const [n,p] of correctionEntries(lay,u,side)) {
+        const x = recipeSlotX(u,side,n,lay);
+        if (!Number.isFinite(x)) continue;
+        const key = correctionPointKey(side,x,p.r);
+        if (!result.has(key)) result.set(key,[]);
+        result.get(key).push({layout:u+1, value:p.v});
+      }
+    }
+  });
+  return result;
+}
+function appendOtherValues(cell, entries) {
+  for (const {layout,value} of entries) {
+    const label = document.createElement('span');
+    label.className = 'slot-value-label other-value';
+    label.textContent = 'U' + layout + ': ' + csvReal(value) + ' mm';
+    cell.append(label);
+  }
+}
 function drawSlotPreview(cell, slot, r, lay, otherSlots) {
   const side = inZone('A', r) ? 'A' : 'B',
     p = lay.slotPoints[side][slot.number],
     active = p?.r === r;
-  const previous = otherSlots.get(side + ':' + slot.number + ':' + r) || [];
+  const previous = otherSlots.get(correctionPointKey(side,slot.x,r)) || [];
   if (!active && !previous.length) {
     cell.className += ' slot-line-only';
     return;
   }
   const marker = document.createElement('span');
   marker.className = 'slot-preview-point' + (active ? '' : ' previous');
-  marker.textContent = active ? side : 'U' + previous.join(',');
+  marker.textContent = active ? side : 'U' + previous.map(p => p.layout).join(',');
   marker.title = 'Szczelina S' + slot.number + ' · strona ' + side + ' · pozycja ' + r + ' · X=' + slot.x + ', Y=' + points.get(key(1, r))[1] + ' mm';
   cell.append(marker);
   if (active) {
@@ -179,12 +208,7 @@ function drawSlotPreview(cell, slot, r, lay, otherSlots) {
     value.textContent = csvReal(p.v) + ' mm';
     cell.append(value);
   }
-  for (const u of previous) {
-    const value = document.createElement('span');
-    value.className = 'slot-value-label other-value';
-    value.textContent = 'U' + u + ': ' + csvReal(recipes[u - 1].slotPoints[side][slot.number].v) + ' mm';
-    cell.append(value);
-  }
+  appendOtherValues(cell,previous);
 }
 function selectCorrection(value) {
   const [side, n] = value.split(':');
