@@ -300,46 +300,63 @@ def exercise(page):
     page.click("#review")
     page.click('#packageRows a[href="#magnesy"]')
     expect(magnets.locator("#clampX1")).to_be_focused()
-    magnets.fill("#clampX1", "123,5")
-    magnets.fill("#clampX2", "50")
-    assert magnets.evaluate("parseRecipe(exportText())[1].clamps[1]") == {"x": "50", "enabled": False}
+    magnets.fill("#clampX1", "1523,5")
+    magnets.press("#clampX1", "Enter")
+    for invalid in ("1600", "1243,51"):
+        magnets.fill("#clampX2", invalid)
+        magnets.press("#clampX2", "Enter")
+        expect(magnets.locator("#clampX2")).to_have_value("")
+        expect(magnets.locator("#clampWarning")).to_be_visible()
+    magnets.fill("#clampX2", "1243,5")
+    magnets.press("#clampX2", "Enter")
+    expect(magnets.locator("#clampX2")).to_have_value("1243,5")
+    magnets.fill("#clampX2", "1100")
+    magnets.press("#clampX2", "Enter")
+    assert magnets.evaluate("parseRecipe(exportText())[1].clamps[1]") == {"x": "1100", "enabled": False}
     magnets.fill("#clampX5", "0")
+    magnets.press("#clampX5", "Enter")
     magnets.click("#clampToggle5")
     layouts.last.click()
-    expect(magnets.locator("#clampX1")).to_have_value("123,5")
+    expect(magnets.locator("#clampX1")).to_have_value("1523,5")
     expect(magnets.locator("#clampX1")).to_have_attribute("data-inherited", "true")
     expect(magnets.locator("#clampToggle1")).to_have_attribute("aria-pressed", "true")
     layouts.nth(2).click()
     magnets.click("#clampToggle1")
     layouts.nth(1).click()
-    magnets.fill("#clampX1", "124")
+    magnets.fill("#clampX1", "1524")
+    magnets.press("#clampX1", "Enter")
     magnets.click("#undoLayout")
-    expect(magnets.locator("#clampX1")).to_have_value("123,5")
+    expect(magnets.locator("#clampX1")).to_have_value("1523,5")
     assert magnets.evaluate("recipes[2].clamps[0].enabled") is False
     magnets.click("#redoLayout")
-    expect(magnets.locator("#clampX1")).to_have_value("124")
+    expect(magnets.locator("#clampX1")).to_have_value("1524")
     layouts.nth(3).click()
-    expect(magnets.locator("#clampX1")).to_have_value("124")
+    expect(magnets.locator("#clampX1")).to_have_value("1524")
     expect(magnets.locator("#clampToggle1")).to_have_attribute("aria-pressed", "false")
-    magnets.fill("#clampX1", "300")
+    magnets.fill("#clampX1", "1700")
+    magnets.press("#clampX1", "Enter")
     magnets.click("#clampReset1")
-    expect(magnets.locator("#clampX1")).to_have_value("124")
+    expect(magnets.locator("#clampX1")).to_have_value("1524")
     layouts.nth(1).click()
-    magnets.fill("#clampX1", "123,5")
+    magnets.fill("#clampX1", "1523,5")
+    magnets.press("#clampX1", "Enter")
     layouts.last.click()
-    expect(magnets.locator("#clampX1")).to_have_value("123,5")
+    expect(magnets.locator("#clampX1")).to_have_value("1523,5")
     magnets.fill("#clampX3", "678.25")
+    magnets.press("#clampX3", "Enter")
+    assert magnets.evaluate("positionIssue(recipes,1,1,'950',true).includes('U10')")
+    assert magnets.evaluate("!positionIssue(recipes,1,1,'958,25',true)")
     magnets.click("#clampToggle3")
     csv = magnets.evaluate("exportText()").splitlines()
     assert len(csv) == 201 and all(len(row.split(";")) == 25 for row in csv)
     assert all(row.endswith(";0;0;0") for row in csv[81:181])
     assert not magnets.evaluate("recipes.slice(4,9).some(l => l.clamps.some(c => c.x || c.enabled))")
-    assert csv[41].endswith(";1;123,5;0") and csv[181].endswith(";1;123,5;0")
-    assert csv[21].endswith(";1;123,5;1") and csv[25].endswith(";5;0;1")
+    assert csv[41].endswith(";1;1523,5;0") and csv[181].endswith(";1;1523,5;0")
+    assert csv[21].endswith(";1;1523,5;1") and csv[25].endswith(";5;0;1")
     assert all(row.endswith(";0;0;0") for row in csv[1:21])
     assert magnets.evaluate("parseRecipe(exportText())[9].clamps[2]") == {"x": "678,25", "enabled": True, "overrides": 3}
     assert magnets.evaluate("""() => {
-      try { parseRecipe(exportText().replace(';1;123,5;1', ';2;123,5;1')); }
+      try { parseRecipe(exportText().replace(';1;1523,5;1', ';2;1523,5;1')); }
       catch { return true; }
       return false;
     }""")
@@ -362,7 +379,7 @@ def exercise(page):
     magnets.locator("#comparePlot").hover()
     expect(magnets.locator("#maxXY")).to_contain_text("Y ")
     magnets.locator("#maxBeams button").first.click()
-    expect(magnets.locator("#maxBeamX")).to_contain_text("123,5")
+    expect(magnets.locator("#maxBeamX")).to_contain_text("1523,5")
     magnets.locator("#comparison").get_by_role("button", name="Przywróć okno").click()
     expect(magnets.locator("#maxBeamBar")).to_be_hidden()
     slider = magnets.locator("#beamSlider")
@@ -400,6 +417,7 @@ def exercise(page):
         a,b = [magnets.locator(f"#cylinder{side}{n}").bounding_box() for side in "AB"]
         assert a["y"] == b["y"] and a["height"] == b["height"]
     magnets.select_option("#cylinderA1", "1")
+    expect(magnets.locator('#cylinderA2 option[value="1"]')).to_have_js_property("disabled", True)
     magnets.select_option("#cylinderB1", index=1)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(2)
     expect(magnets.locator("#comparePlot [data-stamp]").first).to_have_attribute("fill", "none")
@@ -437,7 +455,7 @@ def exercise(page):
     expect(magnets.locator("#removeClamp")).to_be_hidden()
     expect(magnets.locator("#comparePlot [data-beam='1']")).to_have_count(0)
     assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].x") == ""
-    assert magnets.evaluate("recipes[1].clamps[0].x") == "123,5"
+    assert magnets.evaluate("recipes[1].clamps[0].x") == "1523,5"
     assert magnets.evaluate("recipes[9].clamps[2].x") == "678.25"
     layouts.nth(1).click()
     magnets.click("#editBeam2")
@@ -526,7 +544,7 @@ def exercise(page):
     page.click("#closePackage")
     legacy = json.loads(project)
     clamps = legacy["tabs"]["magnesy"]["content"].pop("upperClamps")
-    assert clamps[1][0] == {"enabled": True, "x": "123,5"}
+    assert clamps[1][0] == {"enabled": True, "x": "1523,5"}
     old = legacy["tabs"]["poszycie"]["content"]["layouts"][0]
     del old["correctedElements"], old["mixedElements"]
     old["points"][0]["slot"] = 9

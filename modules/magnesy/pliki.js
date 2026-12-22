@@ -22,6 +22,8 @@
   $('magnetDXF').onchange = () => openFile($('magnetDXF'), importMagnetDXF);
   $('recipeFile').onchange = () => openFile($('recipeFile'), async (t, n) => {
     const data = parseRecipe(t);
+    const issues = clampErrors(data);
+    if (issues.length) throw Error(issues[0]);
     if (!await askEditor('Wczytaj magnesy z CSV', 'Zastąpisz wszystkie ułożenia magnesów wraz z dociskami.', 'Wczytaj CSV', {file:n})) return false;
     recipes = data;
     generatorNaming.imported(n.replace(/\.csv$/i, ''));

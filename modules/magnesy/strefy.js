@@ -28,6 +28,10 @@ function zoneChangeErrors(split) {
   const issues = [];
   const belongs = (side, r) => side === 'A' ? r >= 1 && r <= split : r > split && r <= maxR;
   recipes.forEach((lay, u) => ['A', 'B'].forEach(side => {
+    if (hasMagnetBeams(lay)) lay.clamps.forEach((c,i) => c.tool?.rows.forEach((r,j) => {
+      if (r && stampNames[j][0] === side && !belongs(side,r))
+        issues.push('U'+(u+1)+' · Belka '+(i+1)+' · '+stampNames[j]+' poza strefą '+side+'.');
+    }));
     lay[side].forEach((b, i) => {
       const rows = b.m.filter(Boolean);
       if (!rows.length) return;

@@ -24,10 +24,44 @@ function clampIssue(clamp) {
   }
   return '';
 }
+// Fixed beam order: X decreases from beam 1 to 5. Leave room for skipped beams.
+function clampLimits(data, u, i, inherited = false) {
+  let min = -Infinity, max = Infinity, lower, upper;
+  for (let k = u; k < data.length; k++) {
+    if (!hasMagnetBeams(data[k])) continue;
+    if (k !== u && (!inherited || data[k].clamps[i].overrides & ownPosition)) break;
+    data[k].clamps.forEach((other, j) => {
+      if (j === i || !other.x || clampIssue(other)) return;
+      const limit = Number((parseNumber(other.x) + (j-i)*clampBeamWidthMM).toFixed(6));
+      const source = 'U' + (k+1) + ', belka ' + (j+1);
+      if (j > i && limit > min) { min = limit; lower = source; }
+      if (j < i && limit < max) { max = limit; upper = source; }
+    });
+    if (!inherited) break;
+  }
+  return {min, max, lower, upper};
+}
+function positionIssue(data, u, i, value, inherited = false) {
+  if (!value) return '';
+  const issue = clampIssue({x:value});
+  if (issue) return issue;
+  const x = parseNumber(value);
+  const {min, max, lower, upper} = clampLimits(data, u, i, inherited);
+  if (x < min) return lower + ' · X musi wynosić co najmniej ' + csvReal(min) + ' mm.';
+  if (x > max) return upper + ' · X może wynosić najwyżej ' + csvReal(max) + ' mm.';
+  return '';
+}
+function beamIssue(data, u, i) {
+  const c = data[u].clamps[i];
+  return clampIssue(c) || positionIssue(data,u,i,c.x) || toolIssue(c);
+}
+function showClampWarning(message) {
+  $('clampWarning').textContent = message;
+}
 function clampErrors(data) {
   const issues = [];
   data.forEach((layout, u) => hasMagnetBeams(layout) && layout.clamps.forEach((clamp, i) => {
-    const issue = clampIssue(clamp) || toolIssue(clamp);
+    const issue = beamIssue(data,u,i);
     if (issue) issues.push('U' + (u+1) + ' · Docisk ' + (i+1) + ' · ' + issue);
   }));
   return issues;
@@ -87,6 +121,7 @@ function restoreClamps(data, saved) {
   syncClamps(data, true);
 }
 function renderClamps(u) {
+  showClampWarning('');
   const controls = $('clampControls');
   if (!controls.children.length) {
     for (let i = 0; i < 5; i++) {
@@ -116,6 +151,18 @@ function renderClamps(u) {
         stampBeam = i;
         picking = null;
         const clamp = recipes[index].clamps[i];
+        if (this === input || this === reset) {
+          const candidate = this === input ? input.value.trim() :
+            recipes[previousClampLayout(recipes,index)].clamps[i].x;
+          const error = positionIssue(recipes,index,i,candidate,true);
+          if (error) {
+            input.value = clamp.x;
+            renderClamps(index);
+            renderComparison();
+            showClampWarning('Belka '+(i+1)+' · Nie zmieniono X. '+error);
+            return;
+          }
+        }
         if (this === reset) delete clamp.overrides;
         else {
           if (this === input) clamp.x = input.value.trim();
@@ -126,7 +173,20 @@ function renderClamps(u) {
         renderClamps(index);
         renderBase();
       }
-      input.oninput = reset.onclick = toggle.onclick = change;
+      // Keep partial numbers out of the recipe and history until Enter or blur.
+      input.oninput = () => {
+        const error = positionIssue(recipes,stampLayout,i,input.value.trim(),true);
+        input.setAttribute('aria-invalid', String(!!error));
+        card.querySelector('small').textContent = error;
+      };
+      input.onkeydown = event => {
+        if (event.key === 'Escape') {
+          input.value = recipes[stampLayout].clamps[i].x;
+          renderClamps(stampLayout);
+        }
+        if (event.key === 'Enter' || event.key === 'Escape') input.blur();
+      };
+      input.onchange = reset.onclick = toggle.onclick = change;
     }
   }
   const source = previousClampLayout(recipes,u);
@@ -155,7 +215,7 @@ function renderClamps(u) {
       control.dataset.inherited = String(Boolean(inherited));
       control.title = inherited ? 'Przejęto z U' + (source + 1) : 'Ustawienie tego ułożenia';
     }
-    const issue = clampIssue(clamp) || toolIssue(clamp);
+    const issue = beamIssue(recipes,u,i);
     input.setAttribute('aria-invalid', String(Boolean(issue)));
     card.querySelector('small').textContent = issue;
   });
@@ -170,7 +230,7 @@ function renderClamps(u) {
 window.addEventListener('wj-locate-clamp', () => {
   for (const [u, layout] of recipes.entries()) {
     if (!hasMagnetBeams(layout)) continue;
-    const i = layout.clamps.findIndex(c => clampIssue(c) || toolIssue(c));
+    const i = layout.clamps.findIndex((c,i) => beamIssue(recipes,u,i));
     if (i < 0) continue;
     $('layout').value = u;
     stampBeam = i;

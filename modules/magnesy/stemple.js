@@ -46,7 +46,7 @@ function pickCylinderPoint(p) {
   const input = $('clampX'+(stampBeam+1));
   input.value = csvReal(Number(p.x.toFixed(2)));
   picking = null;
-  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function updateBeamBar(u) {
   $('maxBeamBar').hidden = !u;
@@ -77,6 +77,22 @@ function updateBeamBar(u) {
   $('maxBeamX').textContent = x ? 'X '+x+' mm' : 'Brak pozycji X';
   $('maxPickX').textContent = picking === null ? 'Wskaż X' : 'Anuluj';
   $('maxPickX').setAttribute('aria-pressed',String(picking !== null));
+}
+function occupiedRows(u, beam, slot) {
+  const taken = new Set();
+  for (let k=u;k<recipes.length;k++) {
+    if (!hasMagnetBeams(recipes[k])) continue;
+    const t = recipes[k].clamps[beam].tool;
+    if (k > u && (t?.stamp || (t?.mask & (1 << slot)))) break;
+    t?.rows.forEach((r,j) => { if (r && j !== slot) taken.add(r); });
+  }
+  return taken;
+}
+function duplicateRows(beam) {
+  return recipes.map(layout => {
+    const rows = layout.clamps[beam].tool?.rows || [];
+    return rows.filter((r,i) => r && rows.indexOf(r) !== i);
+  });
 }
 function renderTool(u) {
   const box = $('stampEditor');
@@ -109,6 +125,8 @@ function renderTool(u) {
       renderTool(stampLayout);
     };
     function change(i, value) {
+      const before = recipes.map(l => structuredClone(l.clamps[stampBeam]));
+      const duplicates = duplicateRows(stampBeam);
       const beam = recipes[stampLayout].clamps[stampBeam];
       const tool = beam.tool ??= blankTool();
       if (i === -1) tool.mask = 0;
@@ -124,6 +142,14 @@ function renderTool(u) {
         if (stampLayout > 1) tool.mask |= 1 << i;
       }
       syncClamps(recipes);
+      const conflict = duplicateRows(stampBeam).findIndex((rows,k) =>
+        rows.length > duplicates[k].length || rows.some(r => !duplicates[k].includes(r)));
+      if (conflict >= 0) {
+        recipes.forEach((l,k) => l.clamps[stampBeam] = before[k]);
+        renderClamps(stampLayout);
+        showClampWarning('U'+(conflict+1)+' · Ten wiersz zajmuje już inny siłownik tej belki.');
+        return;
+      }
       renderClamps(stampLayout);
       renderBase();
     }
@@ -164,9 +190,14 @@ function renderTool(u) {
   stampNames.forEach((name,i) => {
     const select = $('cylinder'+name);
     select.disabled = t.stamp;
+    const taken = occupiedRows(u,stampBeam,i);
     const opts = [new Option('Brak','0')];
     for (let r=1;r<=maxR;r++) {
-      if (inZone(name[0],r) && points.has(key(1,r))) opts.push(new Option(String(r),String(r)));
+      if (!inZone(name[0],r) || !points.has(key(1,r))) continue;
+      const option = new Option(String(r),String(r));
+      option.disabled = taken.has(r) && r !== t.rows[i];
+      if (option.disabled) option.textContent += ' (zajęty)';
+      opts.push(option);
     }
     if (!opts.some(o => +o.value === t.rows[i])) opts.push(new Option(t.rows[i]+' !',String(t.rows[i])));
     select.replaceChildren(...opts);
@@ -174,7 +205,10 @@ function renderTool(u) {
   });
 }
 function beamSlider(group, x, y, pitch, left, right, i) {
-  const min = Math.min(left,x), max = Math.max(right,x);
+  const bounds = clampLimits(recipes,Number($('layout').value),i,true);
+  const min = Math.max(bounds.min,Math.min(left,x));
+  const max = Math.min(bounds.max,Math.max(right,x));
+  if (x < min || x > max) return;
   const unit = Math.max(pitch, 20 / (svg.getScreenCTM()?.a || 1));
   const track = svgNode('line',{x1:min,x2:max,y1:y,y2:y,stroke:'#9baec5',
     'stroke-width':3,'vector-effect':'non-scaling-stroke','stroke-linecap':'round'});
@@ -191,8 +225,8 @@ function beamSlider(group, x, y, pitch, left, right, i) {
   const input = $('clampX'+(i+1));
   const limit = value => Math.max(min, Math.min(max, value));
   function commit(value) {
-    input.value = csvReal(Number(limit(value).toFixed(2)));
-    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.value = csvReal(limit(Number(value.toFixed(2))));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
   }
   handle.onkeydown = e => {
     const step = e.shiftKey ? 10 : 1;
@@ -244,45 +278,47 @@ function drawCylinders(top,bottom,pitch,left,right) {
     if (editorMode === 'clamps' && stampBeam === i) {
       beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
     }
-    const x = parseNumber(c.x), color = c.enabled ? '#143cca' : '#46576e';
+    const x = parseNumber(c.x);
+    const selected = editorMode === 'clamps' && stampBeam === i;
+    const color = !c.enabled ? '#576980' : selected ? '#005bd1' : '#205480';
     const beam = {
-      y:top-pitch*.42, height:bottom-top+pitch*.84,
-      'stroke-linejoin':'round',
-      'stroke-dasharray':c.enabled ? 'none' : '6 4'
+      y:top-pitch*.42, height:bottom-top+pitch*.84, stroke:color,
+      'vector-effect':'non-scaling-stroke',
+      'stroke-dasharray':c.enabled ? 'none' : '5 4'
     };
-    appendOutlinedShape(g, 'rect', {
-      ...beam, x:x-clampBeamWidthMM/2, width:clampBeamWidthMM
-    }, {
-      fill:'#143cca', 'fill-opacity':.18, stroke:color, 'stroke-width':2.5, 'data-beam':i+1
-    });
-    function label(name,y,dx) {
-      const t = svgNode('text',{x:x+dx,y,'font-size':pitch*.6,'font-weight':700,
-        'text-anchor':'middle',fill:color,stroke:'white','stroke-width':pitch*.1,'paint-order':'stroke'});
-      t.textContent = name;
-      g.append(t);
-    }
-    label('Belka '+(i+1),bottom+pitch,0);
+    g.append(svgNode('rect',{
+      ...beam, x:x-clampBeamWidthMM/2, width:clampBeamWidthMM,
+      fill:'#2284f4', 'fill-opacity':!c.enabled ? .06 : selected ? .21 : .13,
+      'stroke-width':selected ? 2 : 1.2, 'data-beam':i+1
+    }));
+    // Keep labels within the beam footprint even at minimum spacing.
+    const unit = Math.min(pitch,clampBeamWidthMM/1.8);
+    const tag = svgNode('g',{transform:'translate('+x+' '+(bottom+pitch*1.03)+')'});
+    tag.append(svgNode('rect',{x:-unit*.75,y:-unit*.44,width:unit*1.5,height:unit*.88,
+      rx:unit*.22,fill:selected ? '#005bd1' : c.enabled ? '#d9eafb' : '#e5eaf0'}));
+    const number = svgNode('text',{'text-anchor':'middle',y:unit*.21,'font-size':unit*.59,
+      'font-weight':700,fill:selected ? 'white' : color});
+    number.textContent = 'B'+(i+1);
+    tag.append(number);
+    g.append(tag);
     if (c.tool?.stamp) {
-      appendOutlinedShape(g, 'rect', {
-        ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM
-      }, {
-        fill:'none', stroke:color, 'stroke-width':3, 'data-stamp-contact':i+1
-      });
-      const mid = bottom + pitch*1.72;
-      const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+')'});
-      badge.append(svgNode('rect',{x:-pitch*1.45,y:-pitch*.31,width:pitch*2.9,height:pitch*.62,rx:pitch*.16,fill:color}));
-      const text = svgNode('text',{'text-anchor':'middle',y:pitch*.16,'font-size':pitch*.45,'font-weight':700,fill:'white'});
+      g.append(svgNode('rect',{
+        ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM,
+        fill:color,'fill-opacity':c.enabled ? .15 : .04,'stroke-width':1.5,'data-stamp-contact':i+1
+      }));
+      const text = svgNode('text',{x,y:bottom+pitch*1.97,'text-anchor':'middle',
+        'font-size':unit*.36,'font-weight':700,fill:color,'data-stamp-beam':i+1});
       text.textContent = 'STEMPEL';
-      badge.append(text);
-      g.append(badge);
+      g.append(text);
       return;
     }
     c.tool?.rows.forEach((s,j) => {
       if (!s || !points.has(key(1,s))) return;
       const y = -points.get(key(1,s))[1];
-      appendOutlinedShape(g, 'circle', {cx:x,cy:y,r:clampContactWidthMM/2}, {
-        fill:'none', stroke:color, 'stroke-width':3, 'data-stamp':stampNames[j]
-      });
+      g.append(svgNode('circle',{cx:x,cy:y,r:clampContactWidthMM/2,
+        fill:'none', stroke:color,'vector-effect':'non-scaling-stroke',
+        'stroke-width':selected ? 2.5 : 2, 'data-stamp':stampNames[j]
+      }));
     });
   });
   svg.append(layer);

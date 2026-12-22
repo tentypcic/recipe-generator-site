@@ -405,3 +405,8 @@ main.wj-recipe #compareLayers label {
 @media(max-width:640px) {
   #compareLayers { width:100%; justify-content:space-between; gap:6px; }
 }
+#clampWarning:empty { display:none; }
+#clampWarning {
+  color:#942814; background:#fff0eb; border-left:3px solid #ba3922;
+  padding:6px 10px; font-size:13px; font-weight:600;
+}
