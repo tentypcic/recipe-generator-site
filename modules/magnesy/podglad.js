@@ -4,10 +4,10 @@ function svgNode(tag, attrs) {
   return el;
 }
 // Separate overlays from the DXF without changing their dimensions or hit targets.
-function appendOutlinedShape(parent, tag, geometry, style) {
+function appendOutlinedShape(parent, tag, geometry, style, outlineColor = 'white', outlineOpacity = .88) {
   const shape = {...geometry, 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none'};
   parent.append(
-    svgNode(tag, {...shape, fill: 'none', stroke: 'white', 'stroke-opacity': .88,
+    svgNode(tag, {...shape, fill: 'none', stroke: outlineColor, 'stroke-opacity': outlineOpacity,
       'stroke-width': style['stroke-width'] + 2.5, 'aria-hidden': 'true'}),
     svgNode(tag, {...shape, ...style})
   );
@@ -203,8 +203,8 @@ function renderComparison() {
     appendOutlinedShape(svg, 'path', {
       d: weldPath, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
     }, {
-      'data-welds': '', fill: 'none', stroke: '#E6007E', 'stroke-width': 4.5
-    });
+      'data-welds': '', fill: 'none', stroke: '#FFD000', 'stroke-width': 4.5
+    }, '#594500', 1);
   }
   const seams = outline.seams?.[layoutIndex] ?? [];
   const overlay = svgNode('g', {
