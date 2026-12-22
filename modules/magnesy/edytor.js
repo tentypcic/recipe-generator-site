@@ -226,7 +226,7 @@ function render() {
   if (inClamps && plot.parentNode !== $('clampPlot')) $('clampPlot').append(plot);
   if (!inClamps && plot.parentNode === $('clampPlot')) document.querySelector('.matrix-panel').prepend(plot);
   plot.hidden = !inClamps && !comparing;
-  plot.querySelector('h2').textContent = inClamps ? 'Belki na poszyciu' : 'Magnesy i piny na poszyciu';
+  $('comparisonTitle').textContent = inClamps ? 'Rozmieszczenie górnych belek dociskowych' : 'Podgląd zbiorczy poszycia';
   if (inClamps) renderClamps(u);
   const sourceSlots = slotsForLayout(u);
   $('correctionSource').textContent = (outline.correctionSlots ? 'Poszycie' : 'Recepta') + ' · U' + (u + 1) + ' · ' + (sourceSlots.map(s => 'S' + s.number + ' (X ' + csvReal(s.x) + ' mm' + (s.after < 1 ? ', poza siatką' : '') + ')').join(', ') || 'brak szczelin');
