@@ -372,8 +372,8 @@ def exercise(page):
     magnets.click("#editBeam1")
     magnets.locator("#comparison").get_by_role("button", name="Powiększ okno").click()
     expect(magnets.locator("#maxBeamBar")).to_be_visible()
-    expect(magnets.locator("#compareLayers input:checked")).to_have_count(4)
-    for layer in ("Pins", "Magnets", "Corrections", "Clamps"):
+    expect(magnets.locator("#compareLayers input:checked")).to_have_count(5)
+    for layer in ("Pins", "Magnets", "Corrections", "Welds", "Clamps"):
         legend = magnets.locator(f'[data-layer="layer{layer}"]').first
         magnets.uncheck("#layer"+layer)
         expect(legend).to_be_hidden()
@@ -605,11 +605,23 @@ def exercise(page):
     expect(page.locator("#packageCompare")).to_be_hidden()
     expect(page.locator("#packageRows .changed")).to_have_count(0)
     page.click("#closePackage")
+    layers = tab("magnesy")
+    layers.click("#tabCompare")
+    layers.uncheck("#layerWelds")
+    layers.uncheck("#layerPins")
     for reload_page in (False, True):
         if reload_page:
             page.wait_for_function("draftIsSaved()")
             page.reload()
             expect(page.locator("#save")).to_be_enabled()
+            layers = tab("magnesy")
+            for mode in ("#tabClamps", "#tabCompare"):
+                layers.click(mode)
+                expect(layers.locator("#layerWelds")).not_to_be_checked()
+                expect(layers.locator("#layerPins")).not_to_be_checked()
+                expect(layers.locator("#compareLayers input:checked")).to_have_count(3)
+            layers.check("#layerWelds")
+            layers.check("#layerPins")
         assert tab("magnesy").evaluate("recipes.map(l => l.clamps)") == clamps
         for key, scale in (("piny", "v.s"), ("poszycie", "cam.z")):
             frame = tab(key)

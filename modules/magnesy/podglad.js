@@ -74,7 +74,23 @@ function gridPitch(values) {
   const axis = [...new Set(values)].sort((a, b) => a - b);
   return axis.slice(1).reduce((m, v, i) => Math.min(m, v - axis[i]), Infinity);
 }
-document.getElementById('compareLayers').addEventListener('change', event => {
+// Both previews share these browser preferences across projects.
+const compareLayers = document.getElementById('compareLayers');
+const layerKey = id => 'wj-layers:' + new URL('.', location.href).pathname + ':' + id;
+for (const input of compareLayers.querySelectorAll('input[type="checkbox"]')) {
+  try {
+    const saved = localStorage.getItem(layerKey(input.id));
+    if (saved === 'true' || saved === 'false') input.checked = saved === 'true';
+  } catch {
+    // When storage is blocked, retain the HTML defaults.
+  }
+}
+compareLayers.addEventListener('change', event => {
+  try {
+    localStorage.setItem(layerKey(event.target.id), String(event.target.checked));
+  } catch {
+    // Layer controls still work for this session.
+  }
   if (event.target.id === 'layerClamps' && editorMode === 'clamps') {
     picking = null;
     renderTool(Number($('layout').value));
