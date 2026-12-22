@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="modules/magnesy/magnesy.css?v=ux2-6">
     <link rel="stylesheet" href="shared/interfejs.css?v=ux2-9">
     <script defer src="shared/podglad.js?v=ux2-8"></script>
-    <link rel="stylesheet" href="modules/magnesy/panel.css?v=beams2">
+    <link rel="stylesheet" href="modules/magnesy/panel.css?v=matrix2">
   </head>
   <body data-module="magnesy">
     <input type="hidden" id="trainType">
@@ -103,11 +103,7 @@
             <p id="zoneFeedback" class="status" role="status" aria-live="polite" hidden></p>
           </details>
           <section class="panel left-panel">
-            <label class="compact-check">
-              <input id="showOthers" type="checkbox" checked> Pokaż przypisania z innych ułożeń</label>
-            <label id="slotPreviewToggle" class="compact-check" style="margin-top:10px">
-              <input id="showSlotValues" type="checkbox" onchange="draw()"> Pokaż punkty szczelin z wartościami</label>
-            <button id="clearLayout" style="margin-top:10px;width:100%">Wyzeruj ułożenie</button>
+            <button id="clearLayout" style="width:100%">Wyzeruj ułożenie</button>
             <div class="tools">
               <details>
                 <summary>Kontrola i narzędzia</summary>
@@ -209,6 +205,12 @@
                 <button type="button" data-factor="0.8" aria-label="Pomniejsz widok">−</button>
               </div>
             </div>
+            <div class="drawing-options matrix-options" role="group" aria-label="Widoczność w matrycy">
+              <label class="compact-check">
+                <input id="showOthers" type="checkbox" checked aria-controls="grid">Pokaż przypisania z innych ułożeń</label>
+              <label id="slotPreviewToggle" class="compact-check">
+                <input id="showSlotValues" type="checkbox" onchange="draw()" aria-controls="grid">Pokaż punkty szczelin z wartościami</label>
+            </div>
             <div class="scroll" id="gridViewport">
               <div id="gridStart" class="preview-start">
                 <strong>Brak siatki przyrządu</strong>
@@ -226,6 +228,7 @@
             <div id="matrixHelp" class="preview-help" popover aria-label="Pomoc podglądu">
               <strong>Obsługa podglądu</strong>
               <p><span id="modeHint">Układ schematyczny: belki na kolumnach, magnesy na wierszach. W zakładce „Rozmieszczenie” przypisz belki i magnesy. W zakładce Korekcje wybierz szczelinę, podaj wartość w mm i wyłącz magnesy, które nie mają brać udziału w tej korekcji.</span></p>
+              <p>Fioletowe szczeliny pokazują punkty z innych ułożeń. Aby je zmienić, wybierz odpowiednie ułożenie.</p>
               <p>A1/B1 oznacza stronę A/B i belkę 1.</p>
               <p id="spacingHelp">Odstęp belek po tej samej stronie wynosi co najmniej 227,5 mm w osi X. Odstęp magnesów na jednej belce wynosi co najmniej 161,5 mm w osi Y.</p>
               <button type="button" popovertarget="matrixHelp" popovertargetaction="hide">Zamknij</button>
@@ -263,14 +266,14 @@
     <script src="modules/magnesy/import-dxf.js?v=okna1"></script>
     <script src="modules/magnesy/podglad.js?v=scale1"></script>
     <script src="modules/magnesy/matryca.js?v=ux2-6"></script>
-    <script src="modules/magnesy/korekcje.js?v=slotx1"></script>
+    <script src="modules/magnesy/korekcje.js?v=matrix2"></script>
     <script src="modules/magnesy/format-csv.js?v=ux2-6"></script>
     <script src="modules/magnesy/format-projektu.js?v=ux2-6"></script>
     <script src="modules/magnesy/dociski.js?v=beams3"></script>
     <script src="modules/magnesy/stemple.js?v=beams3"></script>
     <script src="modules/magnesy/stan.js?v=ux2-6"></script>
     <script src="modules/magnesy/strefy.js?v=beams2"></script>
-    <script src="modules/magnesy/widok-matrycy.js?v=slotx1"></script>
+    <script src="modules/magnesy/widok-matrycy.js?v=matrix2"></script>
     <script src="modules/magnesy/sterowanie-podgladem.js?v=scale1"></script>
     <script src="modules/magnesy/pliki.js?v=beams2"></script>
     <script src="modules/magnesy/edytor.js?v=previewtitles1"></script>

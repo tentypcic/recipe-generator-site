@@ -301,8 +301,15 @@ def exercise(page):
     }""")
     for mode in ("corrections", "magnets"):
         magnets.evaluate("mode => { editorMode=mode; draw() }", mode)
-        expect(magnets.locator("#grid .other-value")).to_have_count(0)
+        expect(magnets.locator("#grid th.reference-slot")).to_have_text("U2 · S1")
+        expect(magnets.locator("#grid .reference-slot .other-value")).to_have_text(["U2: 0,3 mm", "U2: 0,4 mm"])
+        expect(magnets.locator("#grid .reference-slot button, #grid td:not(.reference-slot) .other-value")).to_have_count(0)
+        expect(magnets.locator(".matrix-panel #showOthers")).to_be_visible()
+        magnets.uncheck("#showOthers")
+        expect(magnets.locator("#grid .reference-slot")).to_have_count(0)
+        magnets.check("#showOthers")
         magnets.evaluate("outline.correctionSlots[0]=[{number:2,x:slotX2}];draw()")
+        expect(magnets.locator("#grid .reference-slot")).to_have_count(0)
         expect(magnets.locator("#grid .other-value")).to_have_text(["U2: 0,3 mm", "U2: 0,4 mm"])
         magnets.evaluate("outline.correctionSlots[0]=[{number:1,x:slotX1}];draw()")
     magnets.evaluate("""() => {

@@ -16,6 +16,9 @@ function draw() {
   }
   table.createCaption().textContent = 'Kolumny';
   const shown = slotsForLayout(+$('layout').value);
+  const otherSlots = otherCorrectionPoints(+$('layout').value,shown);
+  const direction = Math.sign((points.get(key(1,1))?.[0] ?? 0) - (points.get(key(maxC,1))?.[0] ?? 0));
+  shown.sort((a,b) => direction * (a.x-b.x));
   const slotsByColumn = new Map();
   for (const slot of shown) {
     if (!slotsByColumn.has(slot.after)) slotsByColumn.set(slot.after, []);
@@ -29,7 +32,8 @@ function draw() {
     for (const slot of slotsByColumn.get(c - 1) || []) {
       const cell = document.createElement('th');
       cell.className = 'slot-cell slot-head';
-      cell.textContent = 'S' + slot.number;
+      if (slot.sources) cell.classList.add('reference-slot');
+      cell.textContent = slot.sources ? [...slot.sources].join(' / ') : 'S' + slot.number;
       cell.title = 'Szczelina ' + slot.number + ' · X=' + slot.x + ' mm';
       head.append(cell);
     }
@@ -50,7 +54,6 @@ function draw() {
       }
     }));
   });
-  const otherSlots = otherCorrectionPoints(+$('layout').value);
   const used = new Map();
   const lay = recipes[+$('layout').value];
   const correctionOff = editorMode === 'corrections' && effectiveCorrectionOff(lay);
@@ -148,7 +151,10 @@ function draw() {
       for (const slot of slotsByColumn.get(c - 1) || []) {
         const cell = document.createElement('td');
         cell.className = 'slot-cell';
-        if (editorMode !== 'corrections') {
+        if (slot.sources) {
+          cell.classList.add('reference-slot');
+          drawSlotPreview(cell,slot,r,lay,otherSlots);
+        } else if (editorMode !== 'corrections') {
           if (editorMode === 'magnets' && $('showSlotValues').checked) drawSlotPreview(cell, slot, r, lay, otherSlots);else cell.className += ' slot-line-only';
         } else {
           const side = inZone('A', r) ? 'A' : 'B',
@@ -211,7 +217,6 @@ function fitGrid() {
   stage.style.width = w * scale + 'px';
   stage.style.height = h * scale + 'px';
   if (editorMode !== 'corrections') return;
-  const shown = slotsForLayout(+$('layout').value);
   const correction = activeCorrection(),
     roles = correctionBeamColumns(recipes[+$('layout').value], correction);
   if (!roles.size) return;
@@ -219,29 +224,27 @@ function fitGrid() {
     roleCode = role => role === 'fixed' ? 'N' : role === 'moving' ? 'P' : 'N/P',
     head = table.querySelector('tr');
   if (!head) return;
-  let index = 0;
+  const columns = head.querySelectorAll('th:not(.slot-cell)');
   for (let c = maxC; c >= 1; c--) {
     const role = roles.get(c),
-      th = head.children[index++];
+      th = columns[maxC-c];
     if (role && th) {
       th.classList.add('correction-beam-' + role);
       th.textContent = `${c} ${roleCode(role)}`;
       th.title = 'Belka ' + roleName(role) + ' korekcji ' + correction.side + ' · numer ' + (role === 'fixed' ? correction.point.fixed : role === 'moving' ? correction.point.moving : correction.point.fixed + '/' + correction.point.moving);
     }
-    index += shown.filter(s => s.after === c - 1).length;
   }
   for (const row of table.querySelectorAll('tr')) {
     if (row === head) continue;
-    index = 0;
+    const cells = row.querySelectorAll('td:not(.slot-cell)');
     for (let c = maxC; c >= 1; c--) {
       const role = roles.get(c),
-        cell = row.children[index++];
+        cell = cells[maxC-c];
       if (role && cell) {
         cell.classList.add('correction-beam-' + role + '-cell');
         const point = cell.firstElementChild;
         if (point) point.classList.add('correction-beam-' + role + '-point');
       }
-      index += shown.filter(s => s.after === c - 1).length;
     }
   }
 }

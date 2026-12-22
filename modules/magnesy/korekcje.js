@@ -163,15 +163,25 @@ function activeCorrection() {
 function correctionPointKey(side, x, row) {
   return side + ':' + x + ':' + row;
 }
-function otherCorrectionPoints(current) {
+function otherCorrectionPoints(current, shown) {
   const result = new Map();
-  if (!$('showOthers').checked) return result;
+  const showPoints = editorMode === 'corrections' || (editorMode === 'magnets' && $('showSlotValues').checked);
+  if (!showPoints || !$('showOthers').checked) return result;
+  const byX = new Map(shown.map(slot => [slot.x,slot]));
   recipes.forEach((lay,u) => {
     if (u === current) return;
+    const source = slotsForLayout(u,lay);
     for (const side of ['A','B']) {
       for (const [n,p] of correctionEntries(lay,u,side)) {
         const x = recipeSlotX(u,side,n,lay);
-        if (!Number.isFinite(x)) continue;
+        const slot = source.find(s => s.number === Number(n) && s.x === x);
+        if (!slot || slot.after < 1) continue;
+        if (!byX.has(x)) {
+          const reference = {...slot, sources:new Set()};
+          byX.set(x,reference);
+          shown.push(reference);
+        }
+        byX.get(x).sources?.add('U'+(u+1)+' · S'+n);
         const key = correctionPointKey(side,x,p.r);
         if (!result.has(key)) result.set(key,[]);
         result.get(key).push({layout:u+1, value:p.v});
@@ -190,7 +200,7 @@ function appendOtherValues(cell, entries) {
 }
 function drawSlotPreview(cell, slot, r, lay, otherSlots) {
   const side = inZone('A', r) ? 'A' : 'B',
-    p = lay.slotPoints[side][slot.number],
+    p = slot.sources ? null : lay.slotPoints[side][slot.number],
     active = p?.r === r;
   const previous = otherSlots.get(correctionPointKey(side,slot.x,r)) || [];
   if (!active && !previous.length) {

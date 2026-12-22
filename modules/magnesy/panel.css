@@ -410,3 +410,17 @@ main.wj-recipe #compareLayers label {
   color:#942814; background:#fff0eb; border-left:3px solid #ba3922;
   padding:6px 10px; font-size:13px; font-weight:600;
 }
+
+.matrix-options {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 14px;
+}
+.matrix-options .compact-check { font-size:13px; }
+.grid th.reference-slot { background:#eee6ff; color:#593284; white-space:nowrap; padding:0 5px; }
+.grid td.reference-slot {
+  background:linear-gradient(to right,transparent calc(50% - 1px),#aa88dc calc(50% - 1px),#aa88dc calc(50% + 1px),transparent calc(50% + 1px));
+}
+.grid td.reference-slot.slot-line-only { background:none; }
+.grid td.reference-slot.slot-line-only::before { border-left:2px dashed #aa88dc; }
