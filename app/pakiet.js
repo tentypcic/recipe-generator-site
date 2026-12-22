@@ -31,6 +31,72 @@
     item.warning = [item.warning, message].filter(Boolean).join(' ');
   }
 
+  // ZIP only. Empty rows for all 10 layouts are always present in the magnet CSV.
+  function validateLayouts(poszycie, magnesy) {
+    const rows = file => file.text.trim().split(/\r?\n/).slice(1).filter(Boolean).map(line => line.split(';'));
+    const number = value => Number(String(value).replace(',', '.'));
+    const valid = n => Number.isInteger(n) && n >= 1 && n <= 10;
+    const elements = new Map(), beams = new Map(), corrections = [];
+    const sheetIssues = new Set(), magnetIssues = new Set();
+    for (const [layout, element, flag, center, cell] of rows(poszycie.file)) {
+      const u = +layout, e = +element;
+      if (!valid(u) || !valid(e)) {
+        sheetIssues.add('U' + layout + ' E' + element + ' poza zakresem 1–10');
+        continue;
+      }
+      if (!elements.has(u)) elements.set(u, new Map());
+      const group = elements.get(u);
+      const label = 'U' + u + ' E' + e;
+      const x = number(center), y = number(cell);
+      if (!(Number.isFinite(x) && x > 0 && Number.isFinite(y) && y > 0)) {
+        sheetIssues.add(label + ' wymaga dodatniego środka i pozycji celi');
+      }
+      const correct = flag === 'Tak';
+      const prev = group.get(e);
+      if (prev && (prev.x !== x || prev.y !== y || prev.correct !== correct)) {
+        sheetIssues.add(label + ' ma niespójne dane punktów');
+      }
+      group.set(e, {x, y, correct, assigned: false});
+    }
+    for (const r of rows(magnesy.file)) {
+      const u = +r[0], side = r[1], b = +r[2], e = +r[16];
+      const used = r.slice(4, 8).map(v => +v > 0);
+      if (+r[3] > 0 && used.some(Boolean)) {
+        if (!beams.has(u)) beams.set(u, new Map());
+        beams.get(u).set(side + b, used.some((on, i) => on && +r[12 + i] === 1));
+      }
+      // A correction is stored in a spare row. Its beam numbers refer to other rows.
+      if (e) corrections.push({u, side, e, fixed: +r[19], moving: +r[20]});
+    }
+    for (const {u, side, e, fixed, moving} of corrections) {
+      const point = elements.get(u)?.get(e), layout = beams.get(u);
+      const label = 'U' + u + ' E' + e + ' strona ' + side;
+      if (!point?.correct) magnetIssues.add(label + ' bez korekcji w Poszyciu');
+      else if (!(fixed < moving && layout?.get(side + fixed) && layout.get(side + moving))) {
+        magnetIssues.add(label + ' wymaga dwóch belek z aktywnymi magnesami korekcji');
+      } else point.assigned = true;
+    }
+    for (let u = 1; u <= 10; u++) {
+      const group = elements.get(u);
+      if (!group && beams.has(u)) sheetIssues.add('U' + u + ' ma magnesy bez elementów');
+      if (group && !beams.has(u)) magnetIssues.add('U' + u + ' bez przypisanych magnesów');
+      if (!group && [...elements.keys()].some(n => n > u)) sheetIssues.add('Brakuje U' + u);
+      if (!group) continue;
+      for (let e = 1; e <= Math.max(...group.keys()); e++) {
+        const point = group.get(e);
+        if (!point) sheetIssues.add('U' + u + ' brakuje E' + e);
+        else if (point.correct && !point.assigned && beams.has(u)) {
+          magnetIssues.add('U' + u + ' E' + e + ' bez poprawnego przypisania korekcji');
+          magnesy.focus = 'corrections';
+        }
+      }
+    }
+    for (const [item, issues] of [[poszycie, sheetIssues], [magnesy, magnetIssues]]) {
+      if (issues.size) addError(item, [...issues].slice(0, 5).join(' · ') +
+        (issues.size > 5 ? ' · i jeszcze ' + (issues.size - 5) : ''));
+    }
+  }
+
   // Inspect the exact snapshots that will be written to the archive.
   function validate(keys, results) {
     const {przyrzad, piny, poszycie, magnesy} = Object.fromEntries(keys.map((k, i) => [k, results[i]]));
@@ -56,20 +122,7 @@
         piny.focus = 'pins';
       }
     }
-    if (magnesy.file && poszycie.file && !magnesy.error) {
-      const missing = [];
-      const assigned = magnesy.tab.content.slotPoints;
-      poszycie.file.slots?.forEach((slots, u) => {
-        for (const {number} of slots) {
-          if (!assigned[u].A[number] && !assigned[u].B[number]) missing.push('U' + (u+1) + ' E' + number);
-        }
-      });
-      if (missing.length) {
-        warn(magnesy, 'Korekcje bez przypisania magnesów: ' + missing.slice(0, 6).join(', ') +
-          (missing.length > 6 ? '…' : '') + '. Sprawdź zakładkę Korekcje.');
-        magnesy.focus = 'corrections';
-      }
-    }
+    if (poszycie.file && magnesy.file) validateLayouts(poszycie, magnesy);
     const names = new Map();
     for (const item of results) {
       if (!item.name) continue;
