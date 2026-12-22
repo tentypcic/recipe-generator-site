@@ -388,13 +388,14 @@ def exercise(page):
         assert (magnets.evaluate("view.slice()") == before) == locked
     magnets.click("#compareFit")
     beam = magnets.locator("#comparePlot [data-beam='1']")
-    expect(beam).to_have_attribute("width", "110")
+    expect(beam).to_have_attribute("width", "280")
     original_x = magnets.evaluate("parseNumber(recipes[9].clamps[0].x)")
-    assert float(beam.get_attribute("x")) == original_x - 55
+    assert float(beam.get_attribute("x")) == original_x - 140
     slider.press("ArrowLeft")
     assert magnets.evaluate("parseNumber(recipes[9].clamps[0].x)") == original_x - 1
-    assert float(beam.get_attribute("x")) == original_x - 1 - 55
+    assert float(beam.get_attribute("x")) == original_x - 1 - 140
     slider.press("ArrowRight")
+    current_x = magnets.evaluate("parseNumber(recipes[9].clamps[0].x)")
     for n in range(1,5):
         a,b = [magnets.locator(f"#cylinder{side}{n}").bounding_box() for side in "AB"]
         assert a["y"] == b["y"] and a["height"] == b["height"]
@@ -402,6 +403,11 @@ def exercise(page):
     magnets.select_option("#cylinderB1", index=1)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(2)
     expect(magnets.locator("#comparePlot [data-stamp]").first).to_have_attribute("fill", "none")
+    contact = magnets.locator("#comparePlot [data-stamp-contact='1']")
+    expect(contact).to_have_count(0)
+    for circle in magnets.locator("#comparePlot [data-stamp]").all():
+        expect(circle).to_have_attribute("r", "55")
+        assert float(circle.get_attribute("cx")) == current_x
     assert "A1" not in magnets.locator("#comparePlot text").all_text_contents()
 
     assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 34
@@ -409,6 +415,9 @@ def exercise(page):
     magnets.click("#stampUse")
     expect(magnets.locator(".stampRows select:disabled")).to_have_count(8)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(0)
+    expect(beam).to_have_attribute("width", "280")
+    expect(contact).to_have_attribute("width", "110")
+    assert float(contact.get_attribute("x")) == current_x - 55
     badge = magnets.locator("[data-stamp-beam]")
     expect(badge).to_have_text("STEMPEL")
     assert badge.evaluate("""e => e.getBoundingClientRect().top >
@@ -416,6 +425,7 @@ def exercise(page):
     tool = magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool")
     assert tool["stamp"] and tool["rows"] == [0] * 8
     magnets.click("#stampUse")
+    expect(contact).to_have_count(0)
     expect(magnets.locator("#cylinderA1")).to_be_enabled()
     expect(magnets.locator("#cylinderA1")).to_have_value("0")
     magnets.click("#stampUse")

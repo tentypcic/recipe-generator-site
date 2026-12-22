@@ -1,5 +1,6 @@
 'use strict';
 
+const clampBeamWidthMM = 280;
 const clampContactWidthMM = 110;
 const stampNames = ['A1','A2','A3','A4','B1','B2','B3','B4'];
 let stampBeam = 0, picking = null, stampLayout = -1;
@@ -244,10 +245,15 @@ function drawCylinders(top,bottom,pitch,left,right) {
       beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
     }
     const x = parseNumber(c.x), color = c.enabled ? '#394bc1' : '#64748b';
-    const line = svgNode('rect',{x:x-clampContactWidthMM/2,y:top-pitch*.42,width:clampContactWidthMM,
-      height:bottom-top+pitch*.84,fill:color,'fill-opacity':.11,stroke:color,
-      'stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':c.enabled?'none':'6 4','data-beam':i+1});
-    g.append(line);
+    const beam = {
+      y:top-pitch*.42, height:bottom-top+pitch*.84,
+      stroke:color, 'vector-effect':'non-scaling-stroke',
+      'stroke-dasharray':c.enabled ? 'none' : '6 4'
+    };
+    g.append(svgNode('rect', {
+      ...beam, x:x-clampBeamWidthMM/2, width:clampBeamWidthMM,
+      fill:'none', 'stroke-width':1.5, 'stroke-opacity':.7, 'data-beam':i+1
+    }));
     function label(name,y,dx) {
       const t = svgNode('text',{x:x+dx,y,'font-size':pitch*.6,'font-weight':700,
         'text-anchor':'middle',fill:color,stroke:'white','stroke-width':pitch*.1,'paint-order':'stroke'});
@@ -256,6 +262,10 @@ function drawCylinders(top,bottom,pitch,left,right) {
     }
     label('Belka '+(i+1),bottom+pitch,0);
     if (c.tool?.stamp) {
+      g.append(svgNode('rect', {
+        ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM,
+        fill:color, 'fill-opacity':.11, 'stroke-width':2, 'data-stamp-contact':i+1
+      }));
       const mid = bottom + pitch*1.72;
       const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+')'});
       badge.append(svgNode('rect',{x:-pitch*1.45,y:-pitch*.31,width:pitch*2.9,height:pitch*.62,rx:pitch*.16,fill:color}));
@@ -268,8 +278,8 @@ function drawCylinders(top,bottom,pitch,left,right) {
     c.tool?.rows.forEach((s,j) => {
       if (!s || !points.has(key(1,s))) return;
       const y = -points.get(key(1,s))[1];
-      g.append(svgNode('circle',{cx:x,cy:y,r:pitch*.28,fill:'none',
-        stroke:color,'stroke-width':pitch*.08,'data-stamp':stampNames[j]}));
+      g.append(svgNode('circle',{cx:x,cy:y,r:clampContactWidthMM/2,fill:'none',
+        stroke:color,'stroke-width':2,'vector-effect':'non-scaling-stroke','data-stamp':stampNames[j]}));
     });
   });
   svg.append(layer);
