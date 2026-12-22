@@ -10,7 +10,7 @@
   // Paint once per viewport size. Only the layer positions change during the ride.
   function paintLandscape() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    dialog.querySelectorAll('canvas').forEach((canvas, layer) => {
+    dialog.querySelectorAll('canvas').forEach((canvas, index) => {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       canvas.width = Math.round(width * ratio);
@@ -18,15 +18,28 @@
       const ctx = canvas.getContext('2d');
       if (!ctx || !height) return;
       ctx.scale(ratio, ratio);
-      if (layer === 0) {
-        ctx.fillStyle = '#f1f6ff77';
-        for (let i = 1; i < 100; i++) {
+      if (canvas.classList.contains('intro-stars')) {
+        // Stable positions during a resize. A few brighter stars catch the eye.
+        let seed = 1342;
+        const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        for (let i = 0; i < Math.max(100,width * height / 3200); i++) {
+          const x = width * random(), y = height * random() * .76;
+          const radius = .32 + random() ** 3 * 1.12;
+          ctx.fillStyle = i % 5 ? '#e2efff' : '#ffe7b5';
+          ctx.globalAlpha = (.45 + random() * .55) * (1 - y / height);
+          ctx.shadowColor = '#91cdff';
+          ctx.shadowBlur = radius > 1 ? 5 : 0;
           ctx.beginPath();
-          ctx.arc(width * (i * .618 % 1), height * (i * .713 % .53), .4 + i % 3 * .28, 0, Math.PI * 2);
+          ctx.arc(x,y,radius,0,Math.PI*2);
           ctx.fill();
         }
+        return;
       }
-      ctx.fillStyle = ['#43576d', '#253d54', '#142739'][layer];
+      const layer = index - 1;
+      const mountains = ctx.createLinearGradient(0,height*.55,0,height);
+      mountains.addColorStop(0,['#747599','#3c567a','#142f4b'][layer]);
+      mountains.addColorStop(1,['#f6b497','#b9989a','#385271'][layer]);
+      ctx.fillStyle = mountains;
       ctx.beginPath();
       ctx.moveTo(0, height);
       for (let x = 0; x <= width + 3; x += 3) {

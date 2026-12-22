@@ -15,7 +15,7 @@
   border: 0;
   overflow: hidden;
   color: #eef6ff;
-  background: radial-gradient(ellipse at 50% 56%, #213d54, #0d1e30 55%, #071320);
+  background: #041025;
 }
 .intro-layer::backdrop { background: transparent; }
 .intro-scene {
@@ -23,8 +23,45 @@
   inset: 0;
   overflow: hidden;
   opacity: 0;
-  background: radial-gradient(ellipse at 72% 49%, #ffc98066, transparent 47%),
-    linear-gradient(#061322, #16344f 22%, #527793 44%, #f9b388 var(--rail));
+  background: linear-gradient(#030c22, #0a2141 27%, #344967 48%, #122437 var(--rail));
+}
+.intro-scene::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 21% 47%, #ffd989 0%, #fb8764 14%, #a95577aa 32%, transparent 58%);
+  opacity:0;
+}
+.intro-dawn {
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 21% 44%, #fff8cc 0%, #ffc27999 15%, transparent 42%),
+    linear-gradient(#599ed9, #b9dff5 21%, #ffeed3 36%, #ffa36d 48%, #ec9590 var(--rail));
+}
+.intro-sun {
+  position:absolute;
+  left:21%;
+  top:39%;
+  width:min(8vw,10vh);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:linear-gradient(#fff, #fffacd);
+  box-shadow:0 0 16px #fff9b8,0 0 60px 20px #ffdb77bb;
+}
+.intro-sun::before {
+  content:"";
+  position:absolute;
+  inset:-350%;
+  background:radial-gradient(circle,#fffbdac9 5%,#ffbe5e66 24%,transparent 69%);
+}
+.intro-scene::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 21% 40%,#fffde6 0%,#ffe8b5a6 23%,transparent 66%);
+  opacity:0;
+  pointer-events:none;
 }
 .intro-scene canvas {
   position: absolute;
@@ -62,14 +99,14 @@
   content: "";
   position: absolute;
   right: 96.5%;
-  top: 54%;
+  top: 65%;
   width: 16%;
   height: 24%;
   background: radial-gradient(ellipse at right, #fffaddba, transparent 70%);
 }
 .intro-title {
   position: absolute;
-  top: 50%;
+  top: 26%;
   left: 0;
   right: 0;
   display: flex;
@@ -78,12 +115,13 @@
   gap: clamp(12px, 2vw, 28px);
   padding-inline: 16px;
   text-align: center;
-  font: 400 clamp(25px, 5vw, 68px)/1.1 system-ui, sans-serif;
-  letter-spacing: -.025em;
+  font: 400 min(10vw, 12vh, 118px)/1 system-ui, sans-serif;
+  color:#112d4c;
+  text-shadow:0 2px 18px #fffc;
   opacity: 0;
 }
-.intro-logo { width: clamp(42px, 6vw, 82px); height: auto; flex: none; }
-.intro-title strong { font-weight: 750; }
+.intro-logo { width: .89em; height: auto; flex: none; }
+.intro-title strong { font-weight: 850; letter-spacing:.025em; }
 .intro-skip {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
@@ -95,28 +133,60 @@
   padding: 9px 14px;
 }
 .intro-skip:focus:not(:focus-visible) { outline: none; }
-.playing .intro-scene { animation: intro-landscape var(--drive) var(--start) linear both; }
-.playing .intro-ridge { animation: intro-pan var(--drive) linear both; }
-.playing .intro-foothills { animation: intro-pan var(--drive) linear both; }
-.playing .intro-track::before { animation: intro-sleepers .14s linear infinite; }
+.playing .intro-scene { animation: intro-landscape .35s ease-out both; }
+.playing .intro-scene::before { animation: intro-twilight var(--drive) var(--start) ease-in-out both; }
+.playing .intro-scene::after { animation: intro-bloom 1.3s calc(var(--arrival) - .52s) ease-out both; }
+.playing .intro-stars { animation: intro-stars var(--drive) var(--start) linear both; }
+.playing .intro-scene::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 21% 47%, #ffd989 0%, #fb8764 14%, #a95577aa 32%, transparent 58%);
+  opacity:0;
+}
+.intro-dawn { animation: intro-day var(--drive) var(--start) linear both; }
+.playing .intro-sun { animation: intro-rise var(--drive) var(--start) ease-in-out both; }
+.playing .intro-sky { animation: intro-light var(--drive) var(--start) linear both; }
+.playing :is(.intro-ridge,.intro-foothills) {
+  animation: intro-pan var(--drive) var(--start) linear both, intro-light var(--drive) var(--start) linear both;
+}
+.playing .intro-track::before { animation: intro-sleepers .14s linear 43 forwards; }
 .playing .intro-train { animation: intro-drive var(--drive) var(--start) ease-in-out both; }
-.playing .intro-title { animation: intro-type .42s var(--arrival) ease-out both; }
-.intro-layer.playing { animation: intro-out .38s calc(var(--arrival) + 1.02s) ease-in both; }
+.playing .intro-title { animation: intro-type .36s var(--arrival) ease-out both; }
+.intro-layer.playing { animation: intro-out .38s calc(var(--arrival) + 1.36s) ease-in both; }
 @keyframes intro-drive {
-  0% { transform: translateX(52vw) scale(2.1); animation-timing-function: ease-out; }
+  0% { filter:brightness(.57); transform: translateX(52vw) scale(2.1); animation-timing-function: ease-out; }
   24% { transform: translateX(-45%) scale(1.95); }
   51% { transform: translateX(-50%) scale(1); animation-timing-function: linear; }
-  65% { transform: translateX(-52%) scale(1); animation-timing-function: ease-in; }
+  65% { filter:brightness(1); transform: translateX(-52%) scale(1); animation-timing-function: ease-in; }
   100% { transform: translateX(calc(-175% - 54vw)) scale(1.75); }
 }
-@keyframes intro-landscape {
-  0%, 100% { opacity: 0; }
-  7%, 93% { opacity: 1; }
+@keyframes intro-landscape { from { opacity:0; } to { opacity:1; } }
+@keyframes intro-stars { 0%, 24% { opacity:1; } 64%, 100% { opacity:0; } }
+@keyframes intro-twilight {
+  0%, 15%, 100% { opacity:0; }
+  57% { opacity:.9; }
 }
+@keyframes intro-day {
+  0%, 16% { opacity:0; }
+  45% { opacity:.22; }
+  74% { opacity:.68; }
+  100% { opacity:1; }
+}
+@keyframes intro-light {
+  0%, 22% { filter:brightness(.36) saturate(1.3); }
+  100% { filter:brightness(1) saturate(1); }
+}
+@keyframes intro-rise {
+  0%, 40% { transform:translate(-50%,14vh); opacity:0; }
+  65% { opacity:1; }
+  100% { transform:translate(-50%,-50%); opacity:1; }
+}
+@keyframes intro-bloom { 0%,100% { opacity:0; } 43% { opacity:.76; } }
 @keyframes intro-pan { from { transform: translateX(calc(-1 * var(--pan))); } to { transform: translateX(0); } }
 @keyframes intro-sleepers { to { transform: translateX(80px); } }
 @keyframes intro-type {
-  from { opacity: 0; transform: translateY(calc(-50% + 7px)); }
+  from { opacity:0; transform:translateY(-50%) scale(.94); filter:blur(7px); }
   to { opacity: 1; transform: translateY(-50%); }
 }
 @keyframes intro-out { to { opacity: 0; } }
