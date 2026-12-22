@@ -166,10 +166,11 @@
                   <label><input id="layerPins" type="checkbox" checked aria-controls="comparePlot"> Piny</label>
                   <label><input id="layerMagnets" type="checkbox" checked aria-controls="comparePlot"> Magnesy</label>
                   <label><input id="layerCorrections" type="checkbox" checked aria-controls="comparePlot"> Korekcje</label>
+                  <label><input id="layerWelds" type="checkbox" aria-controls="comparePlot"> Spoiny</label>
                   <label><input id="layerClamps" type="checkbox" checked aria-controls="comparePlot"> Belki dociskowe</label>
                 </div>
               </div>
-              <svg id="comparePlot" aria-label="Poszycie, magnesy i aktywne piny w milimetrach" preserveaspectratio="xMidYMid meet"></svg>
+              <svg id="comparePlot" aria-label="Poszycie, spoiny, magnesy i aktywne piny w milimetrach" preserveaspectratio="xMidYMid meet"></svg>
               <div class="preview-footer">
                 <div class="wj-swatches" aria-label="Legenda">
                   <span data-layer="layerMagnets">
@@ -182,12 +183,14 @@
                     <i aria-hidden="true" style="border-radius:50%;background:#1467b2"></i>Aktywny pin</span>
                   <span data-layer="layerCorrections">
                     <i aria-hidden="true" style="background:#9032b4"></i>Odcinek korekcji</span>
+                  <span data-layer="layerWelds"><i aria-hidden="true" style="background:#e66b00;width:18px;height:3px"></i>Spoina</span>
                   <span data-layer="layerClamps"><i aria-hidden="true" style="background:#394cb5"></i>Belka dociskowa</span>
                 </div>
                 <output id="compareCoordinates" class="preview-position">Wskaż miejsce na rysunku</output>
               </div>
               <div id="compareHelp" class="preview-help" popover aria-label="Pomoc podglądu">
                 <strong>Obsługa podglądu</strong>
+                <p>Warstwa „Spoiny” pokazuje pomarańczowe linie i łuki dla wybranego ułożenia, bez punktów i numerów.</p>
                 <p>W zakładce „Dociski górne” wybierz belkę i wskaż X. Suwak pod belką przesuwa ją w poziomie. Strzałki zmieniają X o 1 mm, z Shift o 10 mm. Linia przerywana oznacza wyłączony docisk. Kolejne ułożenia przejmują ustawienia do ich ręcznej zmiany.</p><p>W zakładce „Podgląd zbiorczy” kliknij punkt, aby przełączyć magnes. Przeciągaj rysunek lub powiększaj go kółkiem. Blokada widoku wyłącza przesuwanie rysunku. Suwak belki nadal działa. „Dopasuj widok” centruje siatkę magnesów. Poszycie, magnesy i piny są pokazane we wspólnych współrzędnych X/Y [mm]. Piny uwzględniają bazę wybraną w zakładce „Piny”.</p>
                 <button type="button" popovertarget="compareHelp" popovertargetaction="hide">Zamknij</button>
               </div>
@@ -257,7 +260,7 @@
     <script src="shared/pobieranie.js?v=ux2-6"></script>
     <script src="shared/nazwy-plikow.js?v=ux2-6"></script>
     <script src="modules/magnesy/import-dxf.js?v=okna1"></script>
-    <script src="modules/magnesy/podglad.js?v=ux2-8"></script>
+    <script src="modules/magnesy/podglad.js?v=weldlines2"></script>
     <script src="modules/magnesy/matryca.js?v=ux2-6"></script>
     <script src="modules/magnesy/korekcje.js?v=okna1"></script>
     <script src="modules/magnesy/format-csv.js?v=ux2-6"></script>

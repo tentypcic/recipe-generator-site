@@ -187,7 +187,16 @@ function renderComparison() {
   drawAxes('x', columns);
   drawAxes('y', rows);
   svg.append(comparisonOutline(outline.paths));
-  const seams = outline.seams?.[+$('layout').value] ?? [];
+  const layoutIndex = Number($('layout').value);
+  const weldPath = outline.weldPaths?.[layoutIndex];
+  if ($('layerWelds').checked && weldPath) {
+    svg.append(svgNode('path', {
+      'data-welds': '', d: weldPath, fill: 'none', stroke: '#e66b00',
+      'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none'
+    }));
+  }
+  const seams = outline.seams?.[layoutIndex] ?? [];
   const overlay = svgNode('g', {
     'pointer-events': 'none',
     stroke: '#9032b4'
@@ -218,7 +227,7 @@ function renderComparison() {
     }
   }
   if ($('layerCorrections').checked) svg.append(overlay);
-  const layout = recipes[+$('layout').value];
+  const layout = recipes[layoutIndex];
   const owners = new Map();
   for (const side of ['A', 'B']) layout[side].forEach((beam, i) => beam.m.forEach((r, m) => {
     if (r) owners.set(key(beam.c, r), side + ' · B' + (i + 1) + ' M' + (m + 1));

@@ -33,6 +33,33 @@ window.addEventListener('message', e => {
 let displayedCorrections = [];
 let outlineGeometry = null,
   outlineVersion = 0;
+// One SVG subpath per weld. Reflect Y just like the sheet in the comparison view.
+function comparisonWelds(layout, toMM, scale) {
+  const commands = [];
+  function xy(point) {
+    const [x, y] = toMM(point);
+    return x + ' ' + -y;
+  }
+  for (const seams of groupedWelds(layout.welds, layout).values()) {
+    for (const entries of seams.values()) {
+      if (entries.length < 2) continue;
+      const {segments} = weldPreviewGeometry(entries, scale);
+      commands.push('M' + xy(entries[0].point.p));
+      for (const {a, b, arc, length} of segments) {
+        if (!arc) {
+          commands.push('L' + xy(b));
+          continue;
+        }
+        const radius = Math.hypot(a[0] - arc.x, a[1] - arc.y) * scale;
+        const large = length > Math.PI * radius ? 1 : 0;
+        const sweep = arc.direction < 0 ? 1 : 0;
+        commands.push('A' + [radius, radius, 0, large, sweep, xy(b)].join(' '));
+      }
+    }
+  }
+  return commands.join(' ');
+}
+
 function weldOutline() {
   if (!D.paths.length) return {
     paths: []
@@ -60,6 +87,7 @@ function weldOutline() {
     })));
     return {
       seams,
+      weldPaths: layouts.map(layout => comparisonWelds(layout, toMM, s)),
       correctionSlots,
       name: D.name,
       colors: D.pathColors || [],

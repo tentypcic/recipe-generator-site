@@ -84,11 +84,11 @@ function dot(p, color, r = 5) {
 }
 // Cache world-space geometry so zooming and panning never change the weld.
 const weldPaths = new WeakMap();
-function weldPreviewPath(entries, scale) {
+function weldPreviewGeometry(entries, scale) {
   const source = entries.map(entry => entry.point);
   const key = source.map(point => point.p.join(',')).join(';');
   const cached = weldPaths.get(source[0]);
-  if (cached?.key === key && cached.scale === scale && cached.features === D.features) return cached.path;
+  if (cached?.key === key && cached.scale === scale && cached.features === D.features) return cached;
 
   const path = new Path2D();
   path.moveTo(...source[0].p);
@@ -107,8 +107,9 @@ function weldPreviewPath(entries, scale) {
     const angle = p => Math.atan2(p[1] - arc.y, p[0] - arc.x);
     path.arc(arc.x, arc.y, Math.hypot(a[0] - arc.x, a[1] - arc.y), angle(a), angle(b), arc.direction < 0);
   }
-  weldPaths.set(source[0], {key, scale, features: D.features, path});
-  return path;
+  const geometry = {key, scale, features: D.features, path, segments};
+  weldPaths.set(source[0], geometry);
+  return geometry;
 }
 
 function drawWeldPaths(groups) {
@@ -123,7 +124,7 @@ function drawWeldPaths(groups) {
     ctx.strokeStyle = color;
     ctx.globalAlpha = selected ? .84 : .48;
     ctx.lineWidth = (selected ? 3.5 : 2) / cam.z;
-    ctx.stroke(weldPreviewPath(entries, scale > 0 ? scale : 1));
+    ctx.stroke(weldPreviewGeometry(entries, scale > 0 ? scale : 1).path);
   }
   ctx.restore();
 }
