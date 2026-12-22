@@ -37,7 +37,22 @@
   inset:0;
   background:
     radial-gradient(ellipse at 21% 44%, #fff8cc 0%, #ffc27999 15%, transparent 42%),
-    linear-gradient(#599ed9, #b9dff5 21%, #ffeed3 36%, #ffa36d 48%, #ec9590 var(--rail));
+    linear-gradient(#102e59, #246299 17%, #90b8d5 30%, #ffeed3 39%, #ffa36d 48%, #ec9590 var(--rail));
+}
+.intro-moon {
+  position:absolute;
+  left:26%;
+  top:12%;
+  width:min(8.5vw, 9.5vh);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 68% 28%, #748eae55 0 7%, transparent 12%),
+    radial-gradient(ellipse at 72% 45%, #6c8bae33 0 9%, transparent 16%),
+    radial-gradient(ellipse at 47% 25%, #8199b444 0 8%, transparent 18%),
+    radial-gradient(ellipse at 57% 69%, #88a6bf44 0 6%, transparent 10%),
+    radial-gradient(circle at 73% 36%, #fffef1, #e1eefc 43%, #8da7c3 62%, #293e5b 66%, #192e4b);
+  box-shadow:0 0 1px #e4f2ff,0 0 18px #addaff77,0 0 6vh 1.5vh #76b7ff3d;
 }
 .intro-sun {
   position:absolute;
@@ -106,22 +121,31 @@
 }
 .intro-title {
   position: absolute;
-  top: 26%;
+  top: 18%;
   left: 0;
   right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 2vw, 28px);
+  gap: .12em;
   padding-inline: 16px;
   text-align: center;
-  font: 400 min(10vw, 12vh, 118px)/1 system-ui, sans-serif;
-  color:#112d4c;
-  text-shadow:0 2px 18px #fffc;
+  font: 400 min(12vw, 17vh, 186px)/1 system-ui, sans-serif;
+  color:#fff;
+  text-shadow:0 .025em .035em #09244566, 0 .06em .22em #082d56aa;
   opacity: 0;
 }
-.intro-logo { width: .89em; height: auto; flex: none; }
-.intro-title strong { font-weight: 850; letter-spacing:.025em; }
+.intro-logo {
+  width:1.04em;
+  height:auto;
+  flex:none;
+  filter:drop-shadow(0 .035em .05em #08264777);
+}
+.intro-title strong { font-weight:800; letter-spacing:.035em; }
+@media (max-aspect-ratio: 4/5) {
+  .intro-title { flex-direction:column; top:17%; gap:.22em; font-size:min(14vw, 9vh); }
+  .intro-logo { width:1.34em; }
+}
 .intro-skip {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
@@ -137,14 +161,8 @@
 .playing .intro-scene::before { animation: intro-twilight var(--drive) var(--start) ease-in-out both; }
 .playing .intro-scene::after { animation: intro-bloom 1.3s calc(var(--arrival) - .52s) ease-out both; }
 .playing .intro-stars { animation: intro-stars var(--drive) var(--start) linear both; }
-.playing .intro-scene::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:radial-gradient(ellipse at 21% 47%, #ffd989 0%, #fb8764 14%, #a95577aa 32%, transparent 58%);
-  opacity:0;
-}
-.intro-dawn { animation: intro-day var(--drive) var(--start) linear both; }
+.playing .intro-moon { animation: intro-moon var(--drive) var(--start) linear both; }
+.playing .intro-dawn { animation: intro-day var(--drive) var(--start) linear both; }
 .playing .intro-sun { animation: intro-rise var(--drive) var(--start) ease-in-out both; }
 .playing .intro-sky { animation: intro-light var(--drive) var(--start) linear both; }
 .playing :is(.intro-ridge,.intro-foothills) {
@@ -162,6 +180,12 @@
   100% { transform: translateX(calc(-175% - 54vw)) scale(1.75); }
 }
 @keyframes intro-landscape { from { opacity:0; } to { opacity:1; } }
+@keyframes intro-moon {
+  0% { transform:translate(-50%,-50%); }
+  24% { opacity:1; transform:translate(calc(6vw - 50%),calc(5vh - 50%)); }
+  44% { opacity:.78; transform:translate(calc(11vw - 50%),calc(15vh - 50%)); }
+  62%,100% { opacity:0; transform:translate(calc(15vw - 50%),calc(36vh - 50%)); }
+}
 @keyframes intro-stars { 0%, 24% { opacity:1; } 64%, 100% { opacity:0; } }
 @keyframes intro-twilight {
   0%, 15%, 100% { opacity:0; }
