@@ -1,6 +1,9 @@
 function svgNode(tag, attrs) {
   const el = document.createElementNS(ns, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (attrs['vector-effect'] === 'non-scaling-stroke' && attrs['stroke-width']) {
+    el.style.strokeWidth = 'calc(' + attrs['stroke-width'] + 'px * var(--detail-scale, 1))';
+  }
   return el;
 }
 // Separate overlays from the DXF without changing their dimensions or hit targets.
@@ -134,14 +137,16 @@ function drawCorrectionPoints(u, layout) {
     }
   }
   svg.append(group);
-  scaleCorrectionPoints();
 }
-function scaleCorrectionPoints() {
-  const markers = svg.querySelectorAll('[data-correction]');
-  if (!markers.length) return;
-  const scale = 1 / (svg.getScreenCTM()?.a || 1);
-  for (const marker of markers) {
-    for (const path of marker.children) path.setAttribute('transform','scale('+scale+')');
+// Reduce detail below 24 screen pixels per grid interval. Cap thickness on zoom-in.
+function scalePreviewDetails() {
+  const scale = svg.getScreenCTM()?.a;
+  const pitch = Number(svg.dataset.pitch);
+  if (!scale || !pitch) return;
+  const detail = Math.min(1, pitch * scale / 24);
+  svg.style.setProperty('--detail-scale', String(detail));
+  for (const marker of svg.querySelectorAll('[data-correction]')) {
+    for (const path of marker.children) path.setAttribute('transform','scale('+(detail/scale)+')');
   }
 }
 function renderComparison() {
@@ -193,6 +198,7 @@ function renderComparison() {
       if (Math.abs(p[0]-centerX) <= limitX && Math.abs(-p[1]-centerY) <= limitY) bound(p);
     }
   }
+  svg.dataset.pitch = pitch;
   const size = pitch * 0.40;
   // All dimensions below are in drawing units so labels follow the same SVG transform as the sheet.
   const columnDigits = String(columns.size).length;
@@ -302,6 +308,7 @@ function renderComparison() {
   svg.append(axisLabels);
   if ($('layerClamps').checked) drawCylinders(minY, maxY, pitch, minX, maxX);
   if ($('layerCorrections').checked) drawCorrectionPoints(layoutIndex,layout);
+  scalePreviewDetails();
 }
 function localPoint(event) {
   const p = svg.createSVGPoint();
@@ -317,6 +324,6 @@ function zoomComparison(factor, anchor) {
   };
   view = [p.x + (view[0] - p.x) * factor, p.y + (view[1] - p.y) * factor, view[2] * factor, view[3] * factor];
   svg.setAttribute('viewBox', view.join(' '));
-  scaleCorrectionPoints();
+  scalePreviewDetails();
   positionSlider();
 }

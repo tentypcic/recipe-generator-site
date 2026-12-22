@@ -1,8 +1,10 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-// Refresh embedded pages with the version of the parent script.
-const frameVersion = new URL(document.currentScript.src).search;
+// GitHub Pages updates Last-Modified on deployment, even when only a tab changes.
+// Keep the script version as a fallback for local files and older cached pages.
+const frameVersion = new URL(document.currentScript.src).search +
+  (location.protocol === 'https:' ? '&build=' + Date.parse(document.lastModified) : '');
 const pages = {
   przyrzad: 'Przyrząd',
   piny: 'Piny',

@@ -5,6 +5,11 @@ let previousGrid = null;
 let view = null;
 let drag = null;
 const svg = $('comparePlot');
+new ResizeObserver(() => {
+  if (!view || !svg.clientWidth) return;
+  scalePreviewDetails();
+  positionSlider();
+}).observe(svg);
 const ns = 'http://www.w3.org/2000/svg';
 let pinOverlay = {
     pins: []

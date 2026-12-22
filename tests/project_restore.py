@@ -529,6 +529,18 @@ def exercise(page):
         marker = magnets.locator(f'#comparePlot [data-correction="{side}:1"]')
         y = magnets.evaluate("r => -points.get(key(1,r))[1]", row)
         expect(marker).to_have_attribute("transform", f"translate(65 {y})")
+    assert magnets.evaluate("""() => {
+      const marker = svg.querySelector('[data-correction]');
+      const width = () => marker.getBoundingClientRect().width;
+      const stroke = () => parseFloat(getComputedStyle(marker.lastChild).strokeWidth);
+      const initial = [width(), stroke()];
+      zoomComparison(8);
+      const smaller = width() < initial[0] && stroke() < initial[1];
+      zoomComparison(1/64);
+      const capped = width() <= 12.01 && stroke() <= 3.51;
+      zoomComparison(8);
+      return smaller && capped && Math.abs(width()-initial[0]) < .01;
+    }""")
     saved_layers = magnets.evaluate("JSON.stringify(collect())")
     for layer, selector in (("Pins", "[data-pin]"), ("Magnets", "[data-cell]"), ("Corrections", "[data-correction]")):
         marks = magnets.locator("#comparePlot " + selector)
