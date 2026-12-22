@@ -41,18 +41,22 @@
 }
 .intro-moon {
   position:absolute;
-  left:26%;
-  top:12%;
-  width:min(8.5vw, 9.5vh);
+  left:73%;
+  top:9%;
+  width:min(8vw, 6.8vh);
   aspect-ratio:1;
   border-radius:50%;
+  transform:translate(-50%,-50%);
   background:
-    radial-gradient(ellipse at 68% 28%, #748eae55 0 7%, transparent 12%),
-    radial-gradient(ellipse at 72% 45%, #6c8bae33 0 9%, transparent 16%),
-    radial-gradient(ellipse at 47% 25%, #8199b444 0 8%, transparent 18%),
-    radial-gradient(ellipse at 57% 69%, #88a6bf44 0 6%, transparent 10%),
-    radial-gradient(circle at 73% 36%, #fffef1, #e1eefc 43%, #8da7c3 62%, #293e5b 66%, #192e4b);
-  box-shadow:0 0 1px #e4f2ff,0 0 18px #addaff77,0 0 6vh 1.5vh #76b7ff3d;
+    radial-gradient(circle at 72% 38%, #142948 0%, #233d60 59%, #476184 64%, transparent 67%),
+    radial-gradient(circle at 39% 45%, #d2e1f4 32%, #fffcf0 67%, #e1edff 72%);
+}
+.intro-moon::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  box-shadow:-.65vh .2vh 2vh #b8e3ff55, -.7vh .3vh 5vh 1vh #83b7ff26;
 }
 .intro-sun {
   position:absolute;
@@ -106,7 +110,7 @@
   position: absolute;
   bottom: calc(100% - var(--rail));
   left: 50%;
-  width: min(91vw, 150vh);
+  width: min(91vw, 138vh);
   transform-origin: left bottom;
 }
 .intro-train img { width: 100%; display: block; transform: translateY(2.2%); }
@@ -161,7 +165,8 @@
 .playing .intro-scene::before { animation: intro-twilight var(--drive) var(--start) ease-in-out both; }
 .playing .intro-scene::after { animation: intro-bloom 1.3s calc(var(--arrival) - .52s) ease-out both; }
 .playing .intro-stars { animation: intro-stars var(--drive) var(--start) linear both; }
-.playing .intro-moon { animation: intro-moon var(--drive) var(--start) linear both; }
+.playing .intro-moon { animation: intro-moon var(--drive) var(--start) ease-in-out both; }
+.playing .intro-moon::before { animation: intro-moon-glow var(--drive) var(--start) ease-in-out both; }
 .playing .intro-dawn { animation: intro-day var(--drive) var(--start) linear both; }
 .playing .intro-sun { animation: intro-rise var(--drive) var(--start) ease-in-out both; }
 .playing .intro-sky { animation: intro-light var(--drive) var(--start) linear both; }
@@ -173,7 +178,7 @@
 .playing .intro-title { animation: intro-type .36s var(--arrival) ease-out both; }
 .intro-layer.playing { animation: intro-out .38s calc(var(--arrival) + 1.36s) ease-in both; }
 @keyframes intro-drive {
-  0% { filter:brightness(.57); transform: translateX(52vw) scale(2.1); animation-timing-function: ease-out; }
+  0% { filter:brightness(.57); transform: translateX(52vw) scale(2); animation-timing-function: ease-out; }
   24% { transform: translateX(-45%) scale(1.95); }
   51% { transform: translateX(-50%) scale(1); animation-timing-function: linear; }
   65% { filter:brightness(1); transform: translateX(-52%) scale(1); animation-timing-function: ease-in; }
@@ -181,10 +186,12 @@
 }
 @keyframes intro-landscape { from { opacity:0; } to { opacity:1; } }
 @keyframes intro-moon {
-  0% { transform:translate(-50%,-50%); }
-  24% { opacity:1; transform:translate(calc(6vw - 50%),calc(5vh - 50%)); }
-  44% { opacity:.78; transform:translate(calc(11vw - 50%),calc(15vh - 50%)); }
-  62%,100% { opacity:0; transform:translate(calc(15vw - 50%),calc(36vh - 50%)); }
+  0%, 19% { opacity:1; }
+  70%, 100% { opacity:0; }
+}
+@keyframes intro-moon-glow {
+  0%, 12% { opacity:1; }
+  48%, 100% { opacity:0; }
 }
 @keyframes intro-stars { 0%, 24% { opacity:1; } 64%, 100% { opacity:0; } }
 @keyframes intro-twilight {
