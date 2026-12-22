@@ -203,7 +203,7 @@ function renderComparison() {
     appendOutlinedShape(svg, 'path', {
       d: weldPath, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
     }, {
-      'data-welds': '', fill: 'none', stroke: '#ef5400', 'stroke-width': 4.5
+      'data-welds': '', fill: 'none', stroke: '#E6007E', 'stroke-width': 4.5
     });
   }
   const seams = outline.seams?.[layoutIndex] ?? [];

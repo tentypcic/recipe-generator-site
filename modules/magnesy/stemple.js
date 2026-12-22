@@ -253,7 +253,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
     appendOutlinedShape(g, 'rect', {
       ...beam, x:x-clampBeamWidthMM/2, width:clampBeamWidthMM
     }, {
-      fill:'none', stroke:color, 'stroke-width':2.5, 'data-beam':i+1
+      fill:'#143cca', 'fill-opacity':.18, stroke:color, 'stroke-width':2.5, 'data-beam':i+1
     });
     function label(name,y,dx) {
       const t = svgNode('text',{x:x+dx,y,'font-size':pitch*.6,'font-weight':700,
@@ -266,7 +266,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
       appendOutlinedShape(g, 'rect', {
         ...beam, x:x-clampContactWidthMM/2, width:clampContactWidthMM
       }, {
-        fill:color, 'fill-opacity':.18, stroke:color, 'stroke-width':3, 'data-stamp-contact':i+1
+        fill:'none', stroke:color, 'stroke-width':3, 'data-stamp-contact':i+1
       });
       const mid = bottom + pitch*1.72;
       const badge = svgNode('g', {'data-stamp-beam':i+1, transform:'translate('+x+' '+mid+')'});
