@@ -1,5 +1,6 @@
 'use strict';
 
+const clampContactWidthMM = 110;
 const stampNames = ['A1','A2','A3','A4','B1','B2','B3','B4'];
 let stampBeam = 0, picking = null, stampLayout = -1;
 function blankTool() {
@@ -243,7 +244,7 @@ function drawCylinders(top,bottom,pitch,left,right) {
       beamSlider(g,parseNumber(c.x),bottom+pitch*2.85,pitch,left,right,i);
     }
     const x = parseNumber(c.x), color = c.enabled ? '#394bc1' : '#64748b';
-    const line = svgNode('rect',{x:x-pitch*.32,y:top-pitch*.42,width:pitch*.64,
+    const line = svgNode('rect',{x:x-clampContactWidthMM/2,y:top-pitch*.42,width:clampContactWidthMM,
       height:bottom-top+pitch*.84,fill:color,'fill-opacity':.11,stroke:color,
       'stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':c.enabled?'none':'6 4','data-beam':i+1});
     g.append(line);

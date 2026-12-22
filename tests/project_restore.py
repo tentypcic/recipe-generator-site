@@ -387,9 +387,13 @@ def exercise(page):
         page.mouse.up()
         assert (magnets.evaluate("view.slice()") == before) == locked
     magnets.click("#compareFit")
+    beam = magnets.locator("#comparePlot [data-beam='1']")
+    expect(beam).to_have_attribute("width", "110")
     original_x = magnets.evaluate("parseNumber(recipes[9].clamps[0].x)")
+    assert float(beam.get_attribute("x")) == original_x - 55
     slider.press("ArrowLeft")
     assert magnets.evaluate("parseNumber(recipes[9].clamps[0].x)") == original_x - 1
+    assert float(beam.get_attribute("x")) == original_x - 1 - 55
     slider.press("ArrowRight")
     for n in range(1,5):
         a,b = [magnets.locator(f"#cylinder{side}{n}").bounding_box() for side in "AB"]
