@@ -254,7 +254,7 @@ function renderClamps(u) {
   renderTool(u);
   const errors = clampErrors(recipes);
   $('clampStorage').textContent = errors[0] ||
-    'Magnesy CSV · 36 kolumn. Nieużywane pola docisków mają wartość 0. Przed importem sprawdź zgodność z HMI.';
+    'Magnesy CSV · 31 kolumn. Siłowniki 1–5 dotyczą strony A lub B wskazanej w rekordzie. Nieużywane pola docisków mają wartość 0. Przed importem sprawdź zgodność z HMI.';
 }
 
 window.addEventListener('wj-locate-clamp', () => {

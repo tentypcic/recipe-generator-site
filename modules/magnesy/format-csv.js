@@ -127,7 +127,7 @@ function validateOff(list, lay, side) {
 }
 function readProjectRecipe(text) {
   const incoming = lines(text);
-  if ([22,25,34,36].includes(incoming[0]?.length)) return parseRecipeInput(text);
+  if ([22,25,31,34,36].includes(incoming[0]?.length)) return parseRecipeInput(text);
   if (incoming[0]?.join(';') === exportRecipeHeader) {
     if (incoming.slice(1).some(row => row.length !== 21)) throw Error('Recepta wymaga 21 pól.');
     const previousHeader = recipeHeader + ';NrSzczeliny;WartoscSzczeliny;PozycjaSzczeliny;NrBelkiNieruchomej;NrBelkiPrzesuwnej;BlaszkaMagnes1;BlaszkaMagnes2;BlaszkaMagnes3;BlaszkaMagnes4';
@@ -152,15 +152,47 @@ function readProjectRecipe(text) {
   });
   return data;
 }
+const sideClampHeader = magnetsCsvHeader + ';NrBelkiDociskowej;PozycjaBelkiDociskowej;DociskAktywny;Stempel;Silownik1;Silownik2;Silownik3;Silownik4;Silownik5';
+// Keep the project row indices independent of the CSV column order.
+const cylinderSlots = {A:[0,1,2,3,8], B:[4,5,6,7,9]};
+
+function readSideClamp(layout, row, u, side, beam, pairs) {
+  const nr = integer(row[22],0,5), x = parseNumber(row[23]);
+  const enabled = !!integer(row[24],0,1), stamp = !!integer(row[25],0,1);
+  const values = row.slice(26).map(v => integer(v,0,30));
+  const id = 'U' + (u+1) + ' · belka ' + beam;
+  const shared = [nr,x,enabled,stamp].join('/');
+  if (pairs.has(id) && pairs.get(id) !== shared)
+    throw Error(id + ' · Niezgodne dane docisku po stronach A i B.');
+  pairs.set(id,shared);
+  if (!nr) {
+    if (x || enabled || stamp || values.some(Boolean)) throw Error(id + ' · Brak numeru belki dociskowej.');
+    return;
+  }
+  if (!u || beam !== nr || clampIssue({enabled,x:row[23]})) throw Error(id + ' · Błędne dane docisku.');
+  if (stamp && values.some(Boolean)) throw Error(id + ' · Stempel zastępuje siłowniki.');
+  const c = layout.clamps[nr-1];
+  c.x = csvReal(x);
+  c.enabled = enabled;
+  if (stamp || values.some(Boolean)) {
+    const tool = c.tool ??= blankTool();
+    tool.stamp = stamp;
+    cylinderSlots[side].forEach((slot,i) => { tool.rows[slot] = values[i]; });
+  }
+}
+
+// Legacy files stored both sides together in the A record.
 const clampColumns = ';NrBelkiDociskowej;PozycjaXDocisku;DociskAktywny';
 const toolColumns = ';Stempel;WierszA1;WierszA2;WierszA3;WierszA4;WierszB1;WierszB2;WierszB3;WierszB4';
 const fifthColumns = ';WierszA5;WierszB5';
 function parseRecipeInput(text) {
   const [header, ...rows] = lines(text);
+  const bySide = header?.join(';') === sideClampHeader;
+  const pairs = new Map();
   const fifth = header?.join(';') === magnetsCsvHeader + clampColumns + toolColumns + fifthColumns;
   const tools = fifth || header?.join(';') === magnetsCsvHeader + clampColumns + toolColumns;
   const extended = tools || header?.join(';') === magnetsCsvHeader + clampColumns;
-  if (!extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22, 25, 34 lub 36 kolumn.');
+  if (!bySide && !extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22, 25, 31, 34 lub 36 kolumn.');
   if (rows.length !== 200) throw Error('Recepta musi zawierać 200 rekordów (10 ułożeń × 2 strony × 10 belek).');
   const data = emptyRecipe(),
     seen = new Set();
@@ -174,7 +206,8 @@ function parseRecipeInput(text) {
     const id = [u, side, beam].join('/');
     if (seen.has(id)) throw Error('Powtórzona belka w recepcie.');
     seen.add(id);
-    if (extended) {
+    if (bySide) readSideClamp(data[u],row,u,side,beam,pairs);
+    else if (extended) {
       const nr = integer(row[22], 0, 5), x = parseNumber(row[23]), enabled = integer(row[24], 0, 1) === 1;
       const tool = tools ? restoreTool({stamp:!!integer(row[25],0,1), rows:row.slice(26).map(v => integer(v,0,30)), mask:0}) : null;
       if (!nr && tool && hasTool({tool})) throw Error('Brak numeru belki dla siłowników.');
@@ -216,7 +249,7 @@ function parseRecipeInput(text) {
       x
     };
   }
-  if (extended) syncClamps(data, true);
+  if (bySide || extended) syncClamps(data, true);
   return data;
 }
 function parseRecipe(text) {
@@ -226,20 +259,19 @@ function exportText(data = recipes) {
   const issues = clampErrors(data);
   if (issues.length) throw Error(issues[0]);
   const rows = lines(exportBase(data));
-  rows[0] = (magnetsCsvHeader + clampColumns + toolColumns + fifthColumns).split(';');
+  rows[0] = sideClampHeader.split(';');
   for (const r of rows.slice(1)) {
     const u = Number(r[0]) - 1,
       n = Number(r[16]),
       x = n ? recipeSlotX(u, r[1], n, data[u]) : 0;
     if (!Number.isFinite(x)) throw Error('Brak X dla S' + n + ' w ułożeniu ' + (u + 1) + '.');
     r.push(csvReal(x));
-    // A1–A5 are storage slots only. Upper clamps belong to the whole layout.
     const beam = Number(r[2]);
-    const clamp = u && hasMagnetBeams(data[u]) && r[1] === 'A' ? data[u].clamps[beam - 1] : null;
+    const clamp = u && hasMagnetBeams(data[u]) ? data[u].clamps[beam - 1] : null;
     if (clamp && clamp.x !== '') r.push(beam, csvReal(parseNumber(clamp.x)), Number(clamp.enabled));
     else r.push(0, 0, 0);
     const t = clamp?.tool || blankTool();
-    r.push(Number(t.stamp), ...t.rows);
+    r.push(Number(t.stamp), ...cylinderSlots[r[1]].map(slot => t.rows[slot]));
   }
   return rows.map(row => row.join(';')).join('\r\n') + '\r\n';
 }
