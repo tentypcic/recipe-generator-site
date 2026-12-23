@@ -265,7 +265,7 @@ def exercise(page):
     magnets.click("#redoLayout")
     assert magnets.evaluate("allAssigned(recipes[0]).size") == 1
     expect(magnets.locator("#export")).to_be_enabled()
-    assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 22
+    assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 36
     magnets.click("#tabClamps")
     expect(magnets.locator("#magnetWorkspace")).to_be_hidden()
     expect(magnets.locator(".editor-tabs button")).to_have_text(
@@ -392,7 +392,9 @@ def exercise(page):
     assert magnets.evaluate("!positionIssue(recipes,1,1,'958,25',true)")
     magnets.click("#clampToggle3")
     csv = magnets.evaluate("exportText()").splitlines()
-    assert len(csv) == 201 and all(len(row.split(";")) == 25 for row in csv)
+    assert len(csv) == 201 and all(len(row.split(";")) == 36 for row in csv)
+    assert all(row.split(";")[25:] == ["0"] * 11 for row in csv[1:])
+    csv = [";".join(row.split(";")[:25]) for row in csv]
     assert all(row.endswith(";0;0;0") for row in csv[81:181])
     assert not magnets.evaluate("recipes.slice(4,9).some(l => l.clamps.some(c => c.x || c.enabled))")
     assert csv[41].endswith(";1;1523,5;0") and csv[181].endswith(";1;1523,5;0")
@@ -457,7 +459,7 @@ def exercise(page):
     assert float(beam.get_attribute("x")) == original_x - 1 - 140
     slider.press("ArrowRight")
     current_x = magnets.evaluate("parseNumber(recipes[9].clamps[0].x)")
-    for n in range(1,5):
+    for n in range(1,6):
         a,b = [magnets.locator(f"#cylinder{side}{n}").bounding_box() for side in "AB"]
         assert a["y"] == b["y"] and a["height"] == b["height"]
     magnets.select_option("#cylinderA1", "1")
@@ -473,10 +475,23 @@ def exercise(page):
         assert float(circle.get_attribute("cx")) == current_x
     assert "A1" not in magnets.locator("#comparePlot text").all_text_contents()
 
-    assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 34
-    assert magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool.rows[0]") == 1
+    assert len(magnets.evaluate("exportText()").splitlines()[0].split(";")) == 36
+    old_rows = magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool.rows")
+    assert old_rows[0] == 1 and old_rows[4] and old_rows[8:] == [0, 0]
+    for width in (22, 25, 34):
+        legacy = "\n".join(";".join(row.split(";")[:width]) for row in magnets.evaluate("exportText()").splitlines())
+        restored = magnets.evaluate("csv => parseRecipe(csv)[9].clamps[0]", legacy)
+        if width == 34:
+            assert restored["tool"]["rows"] == old_rows
+    for side in "AB":
+        magnets.select_option("#cylinder"+side+"5", index=2)
+        expect(magnets.locator(f'#comparePlot [data-stamp="{side}5"]')).to_have_count(1)
+    assert magnets.evaluate("exportText()").splitlines()[0].endswith(";WierszA5;WierszB5")
+    rows = magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool.rows")
+    assert rows[:8] == old_rows[:8] and all(rows[8:])
+    assert magnets.evaluate("restoreTool({stamp:true,rows:Array(8).fill(0),mask:256}).mask === stampBit")
     magnets.click("#stampUse")
-    expect(magnets.locator(".stampRows select:disabled")).to_have_count(8)
+    expect(magnets.locator(".stampRows select:disabled")).to_have_count(10)
     expect(magnets.locator("#comparePlot [data-stamp]")).to_have_count(0)
     expect(beam).to_have_attribute("width", "280")
     expect(contact).to_have_attribute("width", "110")
@@ -489,7 +504,7 @@ def exercise(page):
     assert badge.evaluate("""e => e.getBoundingClientRect().top >
         e.parentNode.querySelector('[data-beam="1"]').getBoundingClientRect().bottom""")
     tool = magnets.evaluate("parseRecipe(exportText())[9].clamps[0].tool")
-    assert tool["stamp"] and tool["rows"] == [0] * 8
+    assert tool["stamp"] and tool["rows"] == [0] * 10
     magnets.click("#stampUse")
     expect(contact).to_have_count(0)
     expect(magnets.locator("#cylinderA1")).to_be_enabled()

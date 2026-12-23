@@ -137,8 +137,8 @@ function restoreClamps(data, saved) {
         copy.overrides = c.overrides;
       }
       if (c.tool !== undefined) {
-        if (!u || !validTool(c.tool)) throw Error('Błędne dane siłowników.');
-        copy.tool = {stamp:c.tool.stamp, rows:c.tool.rows.slice(), mask:c.tool.mask};
+        if (!u) throw Error('Błędne dane siłowników.');
+        copy.tool = restoreTool(c.tool);
       }
       return copy;
     });
@@ -253,10 +253,8 @@ function renderClamps(u) {
   });
   renderTool(u);
   const errors = clampErrors(recipes);
-  $('clampStorage').textContent = errors[0] || (recipes.some(l => hasMagnetBeams(l) && l.clamps.some(hasTool)) ?
-    'Magnesy CSV · 34 kolumny ze stemplem i wierszami siłowników. Sprawdź zgodność z HMI.' : recipes.some(hasClamps) ?
-    'Magnesy CSV · 25 kolumn. Dociski zajmują trzy ostatnie kolumny w wierszach A1–A5 ułożeń 2–10. Przed importem sprawdź zgodność z HMI.' :
-    'Magnesy CSV · 22 kolumny. Po ustawieniu docisków eksport będzie zawierał 25 kolumn.');
+  $('clampStorage').textContent = errors[0] ||
+    'Magnesy CSV · 36 kolumn. Nieużywane pola docisków mają wartość 0. Przed importem sprawdź zgodność z HMI.';
 }
 
 window.addEventListener('wj-locate-clamp', () => {

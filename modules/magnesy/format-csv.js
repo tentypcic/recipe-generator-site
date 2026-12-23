@@ -127,7 +127,7 @@ function validateOff(list, lay, side) {
 }
 function readProjectRecipe(text) {
   const incoming = lines(text);
-  if (incoming[0]?.length === 22) return parseRecipeInput(text);
+  if ([22,25,34,36].includes(incoming[0]?.length)) return parseRecipeInput(text);
   if (incoming[0]?.join(';') === exportRecipeHeader) {
     if (incoming.slice(1).some(row => row.length !== 21)) throw Error('Recepta wymaga 21 pól.');
     const previousHeader = recipeHeader + ';NrSzczeliny;WartoscSzczeliny;PozycjaSzczeliny;NrBelkiNieruchomej;NrBelkiPrzesuwnej;BlaszkaMagnes1;BlaszkaMagnes2;BlaszkaMagnes3;BlaszkaMagnes4';
@@ -154,16 +154,18 @@ function readProjectRecipe(text) {
 }
 const clampColumns = ';NrBelkiDociskowej;PozycjaXDocisku;DociskAktywny';
 const toolColumns = ';Stempel;WierszA1;WierszA2;WierszA3;WierszA4;WierszB1;WierszB2;WierszB3;WierszB4';
+const fifthColumns = ';WierszA5;WierszB5';
 function parseRecipeInput(text) {
   const [header, ...rows] = lines(text);
-  const tools = header?.join(';') === magnetsCsvHeader + clampColumns + toolColumns;
+  const fifth = header?.join(';') === magnetsCsvHeader + clampColumns + toolColumns + fifthColumns;
+  const tools = fifth || header?.join(';') === magnetsCsvHeader + clampColumns + toolColumns;
   const extended = tools || header?.join(';') === magnetsCsvHeader + clampColumns;
-  if (!extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22, 25 lub 34 kolumn.');
+  if (!extended && ![magnetsCsvHeader, exportRecipeHeader + ';XSzczeliny'].includes(header?.join(';'))) throw Error('Magnesy CSV wymagają 22, 25, 34 lub 36 kolumn.');
   if (rows.length !== 200) throw Error('Recepta musi zawierać 200 rekordów (10 ułożeń × 2 strony × 10 belek).');
   const data = emptyRecipe(),
     seen = new Set();
   for (const row of rows) {
-    if (row.length !== (tools ? 34 : extended ? 25 : 22)) throw Error('Liczba pól nie odpowiada nagłówkowi Magnesy CSV.');
+    if (row.length !== header.length) throw Error('Liczba pól nie odpowiada nagłówkowi Magnesy CSV.');
     const u = integer(row[0], 1, 10) - 1,
       side = row[1],
       beam = integer(row[2], 1, 10),
@@ -174,7 +176,7 @@ function parseRecipeInput(text) {
     seen.add(id);
     if (extended) {
       const nr = integer(row[22], 0, 5), x = parseNumber(row[23]), enabled = integer(row[24], 0, 1) === 1;
-      const tool = tools ? {stamp:!!integer(row[25],0,1), rows:row.slice(26).map(v => integer(v,0,30)), mask:0} : null;
+      const tool = tools ? restoreTool({stamp:!!integer(row[25],0,1), rows:row.slice(26).map(v => integer(v,0,30)), mask:0}) : null;
       if (!nr && tool && hasTool({tool})) throw Error('Brak numeru belki dla siłowników.');
       if (nr) {
         if (!u || side !== 'A' || beam !== nr || clampIssue({enabled, x: row[23]})) throw Error('Błędny docisk w rekordzie ' + id);
@@ -221,28 +223,23 @@ function parseRecipe(text) {
   return normalizeRecipeMagnets(parseRecipeInput(text));
 }
 function exportText(data = recipes) {
-  const tools = data.some(l => hasMagnetBeams(l) && l.clamps.some(hasTool));
-  const extended = data.some(hasClamps);
   const issues = clampErrors(data);
   if (issues.length) throw Error(issues[0]);
   const rows = lines(exportBase(data));
-  rows[0] = (magnetsCsvHeader + (extended ? clampColumns : '') + (tools ? toolColumns : '')).split(';');
+  rows[0] = (magnetsCsvHeader + clampColumns + toolColumns + fifthColumns).split(';');
   for (const r of rows.slice(1)) {
     const u = Number(r[0]) - 1,
       n = Number(r[16]),
       x = n ? recipeSlotX(u, r[1], n, data[u]) : 0;
     if (!Number.isFinite(x)) throw Error('Brak X dla S' + n + ' w ułożeniu ' + (u + 1) + '.');
     r.push(csvReal(x));
-    if (extended) {
-      // A1–A5 are storage slots only. Upper clamps belong to the whole layout.
-      const beam = Number(r[2]), clamp = u && hasMagnetBeams(data[u]) && r[1] === 'A' ? data[u].clamps[beam - 1] : null;
-      if (clamp && clamp.x !== '') r.push(beam, csvReal(parseNumber(clamp.x)), Number(clamp.enabled));
-      else r.push(0, 0, 0);
-      if (tools) {
-        const t = clamp?.tool || blankTool();
-        r.push(Number(t.stamp), ...t.rows);
-      }
-    }
+    // A1–A5 are storage slots only. Upper clamps belong to the whole layout.
+    const beam = Number(r[2]);
+    const clamp = u && hasMagnetBeams(data[u]) && r[1] === 'A' ? data[u].clamps[beam - 1] : null;
+    if (clamp && clamp.x !== '') r.push(beam, csvReal(parseNumber(clamp.x)), Number(clamp.enabled));
+    else r.push(0, 0, 0);
+    const t = clamp?.tool || blankTool();
+    r.push(Number(t.stamp), ...t.rows);
   }
   return rows.map(row => row.join(';')).join('\r\n') + '\r\n';
 }

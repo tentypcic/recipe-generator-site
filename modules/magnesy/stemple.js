@@ -2,15 +2,28 @@
 
 const clampBeamWidthMM = 280;
 const clampContactWidthMM = 110;
-const stampNames = ['A1','A2','A3','A4','B1','B2','B3','B4'];
+// Preserve the eight original row indices in saved projects and CSV.
+const stampNames = ['A1','A2','A3','A4','B1','B2','B3','B4','A5','B5'];
+const stampBit = 1 << stampNames.length;
+const cylinderMask = stampBit - 1;
+const toolMask = stampBit | cylinderMask;
 let stampBeam = 0, picking = null, stampLayout = -1;
 function blankTool() {
-  return {stamp:false, rows:Array(8).fill(0), mask:0};
+  return {stamp:false, rows:Array(stampNames.length).fill(0), mask:0};
+}
+function restoreTool(t) {
+  // Legacy bit 8 represented the stamp. Move it before assigning A5 to bit 8.
+  if (Array.isArray(t?.rows) && t.rows.length === 8 &&
+      Number.isInteger(t.mask) && t.mask >= 0 && t.mask <= 511) {
+    t = {...t, rows:[...t.rows,0,0], mask:(t.mask & 255) | (t.mask & 256 ? stampBit : 0)};
+  }
+  if (!validTool(t)) throw Error('Błędne dane siłowników.');
+  return {stamp:t.stamp, rows:t.rows.slice(), mask:t.mask};
 }
 function validTool(t) {
-  return t && typeof t.stamp === 'boolean' && Array.isArray(t.rows) && t.rows.length === 8 &&
+  return t && typeof t.stamp === 'boolean' && Array.isArray(t.rows) && t.rows.length === stampNames.length &&
     t.rows.every(r => Number.isInteger(r) && r >= 0 && r <= 30) &&
-    Number.isInteger(t.mask) && t.mask >= 0 && t.mask <= 511;
+    Number.isInteger(t.mask) && t.mask >= 0 && t.mask <= toolMask;
 }
 function hasTool(c) {
   return c.tool && (c.tool.stamp || c.tool.rows.some(Boolean));
@@ -18,8 +31,8 @@ function hasTool(c) {
 function inheritTool(c, prev, importing) {
   if (!c.tool && !prev.tool) return;
   const t = c.tool ??= blankTool(), p = prev.tool || blankTool();
-  if (importing && t.stamp !== p.stamp) t.mask |= 256;
-  if (!(t.mask & 256)) t.stamp = p.stamp;
+  if (importing && t.stamp !== p.stamp) t.mask |= stampBit;
+  if (!(t.mask & stampBit)) t.stamp = p.stamp;
   if (t.stamp) {
     t.rows.fill(0);
     return;
@@ -33,7 +46,7 @@ function toolIssue(c) {
   if (!hasTool(c)) return '';
   if (!c.x) return 'Podaj X belki.';
   const rows = c.tool.rows;
-  for (let i=0;i<8;i++) {
+  for (let i=0;i<stampNames.length;i++) {
     const r = rows[i];
     if (!r) continue;
     if (!inZone(stampNames[i][0],r) || !points.has(key(1,r))) return stampNames[i] + ' poza strefą matrycy.';
@@ -115,7 +128,7 @@ function renderTool(u) {
       // An explicit empty setting must not inherit the previous beam again.
       if (u > 1) {
         cleared.overrides = ownPosition | ownPressure;
-        cleared.tool = {...blankTool(), mask:511};
+        cleared.tool = {...blankTool(), mask:toolMask};
       }
       recipes[u].clamps[i] = cleared;
       syncClamps(recipes);
@@ -134,11 +147,11 @@ function renderTool(u) {
       const tool = beam.tool ??= blankTool();
       if (i === -1) tool.mask = 0;
       else {
-        if (i === 8) {
+        if (i === stampNames.length) {
           tool.stamp = !tool.stamp;
           if (tool.stamp) {
             tool.rows.fill(0);
-            if (stampLayout > 1) tool.mask |= 255;
+            if (stampLayout > 1) tool.mask |= cylinderMask;
           }
         }
         else tool.rows[i] = value;
@@ -156,7 +169,7 @@ function renderTool(u) {
       renderClamps(stampLayout);
       renderBase();
     }
-    $('stampUse').onclick = () => change(8);
+    $('stampUse').onclick = () => change(stampNames.length);
     $('toolReset').onclick = () => change(-1);
     for (const side of ['A','B']) {
       const group = document.createElement('div');
